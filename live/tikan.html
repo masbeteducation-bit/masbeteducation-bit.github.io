@@ -301,8 +301,9 @@ function peindre(sc){
   var tab=el(sc,'tab'); tab.style.display= S.p==='tb'||(S.p==='fn'&&(S.ta||S.tb))? '':'none'; tab.textContent='TAB '+S.ta+'–'+S.tb;
   // partenaires
   var L=S.pa.split('|').map(function(x){return x.trim();}).filter(Boolean), pa=el(sc,'pa');
-  if(SPON.length){ var vu={}; L.forEach(function(x){ vu[cleNom(x)]=1; }); SPON.forEach(function(x){ if(!vu[cleNom(x)]){ vu[cleNom(x)]=1; L.push(x); } }); }   // v147 : sponsors payés en ligne, après les noms écrits à la main
-  var OF=officiels(); if(OF.length){ var vo={}; OF.forEach(function(x){ vo[cleNom(x.n)]=1; }); L=L.filter(function(x){ return !vo[cleNom(x)]; }); }   // v156 : un partenaire officiel a son bandeau à lui, il ne défile plus avec les autres
+  var TK=S.sp!=='fs';   /* v172 : sponsors du Tikan (en ligne + officiels) seulement pendant les lives du Tikan ; en futsal, seulement les noms écrits à la main */
+  if(TK&&SPON.length){ var vu={}; L.forEach(function(x){ vu[cleNom(x)]=1; }); SPON.forEach(function(x){ if(!vu[cleNom(x)]){ vu[cleNom(x)]=1; L.push(x); } }); }   // v147 : sponsors payés en ligne, après les noms écrits à la main
+  var OF=TK? officiels() : []; if(OF.length){ var vo={}; OF.forEach(function(x){ vo[cleNom(x.n)]=1; }); L=L.filter(function(x){ return !vo[cleNom(x)]; }); }   // v156 : un partenaire officiel a son bandeau à lui, il ne défile plus avec les autres
   // annonce du but
   var maint=Date.now(), bu=el(sc,'but');
   if(S.gs&&S.gs!==BUT.gs){ BUT.gs=S.gs; BUT.debut= (maint/1000-S.gs)<12? maint : 0; }   // cadre (re)chargé plus tard : pas d'annonce périmée
@@ -402,8 +403,8 @@ R.innerHTML='<div class="reg">'+
   '<div class="c"><h2>📺 Masbet TV</h2><div class="lig"><button type="button" id="tvp" style="flex:1"></button></div><p class="note" id="tvpn"></p>'+
    '<p class="note">Indépendant du bouton « Mi-temps ». Mi-temps ou pause sans spectacle : « ⏸ Pause » fait reprendre son programme à Masbet TV, et le live continue dans l’onglet Live. Activité culturelle à la mi-temps : ne touchez à rien, Masbet TV garde le direct. Le direct Prism n’est jamais coupé. Aussi dans la page Admin → Lives.</p></div>'+
   '<div class="c"><h2>Écran plein cadre</h2><div class="choix" id="ekr"></div><p class="note">Pour l’attente avant le match, la pause et la fin. Le tableau de score se cache pendant ces écrans.</p></div>'+
-  '<div class="c"><h2>Partenaires (bandeau du bas)</h2><textarea id="pa" placeholder="Un nom par ligne"></textarea><p class="note">Les noms défilent toutes les 8 secondes. Les sponsors qui paient en ligne (masbet.me/tikan/sponsor) s\u2019ajoutent tout seuls après ces noms. Un partenaire officiel ne défile pas ici : il a son grand bandeau.</p></div>'+
-  '<div class="c"><h2>⭐ Partenaires officiels (grand bandeau)</h2><div id="ofl"></div>'+
+  '<div class="c"><h2>Partenaires (bandeau du bas)</h2><textarea id="pa" placeholder="Un nom par ligne"></textarea><p class="note">Les noms défilent toutes les 8 secondes. Les sponsors qui paient en ligne (masbet.me/tikan/sponsor) s\u2019ajoutent tout seuls après ces noms, seulement quand la compétition est « Tikan ». En futsal, seuls les noms écrits ici s\u2019affichent. Un partenaire officiel ne défile pas ici : il a son grand bandeau.</p></div>'+
+  '<div class="c"><h2>⭐ Partenaires officiels (grand bandeau)</h2><p class="note" style="margin-top:0">Partenaires du Tikan : affichés seulement quand la compétition est « Tikan ».</p><div id="ofl"></div>'+
    '<div class="lig" style="margin-top:8px"><button type="button" id="ofa" style="flex:1">+ Ajouter un partenaire officiel</button></div>'+
    '<div class="lig"><span style="flex:1">Passage du bandeau</span><select id="oq"><option value="2">toutes les 2 min</option><option value="3">toutes les 3 min</option><option value="5">toutes les 5 min</option><option value="10">toutes les 10 min</option><option value="0">seulement à la main</option></select></div>'+
    '<div class="lig"><button type="button" class="p" id="ofm" style="flex:1">▶ Montrer maintenant</button></div>'+
