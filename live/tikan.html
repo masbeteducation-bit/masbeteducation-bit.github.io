@@ -521,21 +521,23 @@ $('ofm').onclick=function(){ if(!officiels().length){ $('ofnote').textContent='A
 setInterval(ofVignettes,1000);
 function remplir(){ ['na','nb','ca','cb','ti','st'].forEach(function(k){ $(k).value=S[k]; }); $('pa').value=S.pa.split('|').join('\n'); $('oq').value=String(S.oq); ofListe(); }
 /* envoi au serveur : jeton de 6 h obtenu avec le code administrateur */
-var JET=lireJ(), enCours=false, sale=false, tmr=0;
+var JET=lireJ(), enCours=false, sale=false, tmr=0, CHARGE=false, PERDU=false;   /* v174 : rien n'est envoyé tant que l'état du serveur n'a pas été lu (sinon une page vide écrasait sponsors, partenaires, noms…) */
 function lireJ(){ try{ var o=JSON.parse(localStorage.getItem('masbet_tablo_jeton')||'null'); return o&&o.exp>Date.now()? o.j:''; }catch(e){ return ''; } }
 function garderJ(j){ JET=j; try{ localStorage.setItem('masbet_tablo_jeton',JSON.stringify({j:j,exp:Date.now()+5.5*3600*1000})); }catch(e){} }
 function appareil(){ var a=null; try{ a=localStorage.getItem('masbet_appareil'); }catch(e){}
   if(!a){ var al='abcdefghijkmnpqrstuvwxyz23456789'; a='A'; for(var i=0;i<19;i++) a+=al.charAt(Math.floor(Math.random()*al.length)); try{ localStorage.setItem('masbet_appareil',a); }catch(e){} } return a; }
 function poster(corps){ return fetch(CONTENU,{method:'POST',credentials:'omit',cache:'no-store',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(corps)}).then(function(r){ return r.json(); }); }
-function etatEnvoi(t,m){ var e=$('envoi'), M={ok:['ok','✓ À l’écran — Prism se met à jour en 2 à 3 s'],att:['att','Envoi…'],cle:['err','🔑 Entrez le code administrateur pour envoyer au live'],err:['err','⚠ Pas envoyé'+(m?' ('+m+')':'')+' — nouvel essai dans 3 s'],hors:['err','⚠ Serveur Masbet introuvable : ouvrez cette page sur masbet.me/live/tikan']}[t]; e.className='envoi '+M[0]; e.textContent=M[1]; }
+function etatEnvoi(t,m){ var e=$('envoi'), M={ok:['ok','✓ À l’écran — Prism se met à jour en 2 à 3 s'],att:['att','Envoi…'],cle:['err','🔑 Entrez le code administrateur pour envoyer au live'],err:['err','⚠ Pas envoyé'+(m?' ('+m+')':'')+' — nouvel essai dans 3 s'],hors:['err','⚠ Serveur Masbet introuvable : ouvrez cette page sur masbet.me/live/tikan'],lect:['att','⏳ Lecture du match sur le serveur… (rien n’est envoyé avant)'],relu:['ok','✓ Match du serveur chargé (sponsors et partenaires gardés). Refaites votre dernière modification si elle n’apparaît pas.']}[t]; e.className='envoi '+M[0]; e.textContent=M[1]; }
 function cnx(v){ $('cnx').style.display= v? '':'none'; if(v) setTimeout(function(){ try{ $('kod').focus(); }catch(e){} },50); }
 function planifier(){ sale=true; clearTimeout(tmr); tmr=setTimeout(envoyer,300); if(JET) etatEnvoi('att'); }
 function envoyer(){
   if(enCours||!sale) return;
   if(!CONTENU){ etatEnvoi('hors'); return; }
+  if(!CHARGE){ PERDU=true; etatEnvoi('lect'); return; }   /* v174 */
   if(!JET){ cnx(true); etatEnvoi('cle'); return; }
   enCours=true; sale=false; etatEnvoi('att');
-  poster({api:'tablo_set',jeton:JET,etat:JSON.stringify(S)}).then(function(j){ enCours=false;
+  poster({api:'tablo_set',jeton:JET,base:REV,etat:JSON.stringify(S)}).then(function(j){ enCours=false;
+    if(j&&j.ok&&j.data&&j.data.relire){ CHARGE=false; sale=false; PERDU=true; premiereLecture(); return; }   /* v174 : le serveur a un état plus récent que cette page */
     if(j&&j.ok){ REV=j.data.rev||REV; if(j.data.jeton) garderJ(j.data.jeton); if(j.data.ofr!==undefined){ S.of=String(j.data.of||''); S.ofr=Number(j.data.ofr)||0; ofMajSiLibre(); }   /* v160 : liste plus récente sur le serveur (Admin) */ if(sale) envoyer(); else etatEnvoi('ok'); }
     else if(j&&/jeton/.test(j.erreur||'')){ JET=''; sale=true; cnx(true); etatEnvoi('cle'); }
     else { sale=true; etatEnvoi('err',j&&j.erreur); setTimeout(envoyer,3000); }
@@ -553,7 +555,12 @@ $('cop').onclick=function(){ var t=$('lien').value, e=$('etat');
   catch(x){ $('lien').select(); var ok=false; try{ ok=document.execCommand('copy'); }catch(y){} fini(ok); } };
 $('oq').value=String(S.oq); ofListe(); maj(false); setInterval(function(){ peindre(sc); },1000);
 if(!CONTENU) etatEnvoi('hors'); else if(!JET){ cnx(true); etatEnvoi('cle'); } else etatEnvoi('att');
-lireServeur(function(ok,nv){ if(nv){ remplir(); maj(false); } if(ok&&JET) etatEnvoi('ok'); });
+function premiereLecture(){ lireServeur(function(ok,nv){   /* v174 : réessaie jusqu'à lire l'état du serveur */
+  if(!ok){ etatEnvoi('lect'); setTimeout(premiereLecture,3000); return; }
+  CHARGE=true; if(nv){ remplir(); maj(false); }
+  if(PERDU){ PERDU=false; sale=false; etatEnvoi('relu'); if(!JET) cnx(true); return; }
+  if(JET) etatEnvoi('ok'); else { cnx(true); etatEnvoi('cle'); } }); }
+if(CONTENU){ etatEnvoi('lect'); premiereLecture(); }
 /* v160 : un sponsor coché « ⭐ Partenaire officiel » dans la page Admin arrive ici en 15 s (seulement la liste des officiels) */
 var OFATT=false;
 function ofMajSiLibre(){ var a=document.activeElement; if(a&&$('ofl').contains(a)){ OFATT=true; return; } OFATT=false; ofListe(); peindre(sc); }
