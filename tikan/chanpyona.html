@@ -69,7 +69,7 @@ footer{text-align:center;color:var(--doux);font-size:12.5px;padding:8px 16px 30p
 </style>
 </head>
 <body>
-<header><div class="top"><img src="/logo.png" alt="" width="38" height="38"><div class="t"><small>LAPCSSSA · Tikan Ansavo</small><b id="tNom">Chanpyona a</b></div>
+<header><div class="top"><img src="/logo.png" alt="" width="38" height="38"><div class="t"><small id="tSub">LAPCSSSA · Tikan Ansavo</small><b id="tNom">Chanpyona a</b></div>
   <button class="lang" id="bLang" onclick="langue(LANG==='ht'?'fr':'ht')">FR</button></div>
   <nav class="tabs" id="tabs"></nav></header>
 <main>
@@ -202,10 +202,10 @@ function afficher(){
   var tabs=['klas','res','pro','fin','sta'];
   $('tabs').innerHTML=tabs.map(function(t){ return '<button class="'+(t===VUE?'on':'')+'" onclick="onglet(\''+t+'\')">'+T('tabs')[t]+'</button>'; }).join('');
   if(!C){   // v154 : pas encore de championnat Tikan dans ⚽ Matchs (avant le tirage) → message au lieu de « Chargement… » sans fin
-    if(DT){ $('tNom').textContent='Tikan Ansavo 6'; $('maj').textContent=DJ&&DJ.ouvJou?jourTxt(DJ.ouvJou)+' → '+(LANG==='fr'?'finale ':'final ')+jourTxt(DJ.finJou):'';
+    if(DT){ var hasC=/[?&]c=/.test(location.search); var sb=$('tSub'); if(hasC&&sb) sb.style.display='none'; $('tNom').textContent=hasC?'—':'Tikan Ansavo 6'; $('maj').textContent=(!hasC&&DJ&&DJ.ouvJou)?jourTxt(DJ.ouvJou)+' → '+(LANG==='fr'?'finale ':'final ')+jourTxt(DJ.finJou):'';
       $('zone').innerHTML='<div class="carte vide">'+esc(T('pa'))+'<br><span class="doux">'+esc(T('apre'))+'</span></div>'; }
     return; }
-  $('tNom').textContent=C.nom; document.title=C.nom+' — '+T('tabs')[VUE].replace(/^\S+\s/,'');
+  var _sb=$('tSub'); if(_sb){ var _v=C.sd||(C.tk?'LAPCSSSA · Tikan Ansavo':''); _sb.textContent=_v; _sb.style.display=_v?'':'none'; } $('tNom').textContent=C.nom; document.title=C.nom+' — '+T('tabs')[VUE].replace(/^\S+\s/,'');
   $('maj').textContent=(DJ&&DJ.ouvJou?jourTxt(DJ.ouvJou)+' → '+(LANG==='fr'?'finale ':'final ')+jourTxt(DJ.finJou)+' · ':'')+(DT?T('maj')(heure(new Date(DT).toISOString())):'');
   $('zone').innerHTML=VUE==='res'?vRes():VUE==='pro'?vPro():VUE==='fin'?vFin():VUE==='sta'?vSta():vKlas();
 }

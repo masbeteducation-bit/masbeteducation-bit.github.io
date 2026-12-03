@@ -2115,7 +2115,8 @@ function liveMtvTete(x){
 // v123 : en-tête de Masbet TV dans l'onglet Live : « Pa gen live » ou, si Masbet TV passe un live YouTube détecté, « 🔴 AN DIREK »
 function mtvTag(){ var d=MTV.actif&&MTV.ou==='live'&&MTV.cur&&MTV.cur.d;
   return '<span id="liveMtvTag" class="tag '+(d?'l':'f')+'">'+(d?'<span class="pastille" style="background:#fff"></span>'+T('anDirek')+' · YouTube':'📡 '+esc(T('pasLive')))+'</span>'; }
-function mtvTagMaj(){ var e=document.getElementById('liveMtvTag'); if(e) e.outerHTML=mtvTag(); tvBadge(); }
+function mtvTagMaj(){ var e=document.getElementById('liveMtvTag'); if(e) e.outerHTML=mtvTag(); tvBadge();
+  var lg=document.getElementById('mtvLogo'); if(lg) lg.style.display=(MTV.cur&&MTV.cur.d)?'none':'';   /* v175 : logo Masbet TV masqué pendant un direct (évite la superposition avec le scoreboard du cadre) */ }
 // v125 : pastille de la TV : « ● EN DIRECT » pour un vrai direct (chaînes TV, live dans Masbet TV), « 24/24 » pour la programmation de Masbet TV
 // v126 : chaque ligne du nom commence à la même distance du bord du cercle (escalier qui suit la courbe)
 function tvFondCourbe(){
@@ -2335,7 +2336,7 @@ function lokButs(c,m){
     return o.map(function(k){ var x=g[k], mins=x.m.filter(Boolean), nb=x.m.length; return esc(x.n)+(mins.length?' '+esc(mins.join(', ')):'')+(nb>1&&!mins.length?' ×'+nb:'')+(x.t==='pen'?' ('+AL('penalti','pén.')+')':x.t==='csc'?' ('+AL('kont kan','csc')+')':''); }).join(', '); };
   return '<div class="buts">'+(b.d.length?'<div>'+bdg(c,m.d)+' ⚽ '+f(b.d)+'</div>':'')+(b.e.length?'<div>'+bdg(c,m.e)+' ⚽ '+f(b.e)+'</div>':'')+'</div>';
 }
-function lokTkLien(){ return '<a class="btn" style="display:block;text-align:center;text-decoration:none;margin:8px 0 4px;font-size:15px;padding:11px" href="/tikan/chanpyona'+(LANG==='fr'?'?lang=fr':'')+'">📊 '+AL('Klasman, estatistik, faz final','Classement, statistiques, phase finale')+' ›</a>'; }
+function lokTkLien(c){ var id=c&&c.id?'?c='+encodeURIComponent(c.id):''; var lg=LANG==='fr'?(id?'&':'?')+'lang=fr':''; return '<a class="btn" style="display:block;text-align:center;text-decoration:none;margin:8px 0 4px;font-size:15px;padding:11px" href="/tikan/chanpyona'+id+lg+'">📊 '+AL('Klasman, estatistik, faz final','Classement, statistiques, phase finale')+' ›</a>'; }
 function afficherLokal(){
   var card=document.getElementById('cLok'); if(!card) return;
   var chs=(LOKD&&LOKD.championnats)||[];   // déjà triés par ordre d'affichage (page Admin)
@@ -2351,7 +2352,7 @@ function afficherLokal(){
   document.getElementById('lkPalm').innerHTML=p?'<div class="palm">'+(p.champion?'<div>🏆 '+AL('Chanpyon','Champion')+' : <b>'+esc(p.champion)+'</b></div>':'')+
     (p.joueur?'<div>⭐ '+AL('Pi bon jwè','Meilleur joueur')+' : <b>'+esc(p.joueur)+'</b></div>':'')+
     (p.buteur?'<div>⚽ '+AL('Pi bon buteur','Meilleur buteur')+' : <b>'+esc(p.buteur)+'</b>'+(p.buts!=null?' ('+esc(p.buts)+' '+AL('gòl','buts')+')':'')+'</div>':'')+'</div>':'';
-  if(c&&c.tk) document.getElementById('lkPalm').innerHTML+=lokTkLien();   // v153 : page complète du championnat Tikan
+  if(c) document.getElementById('lkPalm').innerHTML+=lokTkLien(c);   // v175 : page complète pour n'importe quel championnat (?c=)
   var tabs=[['match',AL('Match','Matchs')]], ko=[], kl=[];
   if(c){
     ko=c.matchs.filter(function(m){ return m.ko; });
@@ -2380,7 +2381,7 @@ function afficherLokal(){
       var dj=x.matchs.filter(function(m){ return jourLocal(m.t)===LOKJ; }); if(!dj.length) return; n+=dj.length;
       var ph=[]; dj.forEach(function(m){ if(ph.indexOf(m.phase)<0) ph.push(m.phase); });
       h+='<div class="lkbloc">'+(tout?'<button class="lkcomp" onclick="lokChoix('+chs.indexOf(x)+')"><span class="ic">'+ico(x)+'</span><span><b>'+esc(x.nom)+'</b><small>'+esc(ph.filter(Boolean).join(' · ')||x.saison||'')+'</small></span><span class="go">›</span></button>':'')+
-        ph.map(function(q){ return (!tout&&q?'<div class="lkph">'+esc(q)+'</div>':'')+dj.filter(function(m){ return m.phase===q; }).map(function(m){ return lokLigne(x,m); }).join(''); }).join('')+(tout&&x.tk?lokTkLien():'')+'</div>';
+        ph.map(function(q){ return (!tout&&q?'<div class="lkph">'+esc(q)+'</div>':'')+dj.filter(function(m){ return m.phase===q; }).map(function(m){ return lokLigne(x,m); }).join(''); }).join('')+(tout?lokTkLien(x):'')+'</div>';
     });
     if(!n){
       var av=jours.filter(function(j){ return j<LOKJ; }).pop(), ap=jours.filter(function(j){ return j>LOKJ; })[0];
@@ -2694,6 +2695,7 @@ function mtvSon(){ var p=MTV.p, b=document.getElementById('mtvSon'); if(!p||!p.i
 // en plein écran sur un téléphone plus allongé, il ne tombe plus dans la bande noire ; à gauche, il ne recouvre plus les logos des vidéos (à droite).
 function mtvLogoPlace(){
   var lg=document.getElementById('mtvLogo'); if(!lg||!lg.parentNode) return;
+  if(MTV.cur&&MTV.cur.d){ lg.style.display='none'; return; } lg.style.display='';   // v175 : pas de logo Masbet TV par-dessus le scoreboard pendant un direct (le direct porte déjà le logo du cadre)
   var ec=lg.parentNode, w=ec.clientWidth, h=ec.clientHeight; if(!w||!h) return;
   var iw=Math.min(w,h*16/9), ih=Math.min(h,w*9/16), m=Math.round(iw*0.012)+4;
   lg.style.left=Math.round((w-iw)/2+m)+'px'; lg.style.top=Math.round((h-ih)/2+m)+'px'; lg.style.right='auto';
