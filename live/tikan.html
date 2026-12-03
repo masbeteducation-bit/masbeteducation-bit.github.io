@@ -103,8 +103,8 @@ body.aff,html.aff{background:transparent!important;overflow:hidden}
 .gcard{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;opacity:0;transform:scale(.5)}
 .gfx.play .gcard{animation:gcard 3s cubic-bezier(.16,1,.3,1) forwards}
 @keyframes gcard{0%{opacity:0;transform:scale(.4) translateY(70px)}10%{opacity:1;transform:scale(1.06) translateY(-10px)}16%{transform:scale(.99)}22%{transform:scale(1)}82%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.07) translateY(-60px)}}
-.gbadge{margin-bottom:-14px;z-index:3;transform:skewX(-9deg);border:4px solid var(--or);border-radius:22px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.7),0 0 34px rgba(255,212,71,.5)}
-.gbadge .logoM{transform:skewX(9deg);border-radius:0;padding:14px 34px;background:radial-gradient(ellipse at 50% 40%,#fff,#dce6fb 72%,#c2d2f2)}
+.gbadge{margin-bottom:-14px;z-index:3;transform:skewX(-9deg);border:4px solid var(--or);border-radius:22px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.7),0 0 34px rgba(255,212,71,.5);background:radial-gradient(ellipse at 50% 40%,#fff,#dce6fb 72%,#c2d2f2)}
+.gbadge .logoM{transform:skewX(9deg);border-radius:0;padding:14px 38px;background:none}
 .gbadge .logoM img{height:118px;transition:opacity .3s ease}
 .gbadge.swap{animation:gswap .6s ease}
 @keyframes gswap{0%,100%{filter:none}45%{filter:brightness(1.6) drop-shadow(0 0 40px rgba(255,245,200,.95))}}
@@ -548,14 +548,16 @@ function rogner(im){ var W=im.naturalWidth||im.width, H=im.naturalHeight||im.hei
     if((x1-x0+1)*(y1-y0+1)>0.92*w*h) return t;   // presque rien à retirer
     return {x:x0/k, y:y0/k, w:(x1-x0+1)/k, h:(y1-y0+1)/k};
   }catch(e){ return t; } }
-function reduire(fichier,cb,large){
+function reduire(fichier,cb,large,hd){
   var url=URL.createObjectURL(fichier), im=new Image();
   im.onload=function(){ var tailles=[128,112,96,80,64], q=[0.86,0.72,0.58], meilleur='';
-    if(large){   // v157 : logo de partenaire officiel — on garde sa forme (pas de carré avec des bords vides), jusqu'à 240 × 150
-      var bx=rogner(im);   // v158 : marges unies autour du logo (fond d'une affiche, bords blancs…) retirées automatiquement
-      [[240,150],[208,130],[176,110],[144,90],[112,70]].some(function(T){ var k=Math.min(T[0]/bx.w,T[1]/bx.h,1), cv=document.createElement('canvas');
+    if(large){   // v157 : logo de partenaire — on garde sa forme ; v178 : hd = logos de l'animation en meilleure qualité
+      var bx=rogner(im);   // v158 : marges unies autour du logo retirées automatiquement
+      var DIMS= hd? [[520,330],[440,280],[360,230],[280,180],[200,130]] : [[240,150],[208,130],[176,110],[144,90],[112,70]];
+      var QH= hd? [0.94,0.86,0.76] : q, MAXO= hd? 30000 : 8500;
+      DIMS.some(function(T){ var k=Math.min(T[0]/bx.w,T[1]/bx.h,1), cv=document.createElement('canvas');
         cv.width=Math.max(1,Math.round(bx.w*k)); cv.height=Math.max(1,Math.round(bx.h*k)); cv.getContext('2d').drawImage(im,bx.x,bx.y,bx.w,bx.h,0,0,cv.width,cv.height);
-        for(var j=0;j<q.length;j++){ var d=cv.toDataURL('image/webp',q[j]); if(d.indexOf('data:image/webp')!==0) d=cv.toDataURL('image/png'); if(d.length<=8500){ meilleur=d; return true; } } return false; });
+        for(var j=0;j<QH.length;j++){ var d=cv.toDataURL('image/webp',QH[j]); if(d.indexOf('data:image/webp')!==0) d=cv.toDataURL('image/png'); if(d.length<=MAXO){ meilleur=d; return true; } } return false; });
       URL.revokeObjectURL(url); cb(meilleur); return; }
     for(var i=0;i<tailles.length&&!meilleur;i++){ var T=tailles[i], cv=document.createElement('canvas'); cv.width=T; cv.height=T;
       var k=Math.min(T/im.width,T/im.height), w=im.width*k, h=im.height*k, cx=cv.getContext('2d'); cx.drawImage(im,(T-w)/2,(T-h)/2,w,h);
@@ -573,7 +575,7 @@ function envoyerLogo(nom,data,noteId){ var NT=noteId||'lgnote', aff=String(nom).
 $('tla').onclick=function(){ QUI='a'; OFQUI=''; $('fic').value=''; $('fic').click(); };
 $('tlb').onclick=function(){ QUI='b'; OFQUI=''; $('fic').value=''; $('fic').click(); };
 $('fic').onchange=function(){ var f=this.files&&this.files[0]; if(!f) return; var nom= QUI==='a'?S.na:S.nb;
-  if(ANIMLG){ var _sl=ANIMLG; ANIMLG=0; reduire(f,function(d){ if(!d){ $('anmnote').textContent='⚠ Image illisible ou trop lourde.'; return; } envoyerLogo('anim'+_sl,d,'anmnote'); },true); return; }
+  if(ANIMLG){ var _sl=ANIMLG; ANIMLG=0; reduire(f,function(d){ if(!d){ $('anmnote').textContent='⚠ Image illisible ou trop lourde.'; return; } envoyerLogo('anim'+_sl,d,'anmnote'); },true,true); return; }
   if(OFQUI){ var on=OFQUI; OFQUI=''; reduire(f,function(d){ if(!d){ $('ofnote').textContent='⚠ Image illisible ou trop lourde.'; return; } envoyerLogo('sp '+on,d,'ofnote'); },true); return; }
   reduire(f,function(d){ if(!d){ $('lgnote').textContent='⚠ Image illisible ou trop lourde.'; return; } envoyerLogo(nom,d); }); };
 $('rla').onclick=function(){ envoyerLogo(S.na,''); };
