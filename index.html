@@ -927,7 +927,7 @@ var b=document.getElementById('bKont');if(b&&k){var s=document.createElement('sp
 </div>
 <div class="hidden" id="certVue" role="dialog" aria-modal="true" aria-label="Certificat"></div>
 <nav id="nav">
-  <a href="#akey" id="nAkey"><span><svg class="mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg></span><b data-t="nAkey"></b></a>
+  <a href="#akey" id="nAkey" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span><svg class="mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg></span><b data-t="nAkey"></b></a>
   <a href="achte.html"><span><svg class="mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0"/><path d="M5.5 12a10 10 0 0 1 13 0"/><path d="M9 15.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r="1.3" fill="currentColor" stroke="none"/></svg></span><b data-t="nAchte"></b></a>
   <a href="#match" id="nMatch"><span><svg class="mic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.8 2.8-1.4 4.4H9.6l-1.4-4.4z"/><path d="M12 3v4.5M15.8 10.3l4.6-1.6M14.4 14.7l2.8 3.9M9.6 14.7l-2.8 3.9M8.2 10.3 3.6 8.7"/></svg></span><b data-t="nMatch"></b></a>
   <a href="#videyo" id="nVideyo"><span><svg class="mic rouge" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/><path d="M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10M4.2 4.2a11 11 0 0 0 0 15.6M19.8 4.2a11 11 0 0 1 0 15.6"/></svg></span><b data-t="nVideyo"></b></a>
@@ -3001,13 +3001,13 @@ function afficherMatchs(){
   if(!MAT){ return; }
   if(MAT.erreurReseau){ el.innerHTML=mini.innerHTML='<div class="err">'+T('erreurMatch')+'</div>'; return; }
   document.getElementById('cMatchMini').classList.toggle('hidden', !MAT.actif);
-  if(!MAT.actif){ el.innerHTML=mini.innerHTML='<div class="hint">'+T('footOff')+'</div>'; return; }
+  var cM=document.getElementById('cMatchs');
+  /* v179 : rubrique des matchs internationaux coupée (non activée, compte suspendu ou quota) → carte « Matchs du jour » MASQUÉE partout (elle revient toute seule à la réactivation, quand il y a de nouveau des matchs). */
+  if(!MAT.actif){ if(cM) cM.classList.add('hidden'); document.getElementById('cMatchMini').classList.add('hidden'); el.innerHTML=mini.innerHTML=''; return; }
   var l=MAT.matchs||[];
-  /* v168 : source des matchs coupée (compte API suspendu, quota…) et rien à montrer → pas de message rouge :
-     carte cachée à l'accueil ; dans Matchs, cachée s'il y a des championnats locaux, sinon simple avis gris */
-  var pann=!l.length&&(MAT.avis==='erreur'||MAT.avis==='quota'), cM=document.getElementById('cMatchs'), cL=document.getElementById('cLok');
-  if(cM) cM.classList.toggle('hidden', pann&&!!cL&&!cL.classList.contains('hidden'));
-  if(pann){ document.getElementById('cMatchMini').classList.add('hidden'); el.innerHTML=mini.innerHTML='<div class="hint">'+T('footPann')+'</div>'; return; }
+  var pann=!l.length&&(MAT.avis==='erreur'||MAT.avis==='quota');
+  if(pann){ if(cM) cM.classList.add('hidden'); document.getElementById('cMatchMini').classList.add('hidden'); el.innerHTML=mini.innerHTML=''; return; }
+  if(cM) cM.classList.remove('hidden');   // rubrique active (avec ou sans match du jour) → carte visible
   var av=MAT.avis==='quota'?'<div class="hint" style="margin-bottom:8px">'+T('quota')+'</div>':MAT.avis==='erreur'&&!l.length?'<div class="err">'+T('erreurMatch')+'</div>':'';
   if(!l.length){ el.innerHTML=av+'<div class="hint">'+T('aucunMatch')+'</div>'; mini.innerHTML=el.innerHTML; return; }
   var groupes={}, ordre=[];

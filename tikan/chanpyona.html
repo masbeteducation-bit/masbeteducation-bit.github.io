@@ -24,6 +24,7 @@ header{background:linear-gradient(135deg,#14213d 0%,#1c2f58 100%);color:#fff;pad
 .top .t{flex:1;min-width:0}.top .t small{display:block;color:#ffd77a;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 .top .t b{display:block;font-size:19px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lang{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:8px;padding:5px 9px;font-weight:700;font-size:13px}
+.back{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:8px;padding:5px 11px;font-weight:700;font-size:17px;line-height:1;cursor:pointer}
 .tabs{display:flex;flex-wrap:wrap;gap:0 2px;max-width:720px;margin:10px auto 0}
 .tabs button{flex:0 0 auto;border:0;background:transparent;color:#c9d3ea;font:inherit;font-weight:700;font-size:13.5px;padding:7px 9px;border-bottom:3px solid transparent}
 .tabs button.on{color:#fff;border-bottom-color:var(--or)}
@@ -69,7 +70,7 @@ footer{text-align:center;color:var(--doux);font-size:12.5px;padding:8px 16px 30p
 </style>
 </head>
 <body>
-<header><div class="top"><img src="/logo.png" alt="" width="38" height="38"><div class="t"><small id="tSub">LAPCSSSA · Tikan Ansavo</small><b id="tNom">Chanpyona a</b></div>
+<header><div class="top"><button class="back" id="bBack" onclick="retour()" aria-label="Retour">←</button><img src="/logo.png" alt="" width="38" height="38"><div class="t"><small id="tSub">LAPCSSSA · Tikan Ansavo</small><b id="tNom">Chanpyona a</b></div>
   <button class="lang" id="bLang" onclick="langue(LANG==='ht'?'fr':'ht')">FR</button></div>
   <nav class="tabs" id="tabs"></nav></header>
 <main>
@@ -77,7 +78,7 @@ footer{text-align:center;color:var(--doux);font-size:12.5px;padding:8px 16px 30p
   <div id="zone"><div class="carte vide" id="charge">…</div></div>
   <div class="liens"><a class="btn" href="/#match" id="lApp"></a><a class="btn sec" href="/tikan/pwotokol" id="lPwo"></a></div>
 </main>
-<footer>LAPCSSSA · Masbet Education · masbet.me</footer>
+<footer id="pied">LAPCSSSA · Masbet Education · masbet.me</footer>
 <script src="/config.js"></script>
 <script>
 var CONTENU=window.MASBET_CONTENU||'', DEMO=!CONTENU, LANG='ht', C=null, VUE='klas', DT=0, DJ=null;   // DJ : dates enregistrées dans l'Admin
@@ -100,6 +101,7 @@ var TX={
   jou:['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],app:'⚽ Les matchs sur Masbet',pwo:'📖 Le protocole',direk:'EN DIRECT',fini:'Terminé',ranv:'Reporté',vid:'—'}};
 function T(k){ return TX[LANG][k]; }
 function $(i){ return document.getElementById(i); }
+function retour(){ try{ if(history.length>1){ history.back(); return; } }catch(e){} location.href='/#match'; }   // v179 : retour à l'onglet Matchs
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function lire(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function ecrire(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
@@ -202,11 +204,12 @@ function afficher(){
   var tabs=['klas','res','pro','fin','sta'];
   $('tabs').innerHTML=tabs.map(function(t){ return '<button class="'+(t===VUE?'on':'')+'" onclick="onglet(\''+t+'\')">'+T('tabs')[t]+'</button>'; }).join('');
   if(!C){   // v154 : pas encore de championnat Tikan dans ⚽ Matchs (avant le tirage) → message au lieu de « Chargement… » sans fin
-    if(DT){ var hasC=/[?&]c=/.test(location.search); var sb=$('tSub'); if(hasC&&sb) sb.style.display='none'; $('tNom').textContent=hasC?'—':'Tikan Ansavo 6'; $('maj').textContent=(!hasC&&DJ&&DJ.ouvJou)?jourTxt(DJ.ouvJou)+' → '+(LANG==='fr'?'finale ':'final ')+jourTxt(DJ.finJou):'';
+    if(DT){ var hasC=/[?&]c=/.test(location.search); var sb=$('tSub'); if(hasC&&sb) sb.style.display='none'; if(hasC){ var pp=$('pied'); if(pp) pp.textContent='Masbet Education · masbet.me'; } $('tNom').textContent=hasC?'—':'Tikan Ansavo 6'; $('maj').textContent=(!hasC&&DJ&&DJ.ouvJou)?jourTxt(DJ.ouvJou)+' → '+(LANG==='fr'?'finale ':'final ')+jourTxt(DJ.finJou):'';
       $('zone').innerHTML='<div class="carte vide">'+esc(T('pa'))+'<br><span class="doux">'+esc(T('apre'))+'</span></div>'; }
     return; }
-  var _sb=$('tSub'); if(_sb){ var _v=C.sd||(C.tk?'LAPCSSSA · Tikan Ansavo':''); _sb.textContent=_v; _sb.style.display=_v?'':'none'; } $('tNom').textContent=C.nom; document.title=C.nom+' — '+T('tabs')[VUE].replace(/^\S+\s/,'');
-  $('maj').textContent=(DJ&&DJ.ouvJou?jourTxt(DJ.ouvJou)+' → '+(LANG==='fr'?'finale ':'final ')+jourTxt(DJ.finJou)+' · ':'')+(DT?T('maj')(heure(new Date(DT).toISOString())):'');
+  var _v=C.sd||(C.tk?'LAPCSSSA · Tikan Ansavo':''); var _sb=$('tSub'); if(_sb){ _sb.textContent=_v; _sb.style.display=_v?'':'none'; } $('tNom').textContent=C.nom; document.title=C.nom+' — '+T('tabs')[VUE].replace(/^\S+\s/,'');
+  var _pd=$('pied'); if(_pd){ var _org=_v?_v.split('·')[0].trim():''; _pd.textContent=(_org?_org+' · ':'')+'Masbet Education · masbet.me'; }   // v179 : bas de page = organisateur du championnat (au lieu de LAPCSSSA figé) ; vide = juste Masbet Education
+  $('maj').textContent=((C.tk&&DJ&&DJ.ouvJou)?jourTxt(DJ.ouvJou)+' → '+(LANG==='fr'?'finale ':'final ')+jourTxt(DJ.finJou)+' · ':'')+(DT?T('maj')(heure(new Date(DT).toISOString())):'');   // v179 : la plage de dates (19/12→9/01) ne s'affiche que pour le Tikan
   $('zone').innerHTML=VUE==='res'?vRes():VUE==='pro'?vPro():VUE==='fin'?vFin():VUE==='sta'?vSta():vKlas();
 }
 // ---------- Démonstration (page ouverte sans config.js) ----------
