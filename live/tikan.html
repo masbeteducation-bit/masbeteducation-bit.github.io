@@ -69,6 +69,9 @@ body.aff,html.aff{background:transparent!important;overflow:hidden}
 .logoT{width:46px;height:42px;flex:none;border:1px dashed var(--doux);border-radius:9px;background:var(--bg) center/contain no-repeat;color:var(--doux);font:700 11px/1.1 Inter;padding:0!important;text-align:center}
 .logoT.a{border-style:solid}
 .reg .logoT{background-size:contain;background-position:center;background-repeat:no-repeat}   /* v159 : « .reg button » remettait la taille du fond à auto → vignette agrandie et coupée */
+.animSlot{display:inline-flex;flex-direction:column;align-items:center;gap:3px}
+.animSlot .rx{border:0;background:none;color:var(--doux);font:700 12px/1 Inter;cursor:pointer;padding:2px 6px}
+.animSlot .rx:hover{color:var(--rouge)}
 .retl{font:600 12px Inter;color:#c0392b;background:none!important;padding:2px 4px!important}
 
 /* en direct + logo */
@@ -102,7 +105,9 @@ body.aff,html.aff{background:transparent!important;overflow:hidden}
 @keyframes gcard{0%{opacity:0;transform:scale(.4) translateY(70px)}10%{opacity:1;transform:scale(1.06) translateY(-10px)}16%{transform:scale(.99)}22%{transform:scale(1)}82%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.07) translateY(-60px)}}
 .gbadge{margin-bottom:-14px;z-index:3;transform:skewX(-9deg);border:4px solid var(--or);border-radius:22px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.7),0 0 34px rgba(255,212,71,.5)}
 .gbadge .logoM{transform:skewX(9deg);border-radius:0;padding:14px 34px;background:radial-gradient(ellipse at 50% 40%,#fff,#dce6fb 72%,#c2d2f2)}
-.gbadge .logoM img{height:118px}
+.gbadge .logoM img{height:118px;transition:opacity .3s ease}
+.gbadge.swap{animation:gswap .6s ease}
+@keyframes gswap{0%,100%{filter:none}45%{filter:brightness(1.6) drop-shadow(0 0 40px rgba(255,245,200,.95))}}
 .ggoal{font:400 300px/1 var(--fa);font-style:italic;letter-spacing:.01em;text-transform:uppercase;padding:.12em 30px .02em;color:var(--or);-webkit-text-stroke:4px rgba(40,24,0,.5);
   text-shadow:0 5px 0 #7a5400,0 9px 0 #5a3d00,0 14px 20px rgba(0,0,0,.55),0 0 40px rgba(245,179,1,.4)}
 .gfx.play .ggoal{animation:ggoalTxt .6s cubic-bezier(.22,1,.36,1) .05s both}
@@ -286,6 +291,7 @@ function lireSponsors(){ if(!CONTENU||!window.fetch) return;
 lireSponsors(); setInterval(lireSponsors,60000);
 /* v143 : logos des équipes, gardés sur le serveur par NOM d'équipe (ils reviennent quand on retape le nom) */
 var LOGOS={}, LV=0, ENVOL={};
+var GFXlast='', GFXpick={gs:0,d:''};   /* v177 : logo aléatoire sans répétition immédiate, même tirage pour les deux scènes d'un même but */
 function cleNom(n){ return String(n||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'').slice(0,40); }
 function logoDe(n){ var k=cleNom(n); if(!k) return '';
   if(LOGOS[k]===undefined&&!ENVOL[k]&&CONTENU&&window.fetch){ ENVOL[k]=1;
@@ -325,7 +331,8 @@ function ofMaintenant(L,maint){
   var pos=maint%per; return pos<bloc? Math.floor(pos/DUR_OF) : -1; }
 function peindre(sc){
   if(S.lv!==LV){ LV=S.lv; LOGOS={}; }
-  if(!sc.__gfxInit){ sc.__gfxInit=1; var _hl=sc.querySelector('.hd .logoM img'), _gi=el(sc,'gfxlogo'); if(_hl&&_gi){ var _s=_hl.getAttribute('src'); if(_s) _gi.setAttribute('src',_s); }
+  if(!sc.__gfxInit){ sc.__gfxInit=1; try{ animLogos(); }catch(e){}   /* v177 : préchauffe les logos de l'animation */
+    var _hl=sc.querySelector('.hd .logoM img'), _gi=el(sc,'gfxlogo'); if(_hl&&_gi){ var _s=_hl.getAttribute('src'); if(_s) _gi.setAttribute('src',_s); }
     var _cf=el(sc,'gconf'); if(_cf&&!_cf.childElementCount){ var _PAL=['#ffd447','#f5b301','#1a3fd1','#d21034','#ffffff','#39b0c9'];
       for(var _i=0;_i<24;_i++){ var _p=document.createElement('i'), _a=Math.random()*6.283, _d=300+Math.random()*640;
         _p.style.setProperty('--dx',(Math.cos(_a)*_d).toFixed(0)+'px'); _p.style.setProperty('--dy',(Math.sin(_a)*_d-140).toFixed(0)+'px');
@@ -363,13 +370,21 @@ function peindre(sc){
     var cle=(lg?'i:':'c:')+(lg||(A?S.ca:S.cb))+nm; if(bl.dataset.k!==cle){ bl.dataset.k=cle; bl.innerHTML='';
       if(lg){ var im=document.createElement('img'); im.src=lg; im.alt=''; bl.appendChild(im); } else { var bb=document.createElement('b'); bb.style.background=A?S.ca:S.cb; bb.textContent=initiales(nm); bl.appendChild(bb); } } }
   bu.classList.toggle('vu',vuBut);
-  // v176 : animation cinématique du but, juste après le bandeau (une fois par but et par scène ; le bandeau reste)
-  if(vuBut && sc.__gfxGs!==S.gs){ sc.__gfxGs=S.gs; var _g=el(sc,'gfx');
+  // v176/v177 : animation cinématique du but, juste après le bandeau (une fois par but et par scène ; le bandeau reste)
+  if(vuBut && sc.__gfxGs!==S.gs){ sc.__gfxGs=S.gs; var _g=el(sc,'gfx'), _gl=el(sc,'gfxlogo');
     el(sc,'gfxteam').textContent= S.gt==='a'?S.na:S.nb;
     var _c=chrono(), _m=parseInt(_c.t,10), _gm=el(sc,'gfxmin');
     if((S.p==='m1'||S.p==='m2')&&!isNaN(_m)){ _gm.textContent=_m+"'"+(_c.plus||''); _gm.style.display=''; } else _gm.style.display='none';
-    clearTimeout(sc.__gfxT1); clearTimeout(sc.__gfxT2);
+    // logo : un logo perso au hasard (sans répétition immédiate), puis transition fluide vers le logo Masbet ; Masbet seul si aucun logo perso
+    var _mb=''; var _hh=sc.querySelector('.hd .logoM img'); if(_hh) _mb=_hh.getAttribute('src')||'';
+    var _al=animLogos(), _rd='';
+    if(_al.length){ if(GFXpick.gs===S.gs){ _rd=GFXpick.d; }
+      else { var _pool=_al; if(_al.length>1&&GFXlast){ var _f=_al.filter(function(x){ return x!==GFXlast; }); if(_f.length) _pool=_f; }
+        _rd=_pool[Math.floor(Math.random()*_pool.length)]; GFXpick={gs:S.gs,d:_rd}; GFXlast=_rd; } }
+    if(_gl){ _gl.style.opacity='1'; _gl.src=(_rd||_mb); }
+    clearTimeout(sc.__gfxT1); clearTimeout(sc.__gfxT2); clearTimeout(sc.__gfxT3);
     sc.__gfxT1=setTimeout(function(){ _g.classList.remove('play'); void _g.offsetWidth; _g.classList.add('play');
+      if(_rd&&_mb&&_gl) sc.__gfxT3=setTimeout(function(){ var _bd=_g.querySelector('.gbadge'); if(_bd){ _bd.classList.remove('swap'); void _bd.offsetWidth; _bd.classList.add('swap'); } _gl.style.opacity='0'; setTimeout(function(){ _gl.src=_mb; _gl.style.opacity='1'; },300); },1500);   // transition lumineuse à mi-parcours → logo Masbet en signature
       sc.__gfxT2=setTimeout(function(){ _g.classList.remove('play'); },3100); },1200); }
   // v145 : mi-temps → score en bas 12 s, puis le tableau du haut disparaît jusqu'à la 2e mi-temps
   var mt=el(sc,'mtb'), enMt=S.p==='mt';
@@ -440,6 +455,9 @@ R.innerHTML='<div class="reg">'+
    '<div class="lig" id="zret" style="gap:14px"><button type="button" class="retl" id="rla">Retirer le logo A</button><button type="button" class="retl" id="rlb">Retirer le logo B</button></div>'+
    '<input type="file" id="fic" accept="image/*" style="display:none">'+
    '<p class="note" id="lgnote">La couleur = le maillot. Le logo reste attaché au <b>nom</b> de l’équipe : il revient tout seul quand vous retapez ce nom pour un autre match.</p></div>'+
+  '<div class="c"><h2>Logos de l’animation du but</h2>'+
+   '<div class="lig" id="animL" style="flex-wrap:wrap;gap:12px"></div>'+
+   '<p class="note" id="anmnote">Plusieurs logos possibles. À chaque but : un logo est tiré au hasard, puis l’animation se termine par le logo Masbet. Aucun logo = logo Masbet seul.</p></div>'+
   '<div class="c"><h2>Score</h2>'+
    '<div class="lig"><span style="flex:1;font-weight:700" id="la"></span><div class="pas"><button type="button" data-s="sa" data-d="-1">−</button><b id="vsa"></b><button type="button" data-s="sa" data-d="1">+</button></div></div>'+
    '<div class="lig"><span style="flex:1;font-weight:700" id="lb"></span><div class="pas"><button type="button" data-s="sb" data-d="-1">−</button><b id="vsb"></b><button type="button" data-s="sb" data-d="1">+</button></div></div>'+
@@ -500,9 +518,20 @@ function maj(envoi){
   if(envoi!==false) planifier();
 }
 /* logos : choisir, réduire dans le téléphone (≤ 8,5 Ko), envoyer */
-var QUI='a';
+var QUI='a', ANIMLG=0;
 function vignettes(){ [['a','na','tla','rla'],['b','nb','tlb','rlb']].forEach(function(t){ var lg=logoDe(S[t[1]]), b=$(t[2]);
-  b.style.backgroundImage= lg? 'url('+lg+')':''; b.textContent= lg? '':'+ logo'; b.className='logoT'+(lg?' a':''); $(t[3]).style.display= lg? '':'none'; }); }
+  b.style.backgroundImage= lg? 'url('+lg+')':''; b.textContent= lg? '':'+ logo'; b.className='logoT'+(lg?' a':''); $(t[3]).style.display= lg? '':'none'; }); animRender(); }
+/* v177 : logos de l’animation du but (jusqu’à 6, clés anim1..anim6), tirage au hasard + fin Masbet */
+function animLibre(){ for(var i=1;i<=6;i++){ if(!logoDe('anim'+i)) return i; } return 0; }
+function animLogos(){ var o=[]; for(var i=1;i<=6;i++){ var d=logoDe('anim'+i); if(d) o.push(d); } return o; }
+function animRender(){ var c=$('animL'); if(!c) return;
+  var sig=''; for(var i=1;i<=6;i++){ sig+= logoDe('anim'+i)?'1':'0'; }
+  if(c.getAttribute('data-sig')===sig) return; c.setAttribute('data-sig',sig);
+  var h=''; for(var i=1;i<=6;i++){ var d=logoDe('anim'+i); if(d) h+='<div class="animSlot"><button type="button" class="logoT a" style="background-image:url('+d+')" data-anim="'+i+'" title="Remplacer ce logo"></button><button type="button" class="rx" data-animx="'+i+'">✕ retirer</button></div>'; }
+  var lib=animLibre(); if(lib) h+='<div class="animSlot"><button type="button" class="logoT" data-animadd="'+lib+'">+ logo</button></div>';
+  c.innerHTML=h;
+  c.querySelectorAll('[data-animadd],[data-anim]').forEach(function(b){ b.onclick=function(){ ANIMLG=+(b.getAttribute('data-animadd')||b.getAttribute('data-anim')); OFQUI=''; $('fic').value=''; $('fic').click(); }; });
+  c.querySelectorAll('[data-animx]').forEach(function(b){ b.onclick=function(){ envoyerLogo('anim'+b.getAttribute('data-animx'),'','anmnote'); }; }); }
 /* v158 : cadre utile d'une image — couleur des coins = fond ; on garde ce qui s'en écarte nettement (+ 4 % de marge) */
 function rogner(im){ var W=im.naturalWidth||im.width, H=im.naturalHeight||im.height, t={x:0,y:0,w:W,h:H};
   try{ var k=Math.min(1,400/Math.max(W,H)), w=Math.max(1,Math.round(W*k)), h=Math.max(1,Math.round(H*k)), cv=document.createElement('canvas'); cv.width=w; cv.height=h;
@@ -544,6 +573,7 @@ function envoyerLogo(nom,data,noteId){ var NT=noteId||'lgnote', aff=String(nom).
 $('tla').onclick=function(){ QUI='a'; OFQUI=''; $('fic').value=''; $('fic').click(); };
 $('tlb').onclick=function(){ QUI='b'; OFQUI=''; $('fic').value=''; $('fic').click(); };
 $('fic').onchange=function(){ var f=this.files&&this.files[0]; if(!f) return; var nom= QUI==='a'?S.na:S.nb;
+  if(ANIMLG){ var _sl=ANIMLG; ANIMLG=0; reduire(f,function(d){ if(!d){ $('anmnote').textContent='⚠ Image illisible ou trop lourde.'; return; } envoyerLogo('anim'+_sl,d,'anmnote'); },true); return; }
   if(OFQUI){ var on=OFQUI; OFQUI=''; reduire(f,function(d){ if(!d){ $('ofnote').textContent='⚠ Image illisible ou trop lourde.'; return; } envoyerLogo('sp '+on,d,'ofnote'); },true); return; }
   reduire(f,function(d){ if(!d){ $('lgnote').textContent='⚠ Image illisible ou trop lourde.'; return; } envoyerLogo(nom,d); }); };
 $('rla').onclick=function(){ envoyerLogo(S.na,''); };
