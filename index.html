@@ -3349,16 +3349,17 @@ function reacEnvoyer(){
 
 // ---------- Partage : menu du téléphone (toutes les applications) ou fenêtre Masbet (pataje.js) ----------
 var SITE='https://masbet.me/';
-function pataje(txt){
+function pataje(txt,url){
   statEnvoyer('partage');
-  if(window.masbetPataje) return masbetPataje({texte:txt, url:SITE, titre:'Masbet'});
-  if(navigator.share){ navigator.share({text:txt, url:SITE}).catch(function(){}); return; }
-  window.open('https://wa.me/?text='+encodeURIComponent(txt+'\n'+SITE),'_blank','noopener');
+  var u=url||SITE;   // v180 : lien précis possible (ex. /match) pour un aperçu adapté ; par défaut l'accueil
+  if(window.masbetPataje) return masbetPataje({texte:txt, url:u, titre:'Masbet'});
+  if(navigator.share){ navigator.share({text:txt, url:u}).catch(function(){}); return; }
+  window.open('https://wa.me/?text='+encodeURIComponent(txt+'\n'+u),'_blank','noopener');
 }
 function patajeMatch(id){
   var x=lokTrouve(id); if(!x) return; var m=x.m, dir=m.st==='DIREK';
   pataje((dir?'🔴 '+AL('AN DIREK','EN DIRECT')+' · ':'⚽ ')+x.c.nom+' : '+m.d+' '+(m.bd==null?0:m.bd)+' – '+(m.be==null?0:m.be)+' '+m.e+(dir?' ('+lokMin(m)+')':' · '+AL('Fini','Terminé'))+
-    '\n'+AL('Swiv match yo sou aplikasyon Masbet :','Suivez les matchs sur l\'application Masbet :'));
+    '\n'+AL('Swiv match yo sou aplikasyon Masbet :','Suivez les matchs sur l\'application Masbet :'), SITE+'match');   // v180 : /match → aperçu propre (plus l'accueil générique)
 }
 function patajeQuiz(){ var e=QZ&&QZ.etat||{}, n=QZ&&QZ.questions?QZ.questions.length:5; pataje('🧠 '+AL('Mwen fè ','J\'ai fait ')+(e.score||0)+'/'+n+AL(' nan Quiz Masbet jodi a ! Eseye tou :',' au Quiz Masbet aujourd\'hui ! Essayez aussi :')); }
 function patajeLive(titre){ pataje('🔴 '+AL('An direk sou Masbet : ','En direct sur Masbet : ')+titre); }
