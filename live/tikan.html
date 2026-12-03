@@ -79,6 +79,39 @@ body.aff,html.aff{background:transparent!important;overflow:hidden}
 .logoM{background:#fff;border-radius:12px;padding:8px 14px}
 .logoM img{display:block;height:58px;width:auto}
 
+/* v176 : animation cinématique du but (plein cadre ~3 s), juste après le bandeau « GÒL ! » */
+.gfx{position:absolute;inset:0;z-index:30;pointer-events:none;display:flex;align-items:center;justify-content:center;opacity:0}
+.gfx.play{opacity:1}
+.gvig{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 46%,rgba(4,7,18,.6) 0%,rgba(4,7,18,.28) 34%,transparent 60%)}
+.gfx.play .gvig{animation:gvig 3s ease forwards}
+@keyframes gvig{0%{opacity:0}12%{opacity:1}80%{opacity:1}100%{opacity:0}}
+.grays{position:absolute;width:1760px;height:1760px;border-radius:50%;opacity:0;
+  background:repeating-conic-gradient(from 0deg,rgba(255,212,71,.30) 0deg 7deg,transparent 7deg 17deg,rgba(26,63,209,.26) 17deg 24deg,transparent 24deg 33deg,rgba(210,16,52,.24) 33deg 39deg,transparent 39deg 50deg);
+  -webkit-mask-image:radial-gradient(circle,#000 12%,transparent 62%);mask-image:radial-gradient(circle,#000 12%,transparent 62%)}
+.gfx.play .grays{animation:grays 3s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes grays{0%{opacity:0;transform:scale(.3) rotate(0)}12%{opacity:1;transform:scale(1.05) rotate(22deg)}80%{opacity:.9;transform:scale(1) rotate(120deg)}100%{opacity:0;transform:scale(1.12) rotate(150deg)}}
+.gflash{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 46%,rgba(255,250,220,.9),rgba(255,212,71,.4) 38%,transparent 70%)}
+.gfx.play .gflash{animation:gflash .7s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes gflash{0%{opacity:.9;transform:scale(.95)}100%{opacity:0;transform:scale(1.1)}}
+.gconf{position:absolute;inset:0;overflow:hidden}
+.gconf i{position:absolute;top:44%;left:50%;width:22px;height:34px;opacity:0;border-radius:4px}
+.gfx.play .gconf i{animation:gconf 2.6s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes gconf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot))}}
+.gcard{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;opacity:0;transform:scale(.5)}
+.gfx.play .gcard{animation:gcard 3s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes gcard{0%{opacity:0;transform:scale(.4) translateY(70px)}10%{opacity:1;transform:scale(1.06) translateY(-10px)}16%{transform:scale(.99)}22%{transform:scale(1)}82%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.07) translateY(-60px)}}
+.gbadge{margin-bottom:-14px;z-index:3;transform:skewX(-9deg);border:4px solid var(--or);border-radius:22px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.7),0 0 34px rgba(255,212,71,.5)}
+.gbadge .logoM{transform:skewX(9deg);border-radius:0;padding:14px 34px;background:radial-gradient(ellipse at 50% 40%,#fff,#dce6fb 72%,#c2d2f2)}
+.gbadge .logoM img{height:118px}
+.ggoal{font:400 300px/1 var(--fa);font-style:italic;letter-spacing:.01em;text-transform:uppercase;padding:.12em 30px .02em;color:var(--or);-webkit-text-stroke:4px rgba(40,24,0,.5);
+  text-shadow:0 5px 0 #7a5400,0 9px 0 #5a3d00,0 14px 20px rgba(0,0,0,.55),0 0 40px rgba(245,179,1,.4)}
+.gfx.play .ggoal{animation:ggoalTxt .6s cubic-bezier(.22,1,.36,1) .05s both}
+@keyframes ggoalTxt{0%{letter-spacing:.24em;transform:scale(1.4)}55%{letter-spacing:0;transform:scale(.96)}100%{letter-spacing:.01em;transform:scale(1)}}
+.glt{display:inline-flex;align-items:center;gap:22px;margin-top:6px;padding:16px 42px;border-radius:16px;transform:skewX(-9deg);background:linear-gradient(135deg,var(--rouge),var(--rouge2,#8e0b23));box-shadow:0 14px 30px rgba(0,0,0,.6),0 0 0 4px var(--or)}
+.glt>*{transform:skewX(9deg)}
+.glt .gtm{font:700 64px/1 var(--fc);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;max-width:1000px;overflow:hidden;text-overflow:ellipsis}
+.glt .gmn{font:400 54px/1 var(--fa);background:var(--or);color:var(--marine);padding:4px 22px;border-radius:9px}
+
 /* partenaires */
 .pa{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);display:flex;align-items:stretch;height:56px;border-radius:12px;overflow:hidden;
   filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
@@ -197,6 +230,17 @@ body.aff,html.aff{background:transparent!important;overflow:hidden}
     <div class="butL" data-r="bl"></div>
     <div class="butT"><div class="butN" data-r="bn"></div><div class="butS"><span data-r="bna"></span><b data-r="bsc"></b><span data-r="bnb"></span></div></div>
   </div>
+  <div class="gfx" data-r="gfx">
+    <div class="gvig"></div>
+    <div class="grays"></div>
+    <div class="gflash"></div>
+    <div class="gconf" data-r="gconf"></div>
+    <div class="gcard">
+      <div class="gbadge"><div class="logoM"><img data-r="gfxlogo" alt=""></div></div>
+      <div class="ggoal">GÒÒÒL&nbsp;!</div>
+      <div class="glt"><span class="gtm" data-r="gfxteam"></span><span class="gmn" data-r="gfxmin"></span></div>
+    </div>
+  </div>
   <div class="ek" data-r="ek">
     <div class="fl"></div><div class="fl bas"></div>
     <svg class="tro" viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3V3zm0 4H6v1a2 2 0 0 0 1.2 1.8C7.1 9.2 7 8.6 7 8V7zm10 0v1c0 .6-.1 1.2-.2 1.8A2 2 0 0 0 18 8V7h-1z"/></svg>
@@ -251,7 +295,7 @@ function logoDe(n){ var k=cleNom(n); if(!k) return '';
   return LOGOS[k]||''; }
 function poserImg(im,src){ if(!src){ im.style.display='none'; im.removeAttribute('src'); return; } if(im.getAttribute('src')!==src) im.setAttribute('src',src); im.style.display='block'; }
 /* annonce du but : affichée 8 s à partir du moment où ce cadre voit le nouveau but */
-var BUT={gs:0,debut:0}, DUR_BUT=8000, MT={t:0,debut:0}, DUR_MT=12000;   // v145 : annonce de la mi-temps 12 s
+var BUT={gs:0,debut:0}, DUR_BUT=10000, MT={t:0,debut:0}, DUR_MT=12000;   // v145 : annonce de la mi-temps 12 s
 function pastille(n,c){ var t=initiales(n), col=/^#[0-9a-fA-F]{6}$/.test(c)?c:'#14244f';
   var r=parseInt(col.substr(1,2),16),g=parseInt(col.substr(3,2),16),bl=parseInt(col.substr(5,2),16), clair=(r*299+g*587+bl*114)/1000>160;
   var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="'+col+'" stroke="#ffffff" stroke-width="6"/><text x="50" y="50" dy=".35em" text-anchor="middle" font-family="Anton,Impact,Arial Black,sans-serif" font-size="'+(t.length>1?40:50)+'" fill="'+(clair?'#0b1633':'#ffffff')+'">'+t.replace(/[<&>"]/g,'')+'</text></svg>';
@@ -281,6 +325,12 @@ function ofMaintenant(L,maint){
   var pos=maint%per; return pos<bloc? Math.floor(pos/DUR_OF) : -1; }
 function peindre(sc){
   if(S.lv!==LV){ LV=S.lv; LOGOS={}; }
+  if(!sc.__gfxInit){ sc.__gfxInit=1; var _hl=sc.querySelector('.hd .logoM img'), _gi=el(sc,'gfxlogo'); if(_hl&&_gi){ var _s=_hl.getAttribute('src'); if(_s) _gi.setAttribute('src',_s); }
+    var _cf=el(sc,'gconf'); if(_cf&&!_cf.childElementCount){ var _PAL=['#ffd447','#f5b301','#1a3fd1','#d21034','#ffffff','#39b0c9'];
+      for(var _i=0;_i<24;_i++){ var _p=document.createElement('i'), _a=Math.random()*6.283, _d=300+Math.random()*640;
+        _p.style.setProperty('--dx',(Math.cos(_a)*_d).toFixed(0)+'px'); _p.style.setProperty('--dy',(Math.sin(_a)*_d-140).toFixed(0)+'px');
+        _p.style.setProperty('--rot',(Math.random()*720-360).toFixed(0)+'deg'); _p.style.background=_PAL[_i%_PAL.length];
+        _p.style.animationDelay=(Math.random()*.12).toFixed(2)+'s'; _cf.appendChild(_p); } } }
   var LA=logoDe(S.na), LB=logoDe(S.nb);
   // sans logo : pastille aux initiales, dans la couleur du maillot (même place que le logo)
   var IA=LA||pastille(S.na,S.ca), IB=LB||pastille(S.nb,S.cb);
@@ -313,6 +363,14 @@ function peindre(sc){
     var cle=(lg?'i:':'c:')+(lg||(A?S.ca:S.cb))+nm; if(bl.dataset.k!==cle){ bl.dataset.k=cle; bl.innerHTML='';
       if(lg){ var im=document.createElement('img'); im.src=lg; im.alt=''; bl.appendChild(im); } else { var bb=document.createElement('b'); bb.style.background=A?S.ca:S.cb; bb.textContent=initiales(nm); bl.appendChild(bb); } } }
   bu.classList.toggle('vu',vuBut);
+  // v176 : animation cinématique du but, juste après le bandeau (une fois par but et par scène ; le bandeau reste)
+  if(vuBut && sc.__gfxGs!==S.gs){ sc.__gfxGs=S.gs; var _g=el(sc,'gfx');
+    el(sc,'gfxteam').textContent= S.gt==='a'?S.na:S.nb;
+    var _c=chrono(), _m=parseInt(_c.t,10), _gm=el(sc,'gfxmin');
+    if((S.p==='m1'||S.p==='m2')&&!isNaN(_m)){ _gm.textContent=_m+"'"+(_c.plus||''); _gm.style.display=''; } else _gm.style.display='none';
+    clearTimeout(sc.__gfxT1); clearTimeout(sc.__gfxT2);
+    sc.__gfxT1=setTimeout(function(){ _g.classList.remove('play'); void _g.offsetWidth; _g.classList.add('play');
+      sc.__gfxT2=setTimeout(function(){ _g.classList.remove('play'); },3100); },1200); }
   // v145 : mi-temps → score en bas 12 s, puis le tableau du haut disparaît jusqu'à la 2e mi-temps
   var mt=el(sc,'mtb'), enMt=S.p==='mt';
   if(enMt&&S.t&&S.t!==MT.t){ MT.t=S.t; MT.debut= (maint/1000-S.t)<15? maint : 0; }
@@ -385,7 +443,7 @@ R.innerHTML='<div class="reg">'+
   '<div class="c"><h2>Score</h2>'+
    '<div class="lig"><span style="flex:1;font-weight:700" id="la"></span><div class="pas"><button type="button" data-s="sa" data-d="-1">−</button><b id="vsa"></b><button type="button" data-s="sa" data-d="1">+</button></div></div>'+
    '<div class="lig"><span style="flex:1;font-weight:700" id="lb"></span><div class="pas"><button type="button" data-s="sb" data-d="-1">−</button><b id="vsb"></b><button type="button" data-s="sb" data-d="1">+</button></div></div>'+
-   '<p class="note">Chaque « + » affiche l’annonce « GÒL ! » en bas de l’écran pendant 8 secondes (logo, équipe, score).</p>'+
+   '<p class="note">Chaque « + » affiche l’annonce « GÒL ! » en bas de l’écran pendant 10 secondes (logo, équipe, score).</p>'+
    '<div class="lig"><button type="button" id="rej" style="flex:1">📣 Rejouer la dernière annonce</button></div>'+
    '<div id="zfot" style="border-top:1px solid var(--ligne);padding-top:10px"><h2>Fautes cumulées</h2>'+
    '<div class="lig"><span style="flex:1;font-weight:700" id="lfa"></span><div class="pas"><button type="button" data-s="fa" data-d="-1">−</button><b id="vfa"></b><button type="button" data-s="fa" data-d="1">+</button></div></div>'+
