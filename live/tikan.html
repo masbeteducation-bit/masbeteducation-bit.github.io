@@ -73,6 +73,9 @@ body.aff,html.aff{background:transparent!important;overflow:hidden}
 .animSlot .rx{border:0;background:none;color:var(--doux);font:700 12px/1 Inter;cursor:pointer;padding:2px 6px}
 .animSlot .rx:hover{color:var(--rouge)}
 .retl{font:600 12px Inter;color:#c0392b;background:none!important;padding:2px 4px!important}
+.evGrid{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.evJ{font:600 14px Inter;padding:9px 13px;border:1px solid var(--ligne);border-radius:9px;background:var(--bg);color:var(--fg);cursor:pointer}
+.evJ:hover{border-color:var(--or)}
 
 /* en direct + logo */
 .hd{position:absolute;right:44px;top:38px;display:flex;flex-direction:column;align-items:flex-end;gap:12px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
@@ -267,7 +270,7 @@ var Q=new URLSearchParams(location.search), AFF=Q.get('v')==='1';
 var PER={av:'Avan match',m1:'1ye mi-tan',mt:'Mi-tan',m2:'2yèm mi-tan',tb:'Tire o but',fn:'Fen match'};
 var EKR={'':'Aucun (match)',av:'Avant le match',mt:'Mi-temps',fn:'Fin du match'};
 var EKTXT={av:'Match la ap kòmanse talè',mt:'Mi-tan',fn:'Fen match'};
-var D={na:'Ekip A',nb:'Ekip B',ca:'#d21034',cb:'#1a3fd1',sa:0,sb:0,ta:0,tb:0,p:'av',t:0,mi:25,e:'',pa:'',sp:'tk',ti:'Tikan Ansavo 6',st:'6e edisyon · LAPCSSSA',fa:0,fb:0,z:0,gt:'',gs:0,lv:0,of:'',oq:3,om:0,ofr:0,tc:0};
+var D={na:'Ekip A',nb:'Ekip B',ca:'#d21034',cb:'#1a3fd1',sa:0,sb:0,ta:0,tb:0,p:'av',t:0,mi:25,e:'',pa:'',sp:'tk',ti:'Tikan Ansavo 6',st:'6e edisyon · LAPCSSSA',fa:0,fb:0,z:0,gt:'',gs:0,lv:0,of:'',oq:3,om:0,ofr:0,tc:0,off:'',paf:''};   /* v183 : off/paf = partenaires officiels et noms du bas propres au futsal (listes séparées par sport) */
 var S={};
 for(var k in D){ var x=Q.get(k); S[k]= x===null? D[k] : (typeof D[k]==='number'? (parseInt(x,10)||0) : x); }
 // v141 : l'état du match vit sur le serveur Masbet (Contenu) ; le cadre de Prism le relit toutes les 2 s.
@@ -322,7 +325,10 @@ function chrono(){
 /* v156 — partenaires officiels : « nom~slogan~contact|… » (6 au plus). Chacun 10 s dans le grand bandeau ;
    le bloc passe toutes les oq minutes (calé sur l'horloge, le même moment pour tous les cadres), ou tout de suite avec « Montrer maintenant » (om). */
 var DUR_OF=10000;
-function officiels(){ return String(S.of||'').split('|').map(function(x){ var t=x.split('~'); return {n:(t[0]||'').trim(), s:(t[1]||'').trim(), c:(t[2]||'').trim()}; }).filter(function(x){ return x.n; }).slice(0,7); }   /* v161 : 7 au plus */
+function cleOf(){ return S.sp==='fs'?'off':'of'; }   /* v183 : liste des partenaires officiels propre au sport (Tikan = of, futsal = off) */
+function clePa(){ return S.sp==='fs'?'paf':'pa'; }   /* v183 : noms du bandeau du bas propres au sport */
+function majSport(){ var pe=document.getElementById('pa'); if(pe) pe.value=(S[clePa()]||'').split('|').join('\n'); if(document.getElementById('ofl')) ofListe(); }   /* v183 : au changement de sport, affiche la bonne liste (noms du bas + partenaires officiels) */
+function officiels(){ return String(S[cleOf()]||'').split('|').map(function(x){ var t=x.split('~'); return {n:(t[0]||'').trim(), s:(t[1]||'').trim(), c:(t[2]||'').trim()}; }).filter(function(x){ return x.n; }).slice(0,7); }   /* v161 : 7 au plus */
 function logoOf(n){ return logoDe('sp '+n); }
 function ofMaintenant(L,maint){
   if(!L.length) return -1; var bloc=L.length*DUR_OF;
@@ -357,10 +363,10 @@ function peindre(sc){
   ch.style.display= S.p==='tb'? 'none':'';
   var tab=el(sc,'tab'); tab.style.display= S.p==='tb'||(S.p==='fn'&&(S.ta||S.tb))? '':'none'; tab.textContent='TAB '+S.ta+'–'+S.tb;
   // partenaires
-  var L=S.pa.split('|').map(function(x){return x.trim();}).filter(Boolean), pa=el(sc,'pa');
+  var L=S[clePa()].split('|').map(function(x){return x.trim();}).filter(Boolean), pa=el(sc,'pa');
   var TK=S.sp!=='fs';   /* v172 : sponsors du Tikan (en ligne + officiels) seulement pendant les lives du Tikan ; en futsal, seulement les noms écrits à la main */
   if(TK&&SPON.length){ var vu={}; L.forEach(function(x){ vu[cleNom(x)]=1; }); SPON.forEach(function(x){ if(!vu[cleNom(x)]){ vu[cleNom(x)]=1; L.push(x); } }); }   // v147 : sponsors payés en ligne, après les noms écrits à la main
-  var OF=TK? officiels() : []; if(OF.length){ var vo={}; OF.forEach(function(x){ vo[cleNom(x.n)]=1; }); L=L.filter(function(x){ return !vo[cleNom(x)]; }); }   // v156 : un partenaire officiel a son bandeau à lui, il ne défile plus avec les autres
+  var OF=officiels(); if(OF.length){   /* v183 : les partenaires officiels (grand bandeau, saisis à la main) s'affichent pour TOUTES les compétitions, Tikan ET futsal ; seuls les sponsors payés en ligne (SPON ci-dessus) restent propres au Tikan */ var vo={}; OF.forEach(function(x){ vo[cleNom(x.n)]=1; }); L=L.filter(function(x){ return !vo[cleNom(x)]; }); }   // v156 : un partenaire officiel a son bandeau à lui, il ne défile plus avec les autres
   // annonce du but
   var maint=Date.now(), bu=el(sc,'but');
   if(S.gs&&S.gs!==BUT.gs){ BUT.gs=S.gs; BUT.debut= (maint/1000-S.gs)<12? maint : 0; }   // cadre (re)chargé plus tard : pas d'annonce périmée
@@ -445,6 +451,7 @@ R.innerHTML='<div class="reg">'+
  '<div class="envoi" id="envoi" aria-live="polite"></div>'+
  '<div class="lien"><input id="lien" readonly><button class="p" id="cop" type="button">Copier le lien Prism</button></div><div class="etat" id="etat" aria-live="polite"></div></div>'+
  '<div class="grille">'+
+  '<div class="c"><h2>⚽ Charger un match programmé</h2><div class="lig"><select id="selMatch" style="flex:1;min-width:0;font:600 15px Inter;padding:10px;border:1px solid var(--ligne);border-radius:9px;background:var(--bg);color:var(--fg)"><option value="">— Choisir un match programmé —</option></select></div><p class="note" id="selnote">Remplit les équipes, leurs couleurs, le sport et la compétition d’après l’onglet ⚽ Matchs. Vous pouvez tout modifier à la main ci-dessous — la saisie manuelle reste disponible.</p></div>'+
   '<div class="c"><h2>Compétition</h2><div class="choix" id="spo"></div>'+
    '<div class="lig" style="margin-top:10px"><input type="text" id="ti" maxlength="30" placeholder="Nom de la compétition"></div>'+
    '<div class="lig"><input type="text" id="st" maxlength="40" placeholder="Sous-titre des écrans (édition, organisateur)"></div>'+
@@ -470,6 +477,11 @@ R.innerHTML='<div class="reg">'+
    '<div id="ztab" style="border-top:1px solid var(--ligne);padding-top:10px"><h2>Tirs au but</h2>'+
    '<div class="lig"><span style="flex:1;font-weight:700" id="lta"></span><div class="pas"><button type="button" data-s="ta" data-d="-1">−</button><b id="vta"></b><button type="button" data-s="ta" data-d="1">+</button></div></div>'+
    '<div class="lig"><span style="flex:1;font-weight:700" id="ltb"></span><div class="pas"><button type="button" data-s="tb" data-d="-1">−</button><b id="vtb"></b><button type="button" data-s="tb" data-d="1">+</button></div></div></div></div>'+
+  '<div class="c" id="cEv" style="display:none"><h2>⚽ Buteurs &amp; cartons</h2>'+
+   '<p class="note" id="evInfo"></p>'+
+   '<div id="evBut"></div>'+
+   '<div style="border-top:1px solid var(--ligne);padding-top:10px;margin-top:10px"><div class="lig"><button type="button" class="p" id="evJaune" style="flex:1">🟨 Carton jaune</button><button type="button" class="p" id="evRouge" style="flex:1">🟥 Carton rouge</button></div><div id="evCart"></div></div>'+
+   '<p class="note" id="evNote" aria-live="polite"></p></div>'+
   '<div class="c"><h2>Période et chrono</h2><div class="choix" id="per"></div>'+
    '<p class="note">Appuyez sur « 1re mi-temps » ou « 2e mi-temps » au coup de sifflet : le chrono démarre à ce moment. Au-delà de la durée, il affiche le temps additionnel (+1, +2…). « Mi-temps » affiche le score en bas 12 secondes, puis cache le tableau du haut jusqu’à la 2e mi-temps.</p>'+
    '<div class="lig" id="zpau" style="margin-top:8px"><button type="button" id="pau" style="flex:1"></button></div>'+
@@ -480,7 +492,7 @@ R.innerHTML='<div class="reg">'+
    '<p class="note">Indépendant du bouton « Mi-temps ». Mi-temps ou pause sans spectacle : « ⏸ Pause » fait reprendre son programme à Masbet TV, et le live continue dans l’onglet Live. Activité culturelle à la mi-temps : ne touchez à rien, Masbet TV garde le direct. Le direct Prism n’est jamais coupé. Aussi dans la page Admin → Lives.</p></div>'+
   '<div class="c"><h2>Écran plein cadre</h2><div class="choix" id="ekr"></div><p class="note">Pour l’attente avant le match, la pause et la fin. Le tableau de score se cache pendant ces écrans.</p></div>'+
   '<div class="c"><h2>Partenaires (bandeau du bas)</h2><textarea id="pa" placeholder="Un nom par ligne"></textarea><p class="note">Les noms défilent toutes les 8 secondes. Les sponsors qui paient en ligne (masbet.me/tikan/sponsor) s\u2019ajoutent tout seuls après ces noms, seulement quand la compétition est « Tikan ». En futsal, seuls les noms écrits ici s\u2019affichent. Un partenaire officiel ne défile pas ici : il a son grand bandeau.</p></div>'+
-  '<div class="c"><h2>⭐ Partenaires officiels (grand bandeau)</h2><p class="note" style="margin-top:0">Partenaires du Tikan : affichés seulement quand la compétition est « Tikan ».</p><div id="ofl"></div>'+
+  '<div class="c"><h2>⭐ Partenaires officiels (grand bandeau)</h2><p class="note" style="margin-top:0">Liste <b>propre au sport choisi</b> (Tikan ou futsal) : ce que tu ajoutes ici s’affiche seulement pour ce sport. Les sponsors payés en ligne restent propres au Tikan.</p><div id="ofl"></div>'+
    '<div class="lig" style="margin-top:8px"><button type="button" id="ofa" style="flex:1">+ Ajouter un partenaire officiel</button></div>'+
    '<div class="lig"><span style="flex:1">Passage du bandeau</span><select id="oq"><option value="2">toutes les 2 min</option><option value="3">toutes les 3 min</option><option value="5">toutes les 5 min</option><option value="10">toutes les 10 min</option><option value="0">seulement à la main</option></select></div>'+
    '<div class="lig"><button type="button" class="p" id="ofm" style="flex:1">▶ Montrer maintenant</button></div>'+
@@ -496,11 +508,83 @@ function $(i){ return document.getElementById(i); }
 ['na','nb','ti','st'].forEach(function(k){ $(k).value=S[k]; $(k).addEventListener('input',function(){ S[k]=this.value||D[k]; maj(); }); });
 $('pau').onclick=function(){ var n=Math.floor(Date.now()/1000); if(S.z){ S.t+=n-S.z; S.z=0; } else S.z=n; maj(); };
 ['ca','cb'].forEach(function(k){ $(k).value=S[k]; $(k).addEventListener('input',function(){ S[k]=this.value; maj(); }); });
-$('pa').value=S.pa.split('|').join('\n'); $('pa').addEventListener('input',function(){ S.pa=this.value.split('\n').map(function(x){return x.trim().replace(/\|/g,'');}).filter(Boolean).join('|'); maj(); });
+$('pa').value=S[clePa()].split('|').join('\n'); $('pa').addEventListener('input',function(){ S[clePa()]=this.value.split('\n').map(function(x){return x.trim().replace(/\|/g,'');}).filter(Boolean).join('|'); maj(); });
 document.querySelectorAll('[data-s]').forEach(function(b){ b.addEventListener('click',function(){ var k=b.dataset.s, d=parseInt(b.dataset.d,10), av=S[k]; S[k]=Math.max(k==='mi'?5:0,Math.min(k==='mi'?45:99,S[k]+d));
   if((k==='sa'||k==='sb')&&d>0&&S[k]>av){ S.gt= k==='sa'?'a':'b'; S.gs=Math.floor(Date.now()/1000); }   // v143 : annonce GÒL !
+  if((k==='sa'||k==='sb')&&MATCHID&&JET&&S[k]!==av){ var cc=k==='sa'?'d':'e';   // v183 : but enregistré dans le match (buteur attribué ensuite) ; − retire le dernier but
+    if(d>0){ var mn=minuteActuelle(); lokPost({a:'evt',t:'but',c:cc,n:'',m:mn}).catch(function(){}); PENDBUT={c:cc,min:mn}; }
+    else { lokPost({a:'but_moins',c:cc}).catch(function(){}); if(PENDBUT&&PENDBUT.c===cc) PENDBUT=null; }
+    evRender(); }
   maj(); }); });
 $('rej').onclick=function(){ if(S.gt){ S.gs=Math.floor(Date.now()/1000); maj(); } };
+/* v182 — charger un match programmé depuis l'onglet ⚽ Matchs : remplit équipes, couleurs, sport, compétition. Saisie manuelle inchangée dessous. */
+var LMATCHS=[], LMATT=0;
+function echM(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function fmtMatchDate(iso){ var d=new Date(iso); if(isNaN(d)) return ''; return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
+function chargerListeMatchs(){
+  if(!CONTENU||!window.fetch) return; if(Date.now()-LMATT<8000) return; LMATT=Date.now();
+  fetch('/api/lokal',{credentials:'omit',cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ if(!j||!j.ok||!j.data) throw 0; return j.data; })
+   .catch(function(){ return fetch(CONTENU+'?api=lokal&_='+Date.now(),{credentials:'omit',cache:'no-store',redirect:'follow'}).then(function(r){ return r.json(); }).then(function(j){ if(!j||!j.ok) throw 0; return j.data; }); })
+   .then(function(d){ remplirSelMatch(d); }).catch(function(){});
+}
+function remplirSelMatch(d){
+  var sel=$('selMatch'); if(!sel) return; var garde=sel.value; LMATCHS=[];
+  var html='<option value="">— Choisir un match programmé —</option>';
+  ((d&&d.championnats)||[]).forEach(function(c){
+    var ms=(c.matchs||[]).filter(function(m){ return m.st!=='FINI'; });   // à venir ou en direct
+    if(!ms.length) return;
+    html+='<optgroup label="'+echM(c.nom)+'">';
+    ms.forEach(function(m){ var i=LMATCHS.length; LMATCHS.push({c:c,m:m}); var dt=fmtMatchDate(m.t);
+      html+='<option value="'+i+'">'+(dt?dt+' · ':'')+echM(m.d)+' – '+echM(m.e)+(m.st==='DIREK'?' 🔴':'')+'</option>'; });
+    html+='</optgroup>';
+  });
+  sel.innerHTML=html; if(garde&&sel.querySelector('option[value="'+garde+'"]')) sel.value=garde;
+}
+function chargerMatchCadre(c,m){
+  S.na=m.d||D.na; S.nb=m.e||D.nb;
+  var ed=(c.equipes||{})[m.d]||{}, ee=(c.equipes||{})[m.e]||{};
+  if(/^#[0-9a-fA-F]{6}$/.test(ed.c||'')) S.ca=ed.c;
+  if(/^#[0-9a-fA-F]{6}$/.test(ee.c||'')) S.cb=ee.c;
+  var sp=/futsal/i.test(c.sport||'')?'fs':'tk'; if(S.sp!==sp){ S.sp=sp; S.mi= sp==='fs'?20:25; }
+  if(c.nom) S.ti=String(c.nom).slice(0,30); if(c.sd) S.st=String(c.sd).slice(0,40);
+  ['na','nb','ti','st','ca','cb'].forEach(function(k){ var e=$(k); if(e) e.value=S[k]; });
+  MATCHID=m.id||''; PENDBUT=null; PENDCARD=null; PENDTEAM=''; chargerEffectifs(MATCHID);   // v183 : match chargé → buteurs/cartons saisis depuis le cadre
+  majSport();   // v183 : charger un match peut changer le sport → afficher la liste de partenaires du bon sport
+  maj();
+}
+if($('selMatch')){
+  $('selMatch').addEventListener('mousedown',chargerListeMatchs);
+  $('selMatch').addEventListener('focus',chargerListeMatchs);
+  $('selMatch').addEventListener('change',function(){ if(this.value===''){ $('selnote').textContent='Remplit les équipes, leurs couleurs, le sport et la compétition d’après l’onglet ⚽ Matchs. La saisie manuelle reste disponible ci-dessous.'; return; }
+    var o=LMATCHS[+this.value]; if(o){ chargerMatchCadre(o.c,o.m); $('selnote').textContent='✓ Chargé : '+o.m.d+' – '+o.m.e+'. Modifiez si besoin ci-dessous (le logo revient si vous aviez déjà enregistré celui de l’équipe).'; } });
+  chargerListeMatchs();
+}
+/* v183 — buteurs & cartons saisis depuis le cadre (uniquement si un match est chargé). Écrit via lok_cadre (jeton du tableau).
+   À sécurité : si une écriture échoue, le tableau du cadre et l'animation continuent sans problème. */
+var MATCHID='', ROSTER={d:[],e:[]}, RNOM={d:'',e:''}, PENDBUT=null, PENDCARD=null, PENDTEAM='';
+function lokPost(o){ if(!MATCHID||!JET||!CONTENU) return Promise.reject(new Error('x')); o.api='lok_cadre'; o.jeton=JET; o.id=MATCHID; return poster(o); }
+function minuteActuelle(){ var mi=S.mi||25, base= S.p==='m2'? mi*60 : 0; if((S.p!=='m1'&&S.p!=='m2')||!S.t) return null; var e=Math.max(0,(S.z||Math.floor(Date.now()/1000))-S.t)+base; return Math.floor(e/60)+1; }
+function chargerEffectifs(id){ ROSTER={d:[],e:[]}; RNOM={d:'',e:''}; if(!id||!CONTENU||!window.fetch){ evRender(); return; }
+  poster({api:'lok_joueurs',id:id}).then(function(j){ if(j&&j.ok&&j.data){ ROSTER={d:j.data.d||[],e:j.data.e||[]}; RNOM={d:j.data.dnom||'',e:j.data.enom||''}; } evRender(); },function(){ evRender(); }); }
+function evNomJ(s){ return String(s).replace(/^\d{1,2}[\s.\-]+/,''); }
+function evListe(c,cb){ var L=ROSTER[c]||[]; if(!L.length){ var p=document.createElement('p'); p.className='note'; p.style.margin='6px 0'; p.textContent='Pas de liste de joueurs pour cette équipe (à ajouter dans l’Admin). Vous pouvez laisser sans nom.'; return p; }
+  var w=document.createElement('div'); w.className='evGrid'; L.forEach(function(j){ var b=document.createElement('button'); b.type='button'; b.className='evJ'; b.textContent=j; b.onclick=function(){ cb(j); }; w.appendChild(b); }); return w; }
+function evRender(){ var card=$('cEv'); if(!card) return; card.style.display= MATCHID? '':'none'; if(!MATCHID) return;
+  var actif=(S.p==='m1'||S.p==='m2'||S.p==='mt'||S.p==='fn'||S.p==='tb');
+  $('evInfo').textContent= actif? ('Match : '+(RNOM.d||S.na)+' – '+(RNOM.e||S.nb)+'. Touchez + sur le score pour un but, puis le buteur. Cartons ci-dessous.') : ('Match chargé : '+(RNOM.d||S.na)+' – '+(RNOM.e||S.nb)+'. Lancez « 1re mi-temps » pour activer l’enregistrement des buts et cartons dans l’app.');
+  var zb=$('evBut'); zb.innerHTML='';
+  if(PENDBUT){ var eqn= PENDBUT.c==='d'?(RNOM.d||S.na):(RNOM.e||S.nb); var t=document.createElement('p'); t.className='note'; t.style.fontWeight='700'; t.style.margin='4px 0'; t.textContent='⚽ But '+eqn+(PENDBUT.min?' ('+PENDBUT.min+"'"+')':'')+' — qui a marqué ?'; zb.appendChild(t);
+    var pl=document.createElement('label'); pl.className='note'; pl.style.display='block'; pl.style.margin='2px 0 6px'; pl.innerHTML='<input type="checkbox" id="evPen" style="margin-right:6px">Sur pénalty'; zb.appendChild(pl);   /* v183 : marquer le but comme pénalty (coche, puis touche le buteur) */
+    zb.appendChild(evListe(PENDBUT.c,function(j){ var c=PENDBUT.c, pen=($('evPen')&&$('evPen').checked)?'pen':''; PENDBUT=null; lokPost({a:'evt_nom',c:c,n:j,x:pen}).then(function(){ $('evNote').textContent='✓ Buteur : '+evNomJ(j)+(pen?' (pénalty)':''); },function(){ $('evNote').textContent='⚠ Buteur non enregistré (réseau ou code admin).'; }); evRender(); }));
+    var sk=document.createElement('button'); sk.type='button'; sk.className='retl'; sk.style.marginTop='6px'; sk.textContent='Laisser sans buteur'; sk.onclick=function(){ var c=PENDBUT.c, pen=($('evPen')&&$('evPen').checked)?'pen':''; PENDBUT=null; if(pen) lokPost({a:'evt_nom',c:c,x:'pen'}).then(function(){ $('evNote').textContent='✓ But sur pénalty (sans buteur)'; },function(){}); evRender(); }; zb.appendChild(sk); }   /* v183 : sans liste, coche « Sur pénalty » puis « Laisser sans buteur » → but marqué pénalty */
+  $('evJaune').className='p'+(PENDCARD==='jaune'?' on':''); $('evRouge').className='p'+(PENDCARD==='rouge'?' on':'');
+  var zc=$('evCart'); zc.innerHTML='';
+  if(PENDCARD){ if(!PENDTEAM){ var q=document.createElement('div'); q.className='lig'; q.style.marginTop='8px'; ['d','e'].forEach(function(c){ var b=document.createElement('button'); b.type='button'; b.style.flex='1'; b.textContent=(c==='d'?(RNOM.d||S.na):(RNOM.e||S.nb)); b.onclick=function(){ PENDTEAM=c; evRender(); }; q.appendChild(b); }); zc.appendChild(q); }
+    else { var lab=document.createElement('p'); lab.className='note'; lab.style.margin='6px 0'; lab.textContent=(PENDCARD==='jaune'?'🟨 ':'🟥 ')+(PENDTEAM==='d'?(RNOM.d||S.na):(RNOM.e||S.nb))+' — qui ?'; zc.appendChild(lab);
+      zc.appendChild(evListe(PENDTEAM,function(j){ var ct=PENDCARD, tm=PENDTEAM; PENDCARD=null; PENDTEAM=''; lokPost({a:'evt',t:ct,c:tm,n:j,m:minuteActuelle()}).then(function(){ $('evNote').textContent='✓ Carton '+(ct==='jaune'?'jaune':'rouge')+' : '+evNomJ(j); },function(){ $('evNote').textContent='⚠ Carton non enregistré (réseau ou code admin).'; }); evRender(); }));
+      var an=document.createElement('button'); an.type='button'; an.className='retl'; an.style.marginTop='6px'; an.textContent='Annuler'; an.onclick=function(){ PENDCARD=null; PENDTEAM=''; evRender(); }; zc.appendChild(an); } }
+}
+if($('evJaune')){ $('evJaune').onclick=function(){ PENDCARD= PENDCARD==='jaune'?null:'jaune'; PENDTEAM=''; evRender(); }; $('evRouge').onclick=function(){ PENDCARD= PENDCARD==='rouge'?null:'rouge'; PENDTEAM=''; evRender(); }; }
 function boutons(id,obj,cle,fn){ var z=$(id); z.innerHTML=''; Object.keys(obj).forEach(function(v){ var b=document.createElement('button'); b.type='button'; b.textContent=obj[v]; b.className= S[cle]===v? 'on':''; b.onclick=function(){ fn(v); }; z.appendChild(b); }); }
 var PERFR={av:'Avant le match',m1:'1re mi-temps',mt:'Mi-temps',m2:'2e mi-temps',tb:'Tirs au but',fn:'Fin du match'};
 function lien(){ return location.origin+location.pathname+'?v=1'; }
@@ -508,13 +592,15 @@ function maj(envoi){
   $('la').textContent=S.na; $('lb').textContent=S.nb; $('lta').textContent=S.na; $('ltb').textContent=S.nb;
   $('vsa').textContent=S.sa; $('vsb').textContent=S.sb; $('vta').textContent=S.ta; $('vtb').textContent=S.tb; $('vmi').textContent=S.mi+' min';
   $('ztab').style.display= S.p==='tb'||S.p==='fn'? '':'none';
-  boutons('per',PERFR,'p',function(v){ S.p=v; if(v==='m1'||v==='m2') S.tc=0;   /* v165 : le tableau revient au coup de sifflet */ S.t=(v==='m1'||v==='m2'||v==='mt')? Math.floor(Date.now()/1000):0;   /* v145 : t de la mi-temps = moment de l'annonce */ S.z=0; if(v==='m2'){ S.fa=0; S.fb=0; } maj(); });
-  boutons('spo',{tk:'Tikan',fs:'Futsal'},'sp',function(v){ if(S.sp!==v){ S.sp=v; S.mi= v==='fs'?20:25; } maj(); });
+  boutons('per',PERFR,'p',function(v){ S.p=v; if(v==='m1'||v==='m2') S.tc=0;   /* v165 : le tableau revient au coup de sifflet */ S.t=(v==='m1'||v==='m2'||v==='mt')? Math.floor(Date.now()/1000):0;   /* v145 : t de la mi-temps = moment de l'annonce */ S.z=0; if(v==='m2'){ S.fa=0; S.fb=0; }
+    if(MATCHID&&JET){ var op={m1:'debut',mt:'mitemps',m2:'reprise',fn:'fin'}[v]; if(op) lokPost({a:'op',op:op}).catch(function(){}); }   /* v183 : période du cadre → direct du match dans l'app */
+    maj(); });
+  boutons('spo',{tk:'Tikan',fs:'Futsal'},'sp',function(v){ if(S.sp!==v){ S.sp=v; S.mi= v==='fs'?20:25; majSport(); } maj(); });   /* v183 : au changement de sport, charge la liste de partenaires de ce sport */
   $('zfot').style.display= S.sp==='fs'? '':'none'; $('lfa').textContent=S.na; $('lfb').textContent=S.nb; $('vfa').textContent=S.fa; $('vfb').textContent=S.fb;
   $('zpau').style.display= (S.p==='m1'||S.p==='m2')&&S.t? '':'none'; $('pau').textContent= S.z? '▶ Reprendre le chrono':'⏸ Arrêter le chrono';
   boutons('ekr',EKR,'e',function(v){ S.e=v; maj(); });
   var tz=$('tcz'); tz.innerHTML=''; [[0,'👁 Affiché'],[1,'🙈 Caché']].forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.textContent=o[1]; b.className= (S.tc?1:0)===o[0]? 'on':''; b.onclick=function(){ S.tc=o[0]; maj(); }; tz.appendChild(b); });   // v165
-  $('lien').value=lien(); ajusteAp(); peindre(sc);
+  $('lien').value=lien(); ajusteAp(); peindre(sc); evRender();
   if(envoi!==false) planifier();
 }
 /* logos : choisir, réduire dans le téléphone (≤ 8,5 Ko), envoyer */
@@ -592,7 +678,7 @@ function ofListe(){ var z=$('ofl'), L=officiels(); z.innerHTML='';
     r.querySelector('.logoT').onclick=function(){ var n=ofNet(r.querySelector('[data-of="n"]').value); if(!n){ $('ofnote').textContent='Écrivez d’abord le nom du partenaire.'; return; } OFQUI=n; $('fic').value=''; $('fic').click(); };
     z.appendChild(r); });
   ofVignettes(); }
-function ofEcrire(l){ S.ofr=(S.ofr||0)+1;   /* v160 : version de la liste (la page Admin peut aussi la changer) */ S.of=l.map(function(o){ return [ofNet(o.n),ofNet(o.s),ofNet(o.c)].join('~'); }).filter(function(x){ return !/^~/.test(x); }).join('|').slice(0,1000); }
+function ofEcrire(l){ S.ofr=(S.ofr||0)+1;   /* v160 : version de la liste (la page Admin peut aussi la changer) */ S[cleOf()]=l.map(function(o){ return [ofNet(o.n),ofNet(o.s),ofNet(o.c)].join('~'); }).filter(function(x){ return !/^~/.test(x); }).join('|').slice(0,1000); }
 function ofLire(){ var l=[]; document.querySelectorAll('#ofl .ofRow').forEach(function(r){ l.push({n:r.querySelector('[data-of="n"]').value, s:r.querySelector('[data-of="s"]').value, c:r.querySelector('[data-of="c"]').value}); });
   var vide=l.filter(function(o){ return !ofNet(o.n); }).length; ofEcrire(l); if(!vide) maj(); else { peindre(sc); } }
 function ofVignettes(){ document.querySelectorAll('#ofl .ofRow').forEach(function(r){ var n=ofNet(r.querySelector('[data-of="n"]').value), b=r.querySelector('.logoT'), lg=n?logoOf(n):'';
@@ -607,7 +693,7 @@ $('ofa').onclick=function(){ var l=officiels(); if(l.length>=7){ $('ofnote').tex
 $('oq').onchange=function(){ S.oq=parseInt(this.value,10)||0; maj(); };
 $('ofm').onclick=function(){ if(!officiels().length){ $('ofnote').textContent='Ajoutez d’abord un partenaire officiel.'; return; } S.om=Math.floor(Date.now()/1000); maj(); };
 setInterval(ofVignettes,1000);
-function remplir(){ ['na','nb','ca','cb','ti','st'].forEach(function(k){ $(k).value=S[k]; }); $('pa').value=S.pa.split('|').join('\n'); $('oq').value=String(S.oq); ofListe(); }
+function remplir(){ ['na','nb','ca','cb','ti','st'].forEach(function(k){ $(k).value=S[k]; }); $('pa').value=S[clePa()].split('|').join('\n'); $('oq').value=String(S.oq); ofListe(); }
 /* envoi au serveur : jeton de 6 h obtenu avec le code administrateur */
 var JET=lireJ(), enCours=false, sale=false, tmr=0, CHARGE=false, PERDU=false;   /* v174 : rien n'est envoyé tant que l'état du serveur n'a pas été lu (sinon une page vide écrasait sponsors, partenaires, noms…) */
 function lireJ(){ try{ var o=JSON.parse(localStorage.getItem('masbet_tablo_jeton')||'null'); return o&&o.exp>Date.now()? o.j:''; }catch(e){ return ''; } }
