@@ -1149,7 +1149,7 @@ function lotPaquet(f){
       f.forEach(function(x){ var m=memoire(x.a,x.p); if(m){ horsLigne(true); x.res(m); } else x.rej(e); }); });
 }
 // v124 : copies communes à tous gardées par Cloudflare (functions/api/<action>.js) : réponse en 0,1–0,3 s au lieu de 3–5 s chez Google
-var RESERVE_API={mtv:1, mtvdirect:1, matchs:1, tvpoz:1};   // v170 : tvpoz = Masbet TV en pause pendant un live
+var RESERVE_API={mtv:1, mtvdirect:1, matchs:1, tvpoz:1, lokal:1};   // v170 : tvpoz = Masbet TV en pause ; v181 : lokal = championnats locaux (affichage rapide)
 function reserveApi(a){
   var h=location.hostname; if(!window.fetch||!(h==='masbet.me'||/\.masbet\.me$/.test(h)||/\.pages\.dev$/.test(h)||window.MASBET_RESERVE)) return Promise.reject(new Error('pas de réserve'));
   var ctl=window.AbortController?new AbortController():null, t=ctl?setTimeout(function(){ ctl.abort(); },6000):null;
