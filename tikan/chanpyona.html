@@ -115,8 +115,9 @@ function langue(l){ LANG=l==='fr'?'fr':'ht'; ecrire('masbet_lang',LANG); documen
   $('lApp').textContent=T('app'); $('lPwo').textContent=T('pwo'); $('lPwo').href='/tikan/pwotokol'+(LANG==='fr'?'?lang=fr':''); if($('charge')) $('charge').textContent=T('charge'); afficher(); }
 function onglet(v){ VUE=v; try{ history.replaceState(null,'','#'+v); }catch(e){} afficher(); window.scrollTo(0,0); }
 
-function lireLokal(){   // v184c : réserve Cloudflare retirée (503 à froid) → lecture directe depuis Apps Script (Contenu)
-  return fetch(CONTENU+'?api=lokal&_='+Date.now(),{credentials:'omit',cache:'no-store',redirect:'follow'}).then(function(r){ return r.json(); }).then(function(j){ if(!j||!j.ok) throw new Error(''); return j.data; });
+function lireLokal(){   // v181 : réserve Cloudflare d'abord (affichage rapide), sinon Contenu directement
+  return fetch('/api/lokal',{credentials:'omit',cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ if(!j||!j.ok||!j.data) throw new Error('reserve'); return j.data; })
+    .catch(function(){ return fetch(CONTENU+'?api=lokal&_='+Date.now(),{credentials:'omit',cache:'no-store',redirect:'follow'}).then(function(r){ return r.json(); }).then(function(j){ if(!j||!j.ok) throw new Error(''); return j.data; }); });
 }
 function charger(){
   var p=DEMO?Promise.resolve(demo()):Promise.race([lireLokal(),
