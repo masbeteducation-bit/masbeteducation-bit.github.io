@@ -2286,15 +2286,26 @@ function adminStatut(i, st){
 function adminActif(i){ var x=ADM[i]; if(x) adminEnvoyer(i,{actif:x.actif?'NON':'OUI'}); }
 
 // ---------- Championnats locaux (format livescore) ----------
-var LOKD=null, LOKI=-1, LOKT='match', LOKJ='', LOKLIBRE=false, TLOK=null, LOKLOAD=false;
+var LOKD=null, LOKI=-1, LOKT='match', LOKJ='', LOKLIBRE=false, TLOK=null, LOKLOAD=false, LOKERR=false;
 try{ LOKD=JSON.parse(lire('masbet_lokal')||'null'); var li=lire('masbet_lokal_i'); LOKI=li===null||li===''?-1:Number(li); if(isNaN(LOKI)) LOKI=-1; }catch(e){}
+function lokOk(){ return !!(LOKD&&LOKD.championnats&&LOKD.championnats.length); }
+function programmerLok(court){   // planifie le prochain chargement : 5 s après un échec, 30 s en direct, sinon 5 min
+  clearTimeout(TLOK);
+  var direct=lokEnDirect().length>0, delai=court?5000:(direct?30000:300000);
+  TLOK=setTimeout(function(){ if(!document.hidden && (court||direct||vueActive()==='match')) chargerLokal(); else TLOK=null; }, delai);
+}
+function lokEchec(reseau){   // v184b : échec ou réponse vide → on ne vide JAMAIS l'onglet, on garde le spinner / un bouton et on réessaie
+  if(lokOk()){ LOKLOAD=false; LOKERR=false; afficherLokal(); programmerLok(); return; }   // on a déjà des matchs : on les garde
+  if(reseau){ LOKLOAD=false; LOKERR=true; } else { LOKLOAD=true; LOKERR=false; }   // réseau KO = bouton Réessayer ; réponse vide = on reste en « chargement »
+  afficherLokal(); programmerLok(true);   // réessayer dans 5 s
+}
 function chargerLokal(){
   if(!CONTENU) return;
-  LOKLOAD=!(LOKD&&LOKD.championnats&&LOKD.championnats.length); if(LOKLOAD) afficherLokal();   // v184 : tant qu'on n'a encore rien, afficher « Chargement des matchs… » au lieu d'une page blanche
-  api('lokal').then(function(d){ LOKLOAD=false; LOKD=d; ecrire('masbet_lokal', JSON.stringify(d)); afficherLokal(); lokHome(); if(REACM) reacRendre(); }, function(){ LOKLOAD=false; afficherLokal(); });
-  clearTimeout(TLOK);
-  var direct=lokEnDirect().length>0;
-  TLOK=setTimeout(function(){ if(!document.hidden && (direct || vueActive()==='match')) chargerLokal(); else { TLOK=null; } }, direct?30000:300000);
+  LOKLOAD=!lokOk(); LOKERR=false; if(LOKLOAD) afficherLokal();   // v184 : tant qu'on n'a encore rien, afficher « Chargement des matchs… » au lieu d'une page blanche
+  api('lokal').then(function(d){
+    if(d&&d.championnats&&d.championnats.length){ LOKLOAD=false; LOKERR=false; LOKD=d; ecrire('masbet_lokal', JSON.stringify(d)); afficherLokal(); lokHome(); if(REACM) reacRendre(); programmerLok(); }
+    else { lokEchec(false); }   // réserve vide alors qu'on attend des matchs → on garde le spinner et on réessaie
+  }, function(){ lokEchec(true); });
 }
 function lokEnDirect(){ var l=[]; ((LOKD&&LOKD.championnats)||[]).forEach(function(c){ c.matchs.forEach(function(m){ if(m.st==='DIREK') l.push({c:c,m:m}); }); }); return l; }
 function lokMin(m){ return m.dir&&m.dir.per==='MT'?AL('MT','MT'):m.dir&&m.dir.min!=null?m.dir.min+"'":AL('Direk','Direct'); }
@@ -2341,14 +2352,23 @@ function lokTkLien(c){ var id=c&&c.id?'?c='+encodeURIComponent(c.id):''; var lg=
 function afficherLokal(){
   var card=document.getElementById('cLok'); if(!card) return;
   var chs=(LOKD&&LOKD.championnats)||[];   // déjà triés par ordre d'affichage (page Admin)
-  if(!chs.length){   // v184 : rien à afficher → soit « chargement en cours » (pas une page blanche), soit on cache la carte
-    if(LOKLOAD){ card.classList.remove('hidden');
-      document.getElementById('lkNom').textContent=AL('Match yo','Matchs'); document.getElementById('lkSaison').textContent='';
-      document.getElementById('lkMenu').innerHTML=''; document.getElementById('lkTabs').innerHTML=''; document.getElementById('lkPalm').innerHTML='';
-      document.getElementById('lkZone').innerHTML='<div class="hint" style="text-align:center;padding:30px 0">'+
+  if(!chs.length){   // v184b : rien à afficher → on garde TOUJOURS la carte visible (spinner, Réessayer, ou « aucun match ») — jamais une zone vide
+    card.classList.remove('hidden');
+    document.getElementById('lkNom').textContent=AL('Match yo','Matchs'); document.getElementById('lkSaison').textContent='';
+    document.getElementById('lkMenu').innerHTML=''; document.getElementById('lkTabs').innerHTML=''; document.getElementById('lkPalm').innerHTML='';
+    var z;
+    if(LOKERR){   // erreur réseau : message + bouton Réessayer
+      z='<div class="hint" style="text-align:center;padding:26px 12px"><div style="font-size:30px">📡</div>'+
+        '<div style="margin:8px 0 14px">'+AL('Nou pa ka chaje match yo kounye a.','Impossible de charger les matchs pour le moment.')+'</div>'+
+        '<button class="btn" style="padding:9px 20px" onclick="chargerLokal()">'+AL('Eseye ankò','Réessayer')+'</button></div>';
+    } else if(LOKLOAD){   // chargement (ou réserve momentanément vide, on réessaie) : spinner
+      z='<div class="hint" style="text-align:center;padding:30px 0">'+
         '<span style="display:inline-block;width:34px;height:34px;border:3.5px solid currentColor;border-right-color:transparent;border-radius:50%;opacity:.7;animation:tourne .8s linear infinite"></span>'+
         '<div style="margin-top:12px">'+AL('N ap chaje match yo…','Chargement des matchs…')+'</div></div>';
-    } else { card.classList.add('hidden'); }
+    } else {   // chargé mais réellement aucun championnat
+      z='<div class="hint" style="text-align:center;padding:26px 12px">'+AL('Pa gen match pou kounye a.','Aucun match pour le moment.')+'</div>';
+    }
+    document.getElementById('lkZone').innerHTML=z;
     return;
   }
   if(LOKI>=chs.length) LOKI=-1;
