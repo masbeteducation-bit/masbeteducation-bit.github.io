@@ -135,7 +135,7 @@ function ligneMatch(m){
   var l=function(n,s,g,t){ return '<div class="l'+(g?' g':'')+'">'+bdg(n)+'<span class="n">'+esc(n)+'</span>'+(fini||dir?'<span class="s">'+esc(s)+(tab?' <small>('+esc(t)+')</small>':'')+'</span>':'')+'</div>'; };
   var bl=function(c){ var g={},o=[]; ((m.b||{})[c]||[]).forEach(function(x){ var k=x.n+(x.t==='csc'?' (csc)':''); if(!g[k]){ g[k]=[]; o.push(k); } g[k].push((x.m!=null?x.m+'\'':'')+(x.t==='pen'?' '+T('pen'):'')); });
     var k=(m.k||[]).filter(function(x){ return x.c===c; }).map(function(x){ return (x.k==='R'?'🟥':x.k==='JJ'?'🟨🟨':'🟨')+' '+esc(x.n); });
-    var t=o.map(function(n){ var mn=g[n].filter(Boolean); return esc(n)+(mn.length?' '+esc(mn.join(', ')):g[n].length>1?' ×'+g[n].length:''); });
+    var t=o.map(function(n){ var mn=g[n].filter(Boolean), nb=g[n].length; return esc(n)+(mn.length===nb&&mn.length?' '+esc(mn.join(', ')):nb>1?' ('+nb+')':''); });
     return t.length||k.length?'<div>'+bdg(c==='d'?m.d:m.e)+(t.length?'⚽ '+t.join(' · '):'')+(t.length&&k.length?' · ':'')+k.join(' · ')+'</div>':''; };
   var et=dir?'<b style="color:#d62828">● '+T('direk')+'</b>':fini?T('fini'):m.st==='RANVWAYE'?T('ranv'):heure(m.t);
   return '<div class="m"><div class="h"><span>'+esc(m.ko?m.phase:grNom((C.equipes[m.d]||{}).g||'')+(m.phase&&!/^faz gwoup$/i.test(m.phase)?' · '+m.phase:''))+'</span><span>'+et+'</span></div>'+

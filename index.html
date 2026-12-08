@@ -190,7 +190,7 @@ var NOUVO_TEL=(function(){ try{ return !localStorage.getItem('masbet_appareil')&
   .lktabs button.on{background:var(--gold);color:var(--navy)}
   .lkdates{display:flex;gap:4px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
   .lkdates::-webkit-scrollbar{display:none}
-  .lkdates button{flex:0 0 auto;min-width:62px;border:0;border-radius:12px;padding:7px 8px;background:none;font:inherit;color:var(--muted);text-align:center;line-height:1.2;cursor:pointer}
+  .lkdates button{flex:0 0 auto;min-width:62px;border:1px solid var(--line);border-radius:12px;padding:7px 8px;background:#f6f8fc;font:inherit;color:var(--muted);text-align:center;line-height:1.2;cursor:pointer}
   .lkdates button b{display:block;font-size:12.5px;text-transform:uppercase;letter-spacing:.3px}
   .lkdates button span{font-size:12px}
   .lkdates button.on{background:var(--navy);color:#fff}
@@ -210,21 +210,26 @@ var NOUVO_TEL=(function(){ try{ return !localStorage.getItem('masbet_appareil')&
   .lkcomp small{display:block;font-size:12.5px;color:var(--muted)}
   .lkcomp .go{margin-left:auto;font-size:22px;color:var(--muted)}
   .lkph{font-size:12.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:12px 0 6px}
-  .lkm{display:grid;grid-template-columns:58px 1fr;align-items:center;background:#f6f7fb;border-radius:12px;padding:10px 12px;margin-bottom:6px}
-  .lkm .h{font-weight:800;font-size:14px;text-align:center;border-right:1px solid #d9dde8;padding-right:8px;line-height:1.25}
-  .lkm .h small{display:block;font-size:11px;font-weight:700;color:var(--muted)}
-  .lkm .h.fini{color:var(--muted)}
-  .lkm .eqs{padding-left:12px;display:grid;gap:6px;min-width:0}
-  .lkm .l{display:flex;align-items:center;gap:8px;min-width:0;font-size:15px}
-  .lkm .l .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .lkm .l .sc{font-weight:800;min-width:20px;text-align:right}
-  .lkm .l.g .n{font-weight:800}
-  .lkm .l.p{color:var(--muted)}
-  .lkm .buts{grid-column:2;padding-left:12px;margin-top:6px;font-size:12.5px;color:var(--muted);display:grid;gap:2px}
-  .lkm .buts .bdg{min-width:28px;height:17px;font-size:9.5px;margin-right:2px;vertical-align:1px}
-  .lkm.dir{background:#fff1f1;box-shadow:inset 3px 0 0 var(--live)}
-  .lkm.dir .h{color:var(--live)}
-  .lkm .lieu{grid-column:2;padding-left:12px;font-size:12px;color:var(--muted);margin-top:4px}
+  /* v187 : carte de match au look « maquette » (statut en haut, sigles + scores, boîte buteurs, footer) */
+  .lkm{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px rgba(20,33,61,.05)}
+  .lkm .mtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:9px;border-bottom:1px dashed var(--line);font-size:11.5px;font-weight:800}
+  .lkm .stp{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:7px;background:#eef1f7;color:#334155;text-transform:uppercase;letter-spacing:.3px}
+  .lkm .stp.live{background:#fde8e8;color:var(--live)}
+  .lkm .stp.fini{color:var(--muted)}
+  .lkm .vtag{color:var(--muted);display:inline-flex;align-items:center;gap:4px;font-weight:700}
+  .lkm .sbd{display:flex;flex-direction:column;gap:11px}
+  .lkm .trow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+  .lkm .trow .tl{display:flex;align-items:center;gap:10px;min-width:0}
+  .lkm .trow .tn{font-size:15.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lkm .trow.win .tn{font-weight:800;color:var(--navy)}
+  .lkm .trow .ts{font-size:19px;font-weight:800;color:var(--muted);min-width:26px;text-align:right}
+  .lkm .trow.win .ts{color:var(--gold)}
+  .lkm .trow .ts small{font-size:11px;font-weight:700;color:var(--muted)}
+  .lkm .buts{margin-top:12px;background:#f6f8fc;border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:12.5px;color:#334155;display:grid;gap:5px}
+  .lkm .buts .bdg{min-width:28px;height:17px;font-size:9.5px;margin-right:4px;vertical-align:1px}
+  .lkm.dir{border-color:#f4c9c9;box-shadow:0 2px 12px rgba(214,40,40,.1)}
+  .lkm .lieu{font-size:12px;color:var(--muted);margin-top:8px}
+  .lkm .reac{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
   .bdg{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:22px;padding:0 5px;border-radius:6px;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.3px}
   .kl{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:8px}
   .kl th{font-size:11.5px;color:var(--muted);font-weight:800;text-align:center;padding:6px 3px;border-bottom:1px solid var(--line)}
@@ -2286,11 +2291,12 @@ function adminStatut(i, st){
 function adminActif(i){ var x=ADM[i]; if(x) adminEnvoyer(i,{actif:x.actif?'NON':'OUI'}); }
 
 // ---------- Championnats locaux (format livescore) ----------
-var LOKD=null, LOKI=-1, LOKT='match', LOKJ='', LOKLIBRE=false, TLOK=null;
+var LOKD=null, LOKI=-1, LOKT='match', LOKJ='', LOKLIBRE=false, TLOK=null, LOKLOAD=false;
 try{ LOKD=JSON.parse(lire('masbet_lokal')||'null'); var li=lire('masbet_lokal_i'); LOKI=li===null||li===''?-1:Number(li); if(isNaN(LOKI)) LOKI=-1; }catch(e){}
 function chargerLokal(){
   if(!CONTENU) return;
-  api('lokal').then(function(d){ LOKD=d; ecrire('masbet_lokal', JSON.stringify(d)); afficherLokal(); lokHome(); if(REACM) reacRendre(); }, function(){ afficherLokal(); });
+  LOKLOAD=!(LOKD&&LOKD.championnats&&LOKD.championnats.length); if(LOKLOAD) afficherLokal();   // spinner « Chargement… » tant qu'on n'a encore rien
+  api('lokal').then(function(d){ LOKLOAD=false; LOKD=d; ecrire('masbet_lokal', JSON.stringify(d)); afficherLokal(); lokHome(); if(REACM) reacRendre(); }, function(){ LOKLOAD=false; afficherLokal(); });
   clearTimeout(TLOK);
   var direct=lokEnDirect().length>0;
   TLOK=setTimeout(function(){ if(!document.hidden && (direct || vueActive()==='match')) chargerLokal(); else { TLOK=null; } }, direct?30000:300000);
@@ -2315,16 +2321,17 @@ function lokJour(j){ LOKJ=j; LOKLIBRE=false; afficherLokal(); }
 function lokJourLibre(j){ if(!/^\d{4}-\d{2}-\d{2}$/.test(j)) return; LOKJ=j; LOKLIBRE=true; LOKT='match'; afficherLokal(); }
 function bdg(c,nom){ var e=c.equipes[nom]||{}; return '<span class="bdg" style="background:'+(/^#[0-9a-f]{6}$/i.test(e.c||'')?e.c:'#14213d')+'">'+esc(e.s||String(nom).slice(0,3).toUpperCase())+'</span>'; }
 function lokLigne(c,m){
-  var fini=m.st==='FINI', d=new Date(m.t), h=isNaN(d)?'–':('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+  var fini=m.st==='FINI', d=new Date(m.t), h=isNaN(d)?'':('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
   var tab=fini&&m.td!=null&&m.te!=null&&m.bd===m.be;
   var gd=fini&&(m.bd>m.be||(tab&&m.td>m.te)), ge=fini&&(m.be>m.bd||(tab&&m.te>m.td));
-  var dir=m.st==='DIREK';
-  if(dir) fini=true;   // en direct : on affiche le score
-  var etat=dir?lokMin(m):m.st==='FINI'?AL('Fini','Terminé'):m.st==='RANVWAYE'?AL('Ranvwaye','Reporté'):m.st==='ANILE'?AL('Anile','Annulé'):h;
-  if(dir){ gd=ge=false; tab=false; }
-  var l=function(nom,sc,g,p,t){ return '<div class="l'+(g?' g':'')+(p?' p':'')+'">'+bdg(c,nom)+'<span class="n">'+esc(nom)+'</span>'+(fini?'<span class="sc">'+esc(sc)+(tab?' <small>('+esc(t)+')</small>':'')+'</span>':'')+'</div>'; };
-  return '<div class="lkm'+(dir?' dir':'')+'"><div class="h'+(fini&&!dir?' fini':'')+'">'+(dir?'<span class="pastille"></span>':'')+esc(etat)+(dir?'<small>'+AL('Direk','Direct')+'</small>':fini||m.st!=='PWOGRAME'?'<small>'+esc(h)+'</small>':'')+'</div><div class="eqs">'+
-    l(m.d,m.bd,gd,ge,m.td)+l(m.e,m.be,ge,gd,m.te)+'</div>'+lokButs(c,m)+(m.lieu||m.note?'<div class="lieu">'+esc([m.lieu,m.note].filter(Boolean).join(' · '))+'</div>':'')+lokReacBar(c,m)+'</div>';
+  var dir=m.st==='DIREK'; if(dir){ fini=true; gd=ge=false; tab=false; }   // en direct : on affiche le score, pas de gagnant
+  var stCls=dir?'live':m.st==='FINI'?'fini':'';
+  var stTxt=dir?lokMin(m):m.st==='FINI'?(AL('Fini','Terminé')+(h?' · '+h:'')):m.st==='RANVWAYE'?AL('Ranvwaye','Reporté'):m.st==='ANILE'?AL('Anile','Annulé'):(h||AL('Ap vini','À venir'));
+  var row=function(nom,sc,win,t){ return '<div class="trow'+(win?' win':'')+'"><div class="tl">'+bdg(c,nom)+'<span class="tn">'+esc(nom)+'</span></div><span class="ts">'+(fini?esc(sc)+(tab?' <small>('+esc(t)+')</small>':''):'–')+'</span></div>'; };
+  return '<div class="lkm'+(dir?' dir':'')+'">'+
+    '<div class="mtop"><span class="stp '+stCls+'">'+(dir?'<span class="pastille"></span>':'')+esc(stTxt)+'</span>'+(m.lieu?'<span class="vtag">📍 '+esc(m.lieu)+'</span>':'')+'</div>'+
+    '<div class="sbd">'+row(m.d,m.bd,gd,m.td)+row(m.e,m.be,ge,m.te)+'</div>'+
+    lokButs(c,m)+(m.note?'<div class="lieu">'+esc(m.note)+'</div>':'')+lokReacBar(c,m)+'</div>';
 }
 function lokButs(c,m){
   if(m.dir&&m.dir.ev&&m.dir.ev.length){   // match suivi en direct : buts et cartons, minute par minute
@@ -2333,14 +2340,22 @@ function lokButs(c,m){
   }
   var b=m.b; if(!b||(!b.d.length&&!b.e.length)) return '';
   var f=function(l){ var g={}, o=[]; l.forEach(function(x){ var k=x.n+'|'+x.t; if(!g[k]){ g[k]={n:x.n,t:x.t,m:[]}; o.push(k); } if(x.m!=null) g[k].m.push(x.m+"'"); else g[k].m.push(''); });
-    return o.map(function(k){ var x=g[k], mins=x.m.filter(Boolean), nb=x.m.length; return esc(x.n)+(mins.length?' '+esc(mins.join(', ')):'')+(nb>1&&!mins.length?' ×'+nb:'')+(x.t==='pen'?' ('+AL('penalti','pén.')+')':x.t==='csc'?' ('+AL('kont kan','csc')+')':''); }).join(', '); };
+    return o.map(function(k){ var x=g[k], mins=x.m.filter(Boolean), nb=x.m.length; return esc(x.n)+(mins.length===nb&&mins.length?' '+esc(mins.join(', ')):nb>1?' ('+nb+')':'')+(x.t==='pen'?' ('+AL('penalti','pén.')+')':x.t==='csc'?' ('+AL('kont kan','csc')+')':''); }).join(', '); };
   return '<div class="buts">'+(b.d.length?'<div>'+bdg(c,m.d)+' ⚽ '+f(b.d)+'</div>':'')+(b.e.length?'<div>'+bdg(c,m.e)+' ⚽ '+f(b.e)+'</div>':'')+'</div>';
 }
-function lokTkLien(c){ var id=c&&c.id?'?c='+encodeURIComponent(c.id):''; var lg=LANG==='fr'?(id?'&':'?')+'lang=fr':''; return '<a class="btn" style="display:block;text-align:center;text-decoration:none;margin:8px 0 4px;font-size:15px;padding:11px" href="/tikan/chanpyona'+id+lg+'">📊 '+AL('Klasman, estatistik, faz final','Classement, statistiques, phase finale')+' ›</a>'; }
+function lokTkLien(c){ var id=c&&c.id?'?c='+encodeURIComponent(c.id):''; var lg=LANG==='fr'?(id?'&':'?')+'lang=fr':''; return '<a style="display:flex;align-items:center;justify-content:space-between;gap:10px;text-decoration:none;margin:12px 0 4px;font-size:14.5px;font-weight:800;padding:14px 16px;border-radius:14px;color:#fff;background:linear-gradient(135deg,var(--navy),var(--gold));box-shadow:0 8px 20px rgba(6,182,212,.25)" href="/tikan/chanpyona'+id+lg+'"><span>📊 '+AL('Klasman, estatistik, faz final','Classement, statistiques, phase finale')+'</span><span>›</span></a>'; }
 function afficherLokal(){
   var card=document.getElementById('cLok'); if(!card) return;
   var chs=(LOKD&&LOKD.championnats)||[];   // déjà triés par ordre d'affichage (page Admin)
-  card.classList.toggle('hidden',!chs.length); if(!chs.length) return;
+  card.classList.toggle('hidden', !chs.length && !LOKLOAD);   // v186 : rester visible pendant le chargement (spinner), caché seulement s'il n'y a vraiment rien
+  if(!chs.length){
+    if(LOKLOAD){ document.getElementById('lkNom').textContent=AL('Match yo','Matchs'); document.getElementById('lkSaison').textContent='';
+      document.getElementById('lkMenu').innerHTML=''; document.getElementById('lkTabs').innerHTML=''; document.getElementById('lkPalm').innerHTML='';
+      document.getElementById('lkZone').innerHTML='<div class="hint" style="text-align:center;padding:30px 0">'+
+        '<span style="display:inline-block;width:34px;height:34px;border:3.5px solid currentColor;border-right-color:transparent;border-radius:50%;opacity:.7;animation:tourne .8s linear infinite"></span>'+
+        '<div style="margin-top:12px">'+AL('N ap chaje match yo…','Chargement des matchs…')+'</div></div>'; }
+    return;
+  }
   if(LOKI>=chs.length) LOKI=-1;
   var tout=LOKI<0, c=tout?null:chs[LOKI];
   var ico=function(x){ return x.sport==='Basketball'?'🏀':x.sport==='Volleyball'?'🏐':'⚽'; };
