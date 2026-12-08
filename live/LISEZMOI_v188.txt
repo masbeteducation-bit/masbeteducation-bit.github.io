@@ -1,0 +1,20 @@
+MAJ v188 — Bandeau défilant (ticker) du cadre live : plus gros / plus lisible
+(GitHub seulement — live/tikan.html. Rien côté Contenu/Distributeur, pas de redéploiement.)
+
+CE QUI CHANGE (uniquement le bandeau du bas) :
+  - Bandeau plus haut (66 → 96 px) et texte beaucoup plus gros (30 → 44 px).
+  - « MASBET » (36 px), séparateurs ★ et « masbet.me » (32 px) agrandis aussi.
+  - Défilement ralenti d'environ 35 % pour compenser le texte plus grand
+    (la vitesse perçue de lecture reste la même). Les boutons Lent/Normal/Rapide
+    marchent toujours : si tu veux encore plus lent, choisis « Lent ».
+  - Le tableau de score (haut), « AN DIRÈK », le logo : INCHANGÉS.
+
+FICHIER : github/live/tikan.html (base v185, ticker inclus).
+
+INSTALLATION (en direct, sans risque) :
+  1. Envoyer live/tikan.html sur GitHub.
+  2. Dans Prism : recharger le calque Web (ou enlever/remettre le lien) — le cadre
+     se recharge et relit l'état du serveur en ~2 s. Le match continue normalement.
+
+VÉRIFIÉ (Playwright, cadre ?v=1, 0 erreur JS) : bandeau affiché, texte grand et net,
+scoreboard intact. Capture jointe.

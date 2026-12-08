@@ -127,14 +127,14 @@ body.aff,html.aff{background:transparent!important;overflow:hidden}
 .pa span{background:var(--marine);font:700 30px/56px var(--fc);padding:0 26px;text-transform:uppercase;letter-spacing:.04em;min-width:300px;text-align:center;transition:opacity .5s}
 .pa span.cache{opacity:0}
 /* v185 : bandeau défilant (ticker) — classement, résultats, buteurs, annonce */
-.tick{position:absolute;left:40px;right:40px;bottom:34px;height:66px;display:none;align-items:stretch;border-radius:12px;overflow:hidden;background:#071327;box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 0 3px var(--or);z-index:6}
+.tick{position:absolute;left:40px;right:40px;bottom:30px;height:96px;display:none;align-items:stretch;border-radius:14px;overflow:hidden;background:#071327;box-shadow:0 10px 28px rgba(0,0,0,.55),0 0 0 4px var(--or);z-index:6}
 .tick.vu{display:flex}
-.tickB{flex:none;display:flex;align-items:center;padding:0 26px;background:linear-gradient(135deg,var(--marine),var(--bleu,#1a3fd1));color:#fff;font:800 26px/1 var(--fc);letter-spacing:.14em;border-right:2px solid var(--or)}
+.tickB{flex:none;display:flex;align-items:center;padding:0 32px;background:linear-gradient(135deg,var(--marine),var(--bleu,#1a3fd1));color:#fff;font:800 36px/1 var(--fc);letter-spacing:.14em;border-right:3px solid var(--or)}
 .tickW{flex:1;overflow:hidden;display:flex;align-items:center}
-.tickT{display:inline-flex;align-items:center;white-space:nowrap;font:700 30px/66px var(--fc);color:#fff;will-change:transform;animation:tickScroll linear infinite}
-.tickT .lab{color:var(--or);font-weight:800;letter-spacing:.06em;margin:0 12px 0 0}
-.tickT .sep{display:inline-block;margin:0 30px;padding:5px 12px;border-radius:6px;background:var(--or);color:var(--marine);font:800 20px/1 var(--fc);letter-spacing:.06em}
-.tickU{flex:none;display:flex;align-items:center;padding:0 22px;background:#0a1830;border-left:1px solid rgba(255,255,255,.18);color:var(--or);font:800 22px/1 ui-monospace,Menlo,monospace}
+.tickT{display:inline-flex;align-items:center;white-space:nowrap;font:700 44px/96px var(--fc);color:#fff;will-change:transform;animation:tickScroll linear infinite}
+.tickT .lab{color:var(--or);font-weight:800;letter-spacing:.06em;margin:0 16px 0 0}
+.tickT .sep{display:inline-block;margin:0 36px;padding:7px 16px;border-radius:8px;background:var(--or);color:var(--marine);font:800 30px/1 var(--fc);letter-spacing:.06em}
+.tickU{flex:none;display:flex;align-items:center;padding:0 28px;background:#0a1830;border-left:1px solid rgba(255,255,255,.18);color:var(--or);font:800 32px/1 ui-monospace,Menlo,monospace}
 @keyframes tickScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 .tkopt{display:inline-flex;align-items:center;gap:7px;font:600 14px Inter;color:var(--fg);margin-right:6px}
 .tkopt input{width:18px;height:18px}
@@ -433,7 +433,7 @@ function peindre(sc){
       var its=S.tktxt.split('|').map(function(x){return x.trim();}).filter(Boolean);
       var un=its.map(function(x){ var p=x.indexOf('::'); return p>0? '<span class="lab">'+echM(x.slice(0,p))+'</span>'+echM(x.slice(p+2)) : echM(x); }).join('<span class="sep">★</span>');
       tt.innerHTML='<span style="padding-right:80px">'+un+'</span><span style="padding-right:80px">'+un+'</span>'; }
-    var spd=Math.max(8,S.tkspd||34); if(tt.dataset.sp!=spd){ tt.dataset.sp=spd; tt.style.animationDuration=spd+'s'; } }
+    var spd=Math.max(8,S.tkspd||34); if(tt.dataset.sp!=spd){ tt.dataset.sp=spd; tt.style.animationDuration=Math.round(spd*1.35)+'s'; } }
   // écran plein cadre
   var ek=el(sc,'ek'); ek.style.display= S.e? 'flex':'none';
   el(sc,'sb').style.display= S.e||S.tc||(S.p==='mt'&&!(MT.debut&&Date.now()-MT.debut<DUR_MT))? 'none':''; el(sc,'hd').style.display= S.e? 'none':'';
