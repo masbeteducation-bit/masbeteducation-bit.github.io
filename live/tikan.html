@@ -57,6 +57,23 @@ body.aff,html.aff{background:transparent!important;overflow:hidden}
 .butN{font:700 60px/1 var(--fc);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;max-width:780px;overflow:hidden;text-overflow:ellipsis}
 .butS{display:flex;align-items:center;gap:16px;font:700 30px/1 var(--fc);text-transform:uppercase;color:#c9d2ea;white-space:nowrap}
 .butS b{font:400 38px/1 var(--fa);background:#fff;color:var(--marine);padding:5px 14px;border-radius:8px}
+/* v189 : cartouche du buteur (nom + minute + écusson de l'équipe), affiché quand on choisit le buteur */
+.sco{position:absolute;left:50%;bottom:40px;display:flex;align-items:stretch;height:140px;border-radius:18px;overflow:hidden;
+  transform:translate(-50%,230px);opacity:0;transition:transform .55s cubic-bezier(.2,.9,.25,1.15),opacity .35s;filter:drop-shadow(0 10px 28px rgba(0,0,0,.55))}
+.sco.vu{transform:translate(-50%,0);opacity:1}
+.scoL{display:flex;align-items:center;justify-content:center;background:#fff;width:140px;flex:none}
+.scoL img{width:116px;height:116px;object-fit:contain}
+.scoL b{width:100px;height:100px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:400 44px/1 var(--fa);color:#fff}
+.scoT{display:flex;flex-direction:column;justify-content:center;gap:8px;background:var(--marine);padding:0 46px 0 34px;min-width:520px}
+.scoLab{display:flex;align-items:center;gap:12px;font:800 26px/1 var(--fc);letter-spacing:.14em;color:var(--or);text-transform:uppercase}
+.scoLab svg{width:30px;height:30px;flex:none}
+.scoN{display:flex;align-items:baseline;gap:22px}
+.scoN .nm{font:700 62px/1 var(--fc);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;max-width:740px;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.scoN .mn{font:400 42px/1 var(--fa);background:var(--or);color:var(--marine);padding:4px 18px;border-radius:9px;flex:none}
+/* v190 : bandeau carton (réutilise la géométrie .sco, libellé coloré 🟨/🟥) */
+.karLab{display:inline-flex;align-items:center;gap:12px;font:800 26px/1 var(--fc);letter-spacing:.12em;text-transform:uppercase;padding:6px 18px;border-radius:9px;align-self:flex-start}
+.karLab.j{background:var(--or);color:var(--marine)}
+.karLab.r{background:var(--rouge);color:#fff}
 .mtb{position:absolute;left:50%;bottom:40px;display:flex;align-items:stretch;height:140px;border-radius:18px;overflow:hidden;
   transform:translate(-50%,230px);opacity:0;transition:transform .55s cubic-bezier(.2,.9,.25,1.15),opacity .35s;filter:drop-shadow(0 10px 28px rgba(0,0,0,.55))}
 .mtb.vu{transform:translate(-50%,0);opacity:1}
@@ -251,6 +268,14 @@ body.aff,html.aff{background:transparent!important;overflow:hidden}
     <div class="butL" data-r="bl"></div>
     <div class="butT"><div class="butN" data-r="bn"></div><div class="butS"><span data-r="bna"></span><b data-r="bsc"></b><span data-r="bnb"></span></div></div>
   </div>
+  <div class="sco" data-r="sco">
+    <div class="scoL" data-r="scl"></div>
+    <div class="scoT"><div class="scoLab"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><polygon points="12,7 16.2,10 14.6,15 9.4,15 7.8,10" fill="currentColor"/></svg>Bitè</div><div class="scoN"><span class="nm" data-r="scn"></span><span class="mn" data-r="scm"></span></div></div>
+  </div>
+  <div class="sco kar" data-r="kar">
+    <div class="scoL" data-r="kcl"></div>
+    <div class="scoT"><div class="karLab" data-r="klab"></div><div class="scoN"><span class="nm" data-r="kcn"></span><span class="mn" data-r="kcm"></span></div></div>
+  </div>
   <div class="gfx" data-r="gfx">
     <div class="gvig"></div>
     <div class="grays"></div>
@@ -283,7 +308,7 @@ var Q=new URLSearchParams(location.search), AFF=Q.get('v')==='1';
 var PER={av:'Avan match',m1:'1ye mi-tan',mt:'Mi-tan',m2:'2yèm mi-tan',tb:'Tire o but',fn:'Fen match'};
 var EKR={'':'Aucun (match)',av:'Avant le match',mt:'Mi-temps',fn:'Fin du match'};
 var EKTXT={av:'Match la ap kòmanse talè',mt:'Mi-tan',fn:'Fen match'};
-var D={na:'Ekip A',nb:'Ekip B',ca:'#d21034',cb:'#1a3fd1',sa:0,sb:0,ta:0,tb:0,p:'av',t:0,mi:25,e:'',pa:'',sp:'tk',ti:'Tikan Ansavo 6',st:'6e edisyon · LAPCSSSA',fa:0,fb:0,z:0,gt:'',gs:0,lv:0,of:'',oq:3,om:0,ofr:0,tc:0,off:'',paf:'',tkon:0,tkspd:34,tktxt:'',tkmsg:'',tkopt:'rkb'};   /* v183 : off/paf = listes propres au futsal. v185 : tkon/tkspd/tktxt/tkmsg/tkopt = bandeau défilant (ticker) */
+var D={na:'Ekip A',nb:'Ekip B',ca:'#d21034',cb:'#1a3fd1',sa:0,sb:0,ta:0,tb:0,p:'av',t:0,mi:25,e:'',pa:'',sp:'tk',ti:'Tikan Ansavo 6',st:'6e edisyon · LAPCSSSA',fa:0,fb:0,z:0,gt:'',gs:0,lv:0,of:'',oq:3,om:0,ofr:0,tc:0,off:'',paf:'',tkon:0,tkspd:34,tktxt:'',tkmsg:'',tkopt:'rkb',gbut:'',gbmin:'',gbe:'',gbt:0,kart:'',kmin:'',ke:'',kty:'',kt:0};   /* v190 : kart/kmin/ke/kty/kt = bandeau carton. v189 : gbut/gbmin/gbe/gbt = cartouche du buteur. v183 : off/paf = listes propres au futsal. v185 : tkon/tkspd/tktxt/tkmsg/tkopt = bandeau défilant (ticker) */
 var S={};
 for(var k in D){ var x=Q.get(k); S[k]= x===null? D[k] : (typeof D[k]==='number'? (parseInt(x,10)||0) : x); }
 // v141 : l'état du match vit sur le serveur Masbet (Contenu) ; le cadre de Prism le relit toutes les 2 s.
@@ -317,7 +342,7 @@ function logoDe(n){ var k=cleNom(n); if(!k) return '';
   return LOGOS[k]||''; }
 function poserImg(im,src){ if(!src){ im.style.display='none'; im.removeAttribute('src'); return; } if(im.getAttribute('src')!==src) im.setAttribute('src',src); im.style.display='block'; }
 /* annonce du but : affichée 8 s à partir du moment où ce cadre voit le nouveau but */
-var BUT={gs:0,debut:0}, DUR_BUT=10000, MT={t:0,debut:0}, DUR_MT=12000;   // v145 : annonce de la mi-temps 12 s
+var BUT={gs:0,debut:0}, DUR_BUT=10000, MT={t:0,debut:0}, DUR_MT=12000, DUR_SCO=7000;   // v189 : cartouche du buteur 7 s   // v145 : annonce de la mi-temps 12 s
 function pastille(n,c){ var t=initiales(n), col=/^#[0-9a-fA-F]{6}$/.test(c)?c:'#14244f';
   var r=parseInt(col.substr(1,2),16),g=parseInt(col.substr(3,2),16),bl=parseInt(col.substr(5,2),16), clair=(r*299+g*587+bl*114)/1000>160;
   var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="'+col+'" stroke="#ffffff" stroke-width="6"/><text x="50" y="50" dy=".35em" text-anchor="middle" font-family="Anton,Impact,Arial Black,sans-serif" font-size="'+(t.length>1?40:50)+'" fill="'+(clair?'#0b1633':'#ffffff')+'">'+t.replace(/[<&>"]/g,'')+'</text></svg>';
@@ -383,7 +408,9 @@ function peindre(sc){
   // annonce du but
   var maint=Date.now(), bu=el(sc,'but');
   if(S.gs&&S.gs!==BUT.gs){ BUT.gs=S.gs; BUT.debut= (maint/1000-S.gs)<12? maint : 0; }   // cadre (re)chargé plus tard : pas d'annonce périmée
-  var vuBut= !!BUT.debut && maint-BUT.debut<DUR_BUT && !S.e && (S.gt==='a'||S.gt==='b') && !(S.p==='mt'&&S.t>=S.gs);   // la mi-temps sifflée après le but passe devant
+  // v189 : cartouche du buteur — dès qu'on a choisi le buteur (gbt), il remplace le flash « GÒL »
+  var capAge= (S.gbt&&S.gbt>=S.gs)? (maint/1000 - S.gbt) : 1e9, capStarted= capAge>=-2 && capAge<DUR_BUT/1000 && !!S.gbut;
+  var vuBut= !!BUT.debut && maint-BUT.debut<DUR_BUT && !S.e && (S.gt==='a'||S.gt==='b') && !(S.p==='mt'&&S.t>=S.gs) && !capStarted;   // la mi-temps sifflée après le but passe devant ; le cartouche buteur passe devant
   if(vuBut){ var A=S.gt==='a', nm=A?S.na:S.nb, lg=A?LA:LB, bl=el(sc,'bl');
     el(sc,'bn').textContent=nm; el(sc,'bna').textContent=S.na; el(sc,'bnb').textContent=S.nb; el(sc,'bsc').textContent=S.sa+' – '+S.sb;
     var cle=(lg?'i:':'c:')+(lg||(A?S.ca:S.cb))+nm; if(bl.dataset.k!==cle){ bl.dataset.k=cle; bl.innerHTML='';
@@ -413,8 +440,25 @@ function peindre(sc){
   if(vuMt){ el(sc,'mna').textContent=S.na; el(sc,'mnb').textContent=S.nb; el(sc,'msc').textContent=S.sa+' – '+S.sb;
     poserImg(el(sc,'mla'),IA); poserImg(el(sc,'mlb'),IB); }
   mt.classList.toggle('vu',vuMt);
+  // v189 : cartouche du buteur (nom + minute + écusson), 7 s, prend la place du flash « GÒL »
+  var sco=el(sc,'sco'), vuScorer= capStarted && capAge<DUR_SCO/1000 && !S.e && !vuMt;
+  if(vuScorer){ var As=S.gbe==='a', lgs=As?LA:LB, scl=el(sc,'scl');
+    el(sc,'scn').textContent=S.gbut;
+    var _sm=el(sc,'scm'); if(S.gbmin){ _sm.textContent=S.gbmin; _sm.style.display=''; } else _sm.style.display='none';
+    var _ck=(lgs?'i:':'c:')+(lgs||(As?S.ca:S.cb))+S.gbut; if(scl.dataset.k!==_ck){ scl.dataset.k=_ck; scl.innerHTML='';
+      if(lgs){ var _im=document.createElement('img'); _im.src=lgs; _im.alt=''; scl.appendChild(_im); } else { var _bb=document.createElement('b'); _bb.style.background=As?S.ca:S.cb; _bb.textContent=initiales(As?S.na:S.nb); scl.appendChild(_bb); } } }
+  sco.classList.toggle('vu',vuScorer);
+  // v190 : bandeau carton (nom + minute + écusson), 7 s ; les buts passent devant
+  var kar=el(sc,'kar'), kAge= S.kt? (maint/1000 - S.kt) : 1e9, vuKart= !!S.kart && kAge>=-2 && kAge<DUR_SCO/1000 && !S.e && !vuMt && !vuBut && !vuScorer;
+  if(vuKart){ var Ak=S.ke==='a', lgk=Ak?LA:LB, kcl=el(sc,'kcl'), jon=S.kty==='jaune';
+    var klab=el(sc,'klab'); klab.textContent= jon?'🟨 Katon jòn':'🟥 Katon wouj'; klab.className='karLab '+(jon?'j':'r');
+    el(sc,'kcn').textContent=S.kart;
+    var _km=el(sc,'kcm'); if(S.kmin){ _km.textContent=S.kmin; _km.style.display=''; } else _km.style.display='none';
+    var _kk=(lgk?'i:':'c:')+(lgk||(Ak?S.ca:S.cb))+S.kart; if(kcl.dataset.k!==_kk){ kcl.dataset.k=_kk; kcl.innerHTML='';
+      if(lgk){ var _ik=document.createElement('img'); _ik.src=lgk; _ik.alt=''; kcl.appendChild(_ik); } else { var _bk=document.createElement('b'); _bk.style.background=Ak?S.ca:S.cb; _bk.textContent=initiales(Ak?S.na:S.nb); kcl.appendChild(_bk); } } }
+  kar.classList.toggle('vu',vuKart);
   // v156 : grand bandeau des partenaires officiels (le but et la mi-temps passent devant)
-  var oi=(!S.e&&!vuBut&&!vuMt)? ofMaintenant(OF,maint) : -1, of=el(sc,'of');
+  var oi=(!S.e&&!vuBut&&!vuMt&&!vuScorer&&!vuKart)? ofMaintenant(OF,maint) : -1, of=el(sc,'of');
   if(oi>=0){ var o=OF[oi], lo=logoOf(o.n), cl=(lo?'i:'+lo:'c:'+o.n), lz=el(sc,'ofl');
     el(sc,'ofn').textContent=o.n; el(sc,'ofn').style.fontSize=(o.n.length>26?46:o.n.length>18?56:66)+'px';
     el(sc,'ofs').textContent=o.s; el(sc,'ofs').style.display=o.s?'':'none';
@@ -423,10 +467,10 @@ function peindre(sc){
     var pr=el(sc,'ofp'), deb=S.om&&maint-S.om*1000<OF.length*DUR_OF? S.om*1000 : maint-maint%((S.oq||1)*60000), cle2=deb+':'+oi;
     if(pr.dataset.k!==cle2){ pr.dataset.k=cle2; var ec=(maint-deb)%DUR_OF; pr.style.transition='none'; pr.style.width=(ec/DUR_OF*100)+'%'; void pr.offsetWidth; pr.style.transition='width '+((DUR_OF-ec)/1000)+'s linear'; pr.style.width='100%'; } }
   of.classList.toggle('vu',oi>=0);
-    pa.style.display= L.length&&!(S.tkon&&S.tktxt)&&!S.e&&!vuBut&&!vuMt&&oi<0? '':'none';   // v185 : le ticker (quand il a du contenu) prend la place du bandeau « AVÈK SIPÒ »
+    pa.style.display= L.length&&!(S.tkon&&S.tktxt)&&!S.e&&!vuBut&&!vuMt&&!vuScorer&&!vuKart&&oi<0? '':'none';   // v185 : le ticker (quand il a du contenu) prend la place du bandeau « AVÈK SIPÒ »
   if(L.length&&!(S.tkon&&S.tktxt)){ var i=Math.floor(Date.now()/8000)%L.length, sp=el(sc,'pan'); if(sp.textContent!==L[i]){ sp.classList.add('cache'); setTimeout(function(){ sp.textContent=L[i]; sp.classList.remove('cache'); }, sp.textContent?500:0); } }
   // v185 : bandeau défilant (ticker) — classement, résultats, buteurs, annonce
-  var tk=el(sc,'tick'), tkVu= S.tkon && S.tktxt && !S.e && !vuBut && !vuMt && oi<0;
+  var tk=el(sc,'tick'), tkVu= S.tkon && S.tktxt && !S.e && !vuBut && !vuMt && !vuScorer && !vuKart && oi<0;
   tk.classList.toggle('vu', !!tkVu);
   if(tkVu){ var tt=el(sc,'tickt');
     if(tt.dataset.k!==S.tktxt){ tt.dataset.k=S.tktxt;
@@ -502,7 +546,7 @@ R.innerHTML='<div class="reg">'+
   '<div class="c" id="cEv" style="display:none"><h2>⚽ Buteurs &amp; cartons</h2>'+
    '<p class="note" id="evInfo"></p>'+
    '<div id="evBut"></div>'+
-   '<div style="border-top:1px solid var(--ligne);padding-top:10px;margin-top:10px"><div class="lig"><button type="button" class="p" id="evJaune" style="flex:1">🟨 Carton jaune</button><button type="button" class="p" id="evRouge" style="flex:1">🟥 Carton rouge</button></div><div id="evCart"></div></div>'+
+   '<div style="border-top:1px solid var(--ligne);padding-top:10px;margin-top:10px"><div class="lig"><button type="button" class="p" id="evJaune" style="flex:1">🟨 Carton jaune</button><button type="button" class="p" id="evRouge" style="flex:1">🟥 Carton rouge</button></div><div id="evCart"></div><button type="button" class="retl" id="evKartMoins" style="margin-top:8px">↩ Retirer le dernier carton</button></div>'+
    '<p class="note" id="evNote" aria-live="polite"></p></div>'+
   '<div class="c"><h2>Période et chrono</h2><div class="choix" id="per"></div>'+
    '<p class="note">Appuyez sur « 1re mi-temps » ou « 2e mi-temps » au coup de sifflet : le chrono démarre à ce moment. Au-delà de la durée, il affiche le temps additionnel (+1, +2…). « Mi-temps » affiche le score en bas 12 secondes, puis cache le tableau du haut jusqu’à la 2e mi-temps.</p>'+
@@ -620,7 +664,7 @@ if($('selMatch')){
 }
 /* v183 — buteurs & cartons saisis depuis le cadre (uniquement si un match est chargé). Écrit via lok_cadre (jeton du tableau).
    À sécurité : si une écriture échoue, le tableau du cadre et l'animation continuent sans problème. */
-var MATCHID='', ROSTER={d:[],e:[]}, RNOM={d:'',e:''}, PENDBUT=null, PENDCARD=null, PENDTEAM='';
+var MATCHID='', ROSTER={d:[],e:[]}, RNOM={d:'',e:''}, PENDBUT=null, PENDCARD=null, PENDTEAM='', PENDKOR=false, PENDKORT='';   // v190 : PENDKOR/PENDKORT = correction du dernier buteur
 function lokPost(o){ if(!MATCHID||!JET||!CONTENU) return Promise.reject(new Error('x')); o.api='lok_cadre'; o.jeton=JET; o.id=MATCHID; return poster(o); }
 function minuteActuelle(){ var mi=S.mi||25, base= S.p==='m2'? mi*60 : 0; if((S.p!=='m1'&&S.p!=='m2')||!S.t) return null; var e=Math.max(0,(S.z||Math.floor(Date.now()/1000))-S.t)+base; return Math.floor(e/60)+1; }
 function chargerEffectifs(id){ ROSTER={d:[],e:[]}; RNOM={d:'',e:''}; if(!id||!CONTENU||!window.fetch){ evRender(); return; }
@@ -634,16 +678,24 @@ function evRender(){ var card=$('cEv'); if(!card) return; card.style.display= MA
   var zb=$('evBut'); zb.innerHTML='';
   if(PENDBUT){ var eqn= PENDBUT.c==='d'?(RNOM.d||S.na):(RNOM.e||S.nb); var t=document.createElement('p'); t.className='note'; t.style.fontWeight='700'; t.style.margin='4px 0'; t.textContent='⚽ But '+eqn+(PENDBUT.min?' ('+PENDBUT.min+"'"+')':'')+' — qui a marqué ?'; zb.appendChild(t);
     var pl=document.createElement('label'); pl.className='note'; pl.style.display='block'; pl.style.margin='2px 0 6px'; pl.innerHTML='<input type="checkbox" id="evPen" style="margin-right:6px">Sur pénalty'; zb.appendChild(pl);   /* v183 : marquer le but comme pénalty (coche, puis touche le buteur) */
-    zb.appendChild(evListe(PENDBUT.c,function(j){ var c=PENDBUT.c, pen=($('evPen')&&$('evPen').checked)?'pen':''; PENDBUT=null; lokPost({a:'evt_nom',c:c,n:j,x:pen}).then(function(){ $('evNote').textContent='✓ Buteur : '+evNomJ(j)+(pen?' (pénalty)':''); },function(){ $('evNote').textContent='⚠ Buteur non enregistré (réseau ou code admin).'; }); evRender(); }));
+    zb.appendChild(evListe(PENDBUT.c,function(j){ var c=PENDBUT.c, mn=PENDBUT.min||0, pen=($('evPen')&&$('evPen').checked)?'pen':''; PENDBUT=null; lokPost({a:'evt_nom',c:c,n:j,x:pen}).then(function(){ $('evNote').textContent='✓ Buteur : '+evNomJ(j)+(pen?' (pénalty)':''); S.gbut=evNomJ(j); S.gbe=(c==='d'?'a':'b'); S.gbmin= mn? (mn+"'") : ''; S.gbt=Math.floor(Date.now()/1000); maj(); },function(){ $('evNote').textContent='⚠ Buteur non enregistré (réseau ou code admin).'; }); evRender(); }));   // v189 : affiche le cartouche du buteur au cadre
     var sk=document.createElement('button'); sk.type='button'; sk.className='retl'; sk.style.marginTop='6px'; sk.textContent='Laisser sans buteur'; sk.onclick=function(){ var c=PENDBUT.c, pen=($('evPen')&&$('evPen').checked)?'pen':''; PENDBUT=null; if(pen) lokPost({a:'evt_nom',c:c,x:'pen'}).then(function(){ $('evNote').textContent='✓ But sur pénalty (sans buteur)'; },function(){}); evRender(); }; zb.appendChild(sk); }   /* v183 : sans liste, coche « Sur pénalty » puis « Laisser sans buteur » → but marqué pénalty */
+  else if(PENDKOR){   // v190 : corriger le buteur du dernier but
+    if(!PENDKORT){ var tk2=document.createElement('p'); tk2.className='note'; tk2.style.fontWeight='700'; tk2.style.margin='4px 0'; tk2.textContent='Corriger le dernier buteur — quelle équipe ?'; zb.appendChild(tk2);
+      var q2=document.createElement('div'); q2.className='lig'; ['d','e'].forEach(function(c){ var b=document.createElement('button'); b.type='button'; b.style.flex='1'; b.textContent=(c==='d'?(RNOM.d||S.na):(RNOM.e||S.nb)); b.onclick=function(){ PENDKORT=c; evRender(); }; q2.appendChild(b); }); zb.appendChild(q2); }
+    else { var lab2=document.createElement('p'); lab2.className='note'; lab2.style.margin='6px 0'; lab2.textContent='Nouveau buteur ('+(PENDKORT==='d'?(RNOM.d||S.na):(RNOM.e||S.nb))+') :'; zb.appendChild(lab2);
+      zb.appendChild(evListe(PENDKORT,function(j){ var c=PENDKORT; PENDKOR=false; PENDKORT=''; lokPost({a:'but_renom',c:c,n:j}).then(function(){ $('evNote').textContent='✓ Buteur corrigé : '+evNomJ(j); S.gbut=evNomJ(j); S.gbe=(c==='d'?'a':'b'); S.gbt=Math.floor(Date.now()/1000); maj(); },function(){ $('evNote').textContent='⚠ Correction non enregistrée.'; }); evRender(); })); }
+    var anK=document.createElement('button'); anK.type='button'; anK.className='retl'; anK.style.marginTop='6px'; anK.textContent='Annuler'; anK.onclick=function(){ PENDKOR=false; PENDKORT=''; evRender(); }; zb.appendChild(anK); }
+  else { var kb=document.createElement('button'); kb.type='button'; kb.className='retl'; kb.textContent='Corriger le dernier buteur'; kb.onclick=function(){ PENDKOR=true; PENDKORT=''; evRender(); }; zb.appendChild(kb); }
   $('evJaune').className='p'+(PENDCARD==='jaune'?' on':''); $('evRouge').className='p'+(PENDCARD==='rouge'?' on':'');
   var zc=$('evCart'); zc.innerHTML='';
   if(PENDCARD){ if(!PENDTEAM){ var q=document.createElement('div'); q.className='lig'; q.style.marginTop='8px'; ['d','e'].forEach(function(c){ var b=document.createElement('button'); b.type='button'; b.style.flex='1'; b.textContent=(c==='d'?(RNOM.d||S.na):(RNOM.e||S.nb)); b.onclick=function(){ PENDTEAM=c; evRender(); }; q.appendChild(b); }); zc.appendChild(q); }
     else { var lab=document.createElement('p'); lab.className='note'; lab.style.margin='6px 0'; lab.textContent=(PENDCARD==='jaune'?'🟨 ':'🟥 ')+(PENDTEAM==='d'?(RNOM.d||S.na):(RNOM.e||S.nb))+' — qui ?'; zc.appendChild(lab);
-      zc.appendChild(evListe(PENDTEAM,function(j){ var ct=PENDCARD, tm=PENDTEAM; PENDCARD=null; PENDTEAM=''; lokPost({a:'evt',t:ct,c:tm,n:j,m:minuteActuelle()}).then(function(){ $('evNote').textContent='✓ Carton '+(ct==='jaune'?'jaune':'rouge')+' : '+evNomJ(j); },function(){ $('evNote').textContent='⚠ Carton non enregistré (réseau ou code admin).'; }); evRender(); }));
+      zc.appendChild(evListe(PENDTEAM,function(j){ var ct=PENDCARD, tm=PENDTEAM, mm=minuteActuelle(); PENDCARD=null; PENDTEAM=''; lokPost({a:'evt',t:ct,c:tm,n:j,m:mm}).then(function(){ $('evNote').textContent='✓ Carton '+(ct==='jaune'?'jaune':'rouge')+' : '+evNomJ(j); S.kart=evNomJ(j); S.ke=(tm==='d'?'a':'b'); S.kty=ct; S.kmin= mm? (mm+"'") : ''; S.kt=Math.floor(Date.now()/1000); maj(); },function(){ $('evNote').textContent='⚠ Carton non enregistré (réseau ou code admin).'; }); evRender(); }));   // v190 : affiche le bandeau carton au cadre
       var an=document.createElement('button'); an.type='button'; an.className='retl'; an.style.marginTop='6px'; an.textContent='Annuler'; an.onclick=function(){ PENDCARD=null; PENDTEAM=''; evRender(); }; zc.appendChild(an); } }
 }
 if($('evJaune')){ $('evJaune').onclick=function(){ PENDCARD= PENDCARD==='jaune'?null:'jaune'; PENDTEAM=''; evRender(); }; $('evRouge').onclick=function(){ PENDCARD= PENDCARD==='rouge'?null:'rouge'; PENDTEAM=''; evRender(); }; }
+if($('evKartMoins')){ $('evKartMoins').onclick=function(){ lokPost({a:'kart_moins'}).then(function(){ $('evNote').textContent='✓ Dernier carton retiré.'; S.kart=''; S.kt=0; maj(); },function(){ $('evNote').textContent='⚠ Retrait non enregistré (réseau ou code admin).'; }); }; }   // v190
 function boutons(id,obj,cle,fn){ var z=$(id); z.innerHTML=''; Object.keys(obj).forEach(function(v){ var b=document.createElement('button'); b.type='button'; b.textContent=obj[v]; b.className= S[cle]===v? 'on':''; b.onclick=function(){ fn(v); }; z.appendChild(b); }); }
 var PERFR={av:'Avant le match',m1:'1re mi-temps',mt:'Mi-temps',m2:'2e mi-temps',tb:'Tirs au but',fn:'Fin du match'};
 function lien(){ return location.origin+location.pathname+'?v=1'; }
