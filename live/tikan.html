@@ -150,6 +150,7 @@ body.aff,html.aff{background:transparent!important;overflow:hidden}
 .tickW{flex:1;overflow:hidden;display:flex;align-items:center}
 .tickT{display:inline-flex;align-items:center;white-space:nowrap;font:700 44px/96px var(--fc);color:#fff;will-change:transform;animation:tickScroll linear infinite}
 .tickT .lab{color:var(--or);font-weight:800;letter-spacing:.06em;margin:0 16px 0 0}
+.tickT .brand{display:inline-flex;align-items:center;margin:0 12px 0 6px;padding:8px 22px;border-radius:11px;background:linear-gradient(135deg,#f6d26b,#b8892f);color:var(--marine);font:800 40px/1 var(--fc);letter-spacing:.03em}   /* v194 : pastille de marque MasbetSpot (fond doré) */
 .tickT .sep{display:inline-block;margin:0 36px;padding:7px 16px;border-radius:8px;background:var(--or);color:var(--marine);font:800 30px/1 var(--fc);letter-spacing:.06em}
 .tickU{flex:none;display:flex;align-items:center;padding:0 28px;background:#0a1830;border-left:1px solid rgba(255,255,255,.18);color:var(--or);font:800 32px/1 ui-monospace,Menlo,monospace}
 @keyframes tickScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
@@ -475,7 +476,7 @@ function peindre(sc){
   if(tkVu){ var tt=el(sc,'tickt');
     if(tt.dataset.k!==S.tktxt){ tt.dataset.k=S.tktxt;
       var its=S.tktxt.split('|').map(function(x){return x.trim();}).filter(Boolean);
-      var un=its.map(function(x){ var p=x.indexOf('::'); return p>0? '<span class="lab">'+echM(x.slice(0,p))+'</span>'+echM(x.slice(p+2)) : echM(x); }).join('<span class="sep">★</span>');
+      var un=its.map(function(x){ if(x==='MasbetSpot') return '<span class="brand">MasbetSpot</span>';   /* v194 : pastille de marque */ var p=x.indexOf('::'); return p>0? '<span class="lab">'+echM(x.slice(0,p))+'</span>'+echM(x.slice(p+2)) : echM(x); }).join('<span class="sep">★</span>');
       tt.innerHTML='<span style="padding-right:80px">'+un+'</span><span style="padding-right:80px">'+un+'</span>'; }
     var spd=Math.max(8,S.tkspd||34); if(tt.dataset.sp!=spd){ tt.dataset.sp=spd; tt.style.animationDuration=Math.round(spd*1.35)+'s'; } }
   // écran plein cadre
@@ -613,7 +614,7 @@ function construireTicker(){ var ch=tkChamp(), opt=S.tkopt||'rkb', items=[];
       if(B.length) items.push('BITÈ YO::'+B.map(function(x){ return tkClean(x.nom)+' '+x.buts; }).join('   ·   ')); }
     if(ch.nom && items.length>_av){ var _sub=tkClean(ch.sd||ch.st||''); items.splice(_av,0, '🏆 '+tkClean(ch.nom).toUpperCase()+(_sub? '::'+_sub : '::')); }   /* v193 : en-tête championnat (doré) en tête des données, avant Rezilta / Gwoup / Faz final / Bitè */
   }
-  if(items.length) items.unshift('MasbetSpot::');   /* v193 : label de marque tout en tête du bandeau, avant les annonces */
+  if(items.length) items.unshift('MasbetSpot');   /* v193/v194 : label de marque (pastille dorée) tout en tête du bandeau, avant les annonces */
   S.tktxt=items.join('|'); }
 function tkUI(){ if(!$('tkz')) return;
   var z=$('tkz'); z.innerHTML=''; [[1,'🟢 Activé'],[0,'⚪ Désactivé']].forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.textContent=o[1]; b.className=(S.tkon?1:0)===o[0]?'on':''; b.onclick=function(){ S.tkon=o[0]; if(S.tkon) construireTicker(); maj(); }; z.appendChild(b); });
