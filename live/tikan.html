@@ -564,7 +564,7 @@ R.innerHTML='<div class="reg">'+
    '<div class="lig"><button type="button" class="p" id="ofm" style="flex:1">▶ Montrer maintenant</button></div>'+
    '<p class="note" id="ofnote">Chaque partenaire officiel passe 10 secondes, seul, avec son logo, son slogan et son contact (facultatifs). Le but et la mi-temps passent devant. 7 au plus. Logo carré de préférence (PNG transparent idéal).</p></div>'+
   '<div class="c"><h2>📜 Bandeau défilant (ticker)</h2><div class="choix" id="tkz"></div>'+
-   '<div class="lig" style="margin-top:10px;flex-wrap:wrap"><label class="tkopt"><input type="checkbox" id="tkR"> Résultats</label><label class="tkopt"><input type="checkbox" id="tkK"> Classement</label><label class="tkopt"><input type="checkbox" id="tkB"> Buteurs</label></div>'+
+   '<div class="lig" style="margin-top:10px;flex-wrap:wrap"><label class="tkopt"><input type="checkbox" id="tkR"> Résultats</label><label class="tkopt"><input type="checkbox" id="tkK"> Classement</label><label class="tkopt"><input type="checkbox" id="tkB"> Buteurs</label><label class="tkopt"><input type="checkbox" id="tkF"> Phase finale</label></div>'+
    '<textarea id="tkmsg" maxlength="280" placeholder="Annonce à faire défiler (facultatif) — ex. Grande finale le 31 décembre à Kafou Kalewès"></textarea>'+
    '<div class="lig"><span style="flex:1">Vitesse</span><select id="tkspd"><option value="48">Lent</option><option value="34">Normal</option><option value="22">Rapide</option></select></div>'+
    '<div class="lig"><button type="button" class="p" id="tkupd" style="flex:1">↻ Mettre à jour (classement, buteurs…)</button></div>'+
@@ -603,16 +603,21 @@ function construireTicker(){ var ch=tkChamp(), opt=S.tkopt||'rkb', items=[];
     if(opt.indexOf('k')>=0){ (ch.klasman||[]).filter(function(g){ return g.lignes&&g.lignes.length; }).forEach(function(g){
       var gn=g.groupe&&!/^fi$/i.test(g.groupe)? ('GWOUP '+String(g.groupe).toUpperCase()) : 'KLASMAN';
       items.push(gn+'::'+g.lignes.map(function(x,i){ return (i+1)+'. '+sig(x.eq)+' '+x.pts+'pts'; }).join('   ·   ')); }); }
+    if(opt.indexOf('f')>=0){ var ko=(ch.matchs||[]).filter(function(m){ return m.ko; });   /* v192 : phase finale — affiches + résultats des matchs KO (quarts, demi, finale) */
+      if(ko.length){ var rang=function(x){ x=String(x||'').toLowerCase(); return /8e|huiti/.test(x)?1:/quart|ka.?de/.test(x)?2:/demi/.test(x)?3:/3e|troisi/.test(x)?4:/final/.test(x)?5:9; };
+        var phs=[]; ko.forEach(function(m){ if(phs.indexOf(m.phase)<0) phs.push(m.phase); }); phs.sort(function(a,b){ return rang(a)-rang(b); });
+        phs.forEach(function(p){ var li=ko.filter(function(m){ return m.phase===p; }).sort(function(a,b){ return String(a.t).localeCompare(String(b.t)); }).map(function(m){ return (m.st==='FINI'&&m.bd!=null&&m.be!=null)? (sig(m.d)+' '+m.bd+'-'+m.be+' '+sig(m.e)) : (sig(m.d)+'-'+sig(m.e)); }).join('   ·   ');
+          if(li) items.push(tkClean(String(p).toUpperCase())+'::'+li); }); } }
     if(opt.indexOf('b')>=0){ var B=(ch.buteurs||[]).slice(0,8);
       if(B.length) items.push('BITÈ YO::'+B.map(function(x){ return tkClean(x.nom)+' '+x.buts; }).join('   ·   ')); } }
   S.tktxt=items.join('|'); }
 function tkUI(){ if(!$('tkz')) return;
   var z=$('tkz'); z.innerHTML=''; [[1,'🟢 Activé'],[0,'⚪ Désactivé']].forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.textContent=o[1]; b.className=(S.tkon?1:0)===o[0]?'on':''; b.onclick=function(){ S.tkon=o[0]; if(S.tkon) construireTicker(); maj(); }; z.appendChild(b); });
-  if($('tkR')){ $('tkR').checked=(S.tkopt||'').indexOf('r')>=0; $('tkK').checked=(S.tkopt||'').indexOf('k')>=0; $('tkB').checked=(S.tkopt||'').indexOf('b')>=0; $('tkspd').value=String(S.tkspd||34);
+  if($('tkR')){ $('tkR').checked=(S.tkopt||'').indexOf('r')>=0; $('tkK').checked=(S.tkopt||'').indexOf('k')>=0; $('tkB').checked=(S.tkopt||'').indexOf('b')>=0; if($('tkF')) $('tkF').checked=(S.tkopt||'').indexOf('f')>=0; $('tkspd').value=String(S.tkspd||34);
     var ta=$('tkmsg'); if(ta && document.activeElement!==ta && ta.value!==(S.tkmsg||'')) ta.value=S.tkmsg||''; } }
 if($('tkmsg')){
   $('tkmsg').value=S.tkmsg||''; $('tkmsg').addEventListener('input',function(){ S.tkmsg=this.value; construireTicker(); maj(); });
-  ['tkR:r','tkK:k','tkB:b'].forEach(function(p){ var id=p.split(':')[0], f=p.split(':')[1]; $(id).addEventListener('change',function(){ var o=(S.tkopt||'').replace(f,''); if(this.checked) o+=f; S.tkopt=o; construireTicker(); maj(); }); });
+  ['tkR:r','tkK:k','tkB:b','tkF:f'].forEach(function(p){ var id=p.split(':')[0], f=p.split(':')[1]; if(!$(id)) return; $(id).addEventListener('change',function(){ var o=(S.tkopt||'').replace(f,''); if(this.checked) o+=f; S.tkopt=o; construireTicker(); maj(); }); });
   $('tkspd').addEventListener('change',function(){ S.tkspd=parseInt(this.value,10)||34; maj(); });
   $('tkupd').onclick=function(){ LMATT=0; chargerListeMatchs(); construireTicker(); maj(); $('tknote').textContent='↻ Mise à jour demandée. Les chiffres se rafraîchissent dès que les données arrivent.'; };
 }
