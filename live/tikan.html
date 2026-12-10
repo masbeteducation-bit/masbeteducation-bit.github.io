@@ -598,6 +598,7 @@ function tkChamp(){ var chs=(LDATA&&LDATA.championnats)||[], i; if(!chs.length) 
 function construireTicker(){ var ch=tkChamp(), opt=S.tkopt||'rkb', items=[];
   var msg=tkClean(S.tkmsg); if(msg) items.push('📣::'+msg);
   if(ch){ var sig=function(n){ return tkClean(((ch.equipes||{})[n]||{}).s||n); };
+    var _av=items.length;   /* v193 : position où commencent les données (après l'annonce) — sert à insérer l'en-tête championnat juste avant */
     if(opt.indexOf('r')>=0){ var fin=(ch.matchs||[]).filter(function(m){ return m.st==='FINI'&&m.bd!=null&&m.be!=null; }).slice(-6);
       if(fin.length) items.push('REZILTA::'+fin.map(function(m){ return tkClean(m.d)+' '+m.bd+'-'+m.be+' '+tkClean(m.e); }).join('   •   ')); }
     if(opt.indexOf('k')>=0){ (ch.klasman||[]).filter(function(g){ return g.lignes&&g.lignes.length; }).forEach(function(g){
@@ -609,7 +610,10 @@ function construireTicker(){ var ch=tkChamp(), opt=S.tkopt||'rkb', items=[];
         phs.forEach(function(p){ var li=ko.filter(function(m){ return m.phase===p; }).sort(function(a,b){ return String(a.t).localeCompare(String(b.t)); }).map(function(m){ return (m.st==='FINI'&&m.bd!=null&&m.be!=null)? (sig(m.d)+' '+m.bd+'-'+m.be+' '+sig(m.e)) : (sig(m.d)+'-'+sig(m.e)); }).join('   ·   ');
           if(li) items.push(tkClean(String(p).toUpperCase())+'::'+li); }); } }
     if(opt.indexOf('b')>=0){ var B=(ch.buteurs||[]).slice(0,8);
-      if(B.length) items.push('BITÈ YO::'+B.map(function(x){ return tkClean(x.nom)+' '+x.buts; }).join('   ·   ')); } }
+      if(B.length) items.push('BITÈ YO::'+B.map(function(x){ return tkClean(x.nom)+' '+x.buts; }).join('   ·   ')); }
+    if(ch.nom && items.length>_av){ var _sub=tkClean(ch.sd||ch.st||''); items.splice(_av,0, '🏆 '+tkClean(ch.nom).toUpperCase()+(_sub? '::'+_sub : '::')); }   /* v193 : en-tête championnat (doré) en tête des données, avant Rezilta / Gwoup / Faz final / Bitè */
+  }
+  if(items.length) items.unshift('MasbetSpot::');   /* v193 : label de marque tout en tête du bandeau, avant les annonces */
   S.tktxt=items.join('|'); }
 function tkUI(){ if(!$('tkz')) return;
   var z=$('tkz'); z.innerHTML=''; [[1,'🟢 Activé'],[0,'⚪ Désactivé']].forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.textContent=o[1]; b.className=(S.tkon?1:0)===o[0]?'on':''; b.onclick=function(){ S.tkon=o[0]; if(S.tkon) construireTicker(); maj(); }; z.appendChild(b); });
