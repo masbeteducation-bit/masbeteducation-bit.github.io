@@ -2359,8 +2359,9 @@ function lokButs(c,m){
   if(!gd.length&&!ge.length&&!cards.length) return '';
   var col=function(l,team){ var g={}, o=[]; l.forEach(function(x){ var nom=x.n||AL('Gòl','But'), k=nom+'|'+(x.x||''); if(!g[k]){ g[k]={n:nom,x:x.x,m:[]}; o.push(k); } g[k].m.push(x.m); });
     if(!o.length) return '';
-    var lignes=o.map(function(k){ var x=g[k], mn=x.m.slice().sort(function(a,b){ return mval(a)-mval(b); }).map(function(v){ return (v==null||v==='')?'':v+"'"; }).filter(Boolean);
-      return '<div class="gl"><span class="gn">'+esc(x.n)+'</span>'+(mn.length?' <span class="gm">'+esc(mn.join(', '))+'</span>':'')+(x.x==='pen'?' <span class="gm">('+AL('penalti','pén.')+')</span>':x.x==='csc'?' <span class="gm">('+AL('kont kan','csc')+')</span>':'')+'</div>'; }).join('');
+    var lignes=o.map(function(k){ var x=g[k], all=x.m.length, mn=x.m.slice().sort(function(a,b){ return mval(a)-mval(b); }).map(function(v){ return (v==null||v==='')?'':v+"'"; }).filter(Boolean);
+      var info=(mn.length===all&&mn.length)?mn.join(', '):(all>1?'('+all+')':'');   /* v196 : minutes si connues, sinon nombre de buts si le joueur en a marqué plus d'un */
+      return '<div class="gl"><span class="gn">'+esc(x.n)+'</span>'+(info?' <span class="gm">'+esc(info)+'</span>':'')+(x.x==='pen'?' <span class="gm">('+AL('penalti','pén.')+')</span>':x.x==='csc'?' <span class="gm">('+AL('kont kan','csc')+')</span>':'')+'</div>'; }).join('');
     return '<div class="ghd">'+bdg(c,team)+'</div>'+lignes; };
   var out='<div class="gsum"><div class="gcol gcd">'+col(gd,m.d)+'</div><div class="gball">⚽</div><div class="gcol gce">'+col(ge,m.e)+'</div></div>';
   if(cards.length){ cards.sort(function(a,b){ return mval(a.m)-mval(b.m); });
