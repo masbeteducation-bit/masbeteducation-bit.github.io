@@ -527,7 +527,7 @@ svg.ico{width:20px;height:20px;flex:none;display:inline-block;vertical-align:-4p
   .sheet .scoreMini b{font-size:17px}
   .reac{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .reac button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-weight:700;font-size:13px;color:var(--ink)}
-  .reac button.on{background:#fdecef;border-color:#f3b8c3;color:#c2185b}
+  .reac button.on{background:#e7f0fd;border-color:#9dc3f7;color:#1877f2}   /* v197 : like style Facebook (bleu) */
   .kom{padding:7px 0;border-bottom:1px solid #f0f2f7;font-size:14.5px;word-wrap:break-word}
   .kom b{color:var(--navy)} .kom small{color:var(--muted);margin-left:6px;font-size:11.5px}
   .kom.moi b{color:#c2185b}
@@ -3336,7 +3336,7 @@ function lokTrouve(id){ var r=null; ((LOKD&&LOKD.championnats)||[]).forEach(func
 function lokReacBar(c,m){ if(!m.id||(m.st!=='DIREK'&&m.st!=='FINI')) return ''; return '<div class="reac" id="rb-'+jsid(m.id)+'">'+reacBarIn(m)+'</div>'; }
 function reacBarIn(m){
   var d=REACD[m.id]||{}, id=jsid(m.id);
-  return '<button class="'+(d.jaime?'on':'')+'" aria-label="'+AL('Mwen renmen','J\'aime')+'" onclick="reacLike(\''+id+'\')">❤️ '+(d.likes||0)+'</button>'+
+  return '<button class="'+(d.jaime?'on':'')+'" aria-label="'+AL('Mwen renmen','J\'aime')+'" onclick="reacLike(\''+id+'\')">👍 '+(d.likes||0)+'</button>'+
     (m.st==='DIREK'||d.nbKom?'<button onclick="reacOuvrir(\''+id+'\')">💬 '+(d.nbKom||0)+(m.st==='DIREK'?' · '+AL('Kòmante','Commenter'):'')+'</button>':'')+
     '<button onclick="patajeMatch(\''+id+'\')">↗ '+AL('Pataje','Partager')+'</button>';
 }
