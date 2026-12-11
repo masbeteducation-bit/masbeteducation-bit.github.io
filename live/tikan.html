@@ -173,9 +173,9 @@ body.aff,html.aff{background:transparent!important;overflow:hidden}
 .ofB svg{width:20px;height:20px}
 .ofN{font:400 66px/1 var(--fa);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;max-width:900px;overflow:hidden;text-overflow:ellipsis}
 .ofS{font:700 30px/1.05 var(--fc);color:#c9d2ea;letter-spacing:.03em;white-space:nowrap;max-width:900px;overflow:hidden;text-overflow:ellipsis}
-.ofK{display:flex;align-items:center;gap:14px;background:var(--rouge);color:#fff;padding:0 40px 0 54px;margin-left:-34px;font:700 34px/1 var(--fc);letter-spacing:.04em;white-space:nowrap;
-  clip-path:polygon(34px 0,100% 0,calc(100% - 34px) 100%,0 100%)}
-.ofK svg{width:34px;height:34px;flex:none}
+.ofK{display:flex;align-items:center;gap:16px;background:var(--rouge);color:#fff;padding:0 44px 0 58px;margin-left:-34px;font:800 48px/1 var(--fc);letter-spacing:.04em;white-space:nowrap;
+  clip-path:polygon(34px 0,100% 0,calc(100% - 34px) 100%,0 100%)}   /* v195 : téléphone du partenaire officiel agrandi (34→48) */
+.ofK svg{width:44px;height:44px;flex:none}
 .ofP{position:absolute;left:158px;right:34px;bottom:0;height:7px;background:rgba(255,255,255,.14);overflow:hidden}
 .ofP i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--or),#ffd978)}
 .ofRow{display:grid;grid-template-columns:46px 1fr 34px;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--ligne)}
@@ -676,7 +676,7 @@ if($('selMatch')){
    À sécurité : si une écriture échoue, le tableau du cadre et l'animation continuent sans problème. */
 var MATCHID='', ROSTER={d:[],e:[]}, RNOM={d:'',e:''}, PENDBUT=null, PENDCARD=null, PENDTEAM='', PENDKOR=false, PENDKORT='';   // v190 : PENDKOR/PENDKORT = correction du dernier buteur
 function lokPost(o){ if(!MATCHID||!JET||!CONTENU) return Promise.reject(new Error('x')); o.api='lok_cadre'; o.jeton=JET; o.id=MATCHID; return poster(o); }
-function minuteActuelle(){ var mi=S.mi||25, base= S.p==='m2'? mi*60 : 0; if((S.p!=='m1'&&S.p!=='m2')||!S.t) return null; var e=Math.max(0,(S.z||Math.floor(Date.now()/1000))-S.t)+base; return Math.floor(e/60)+1; }
+function minuteActuelle(){ var mi=S.mi||25, base= S.p==='m2'? mi*60 : 0; if((S.p!=='m1'&&S.p!=='m2')||!S.t) return null; var e=Math.max(0,(S.z||Math.floor(Date.now()/1000))-S.t)+base; var M=Math.floor(e/60)+1, lim= S.p==='m2'? mi*2 : mi; return M>lim ? (lim+'+'+(M-lim)) : M; }   /* v195 : temps additionnel « 20+1 » au-delà de la minute réglementaire */
 function chargerEffectifs(id){ ROSTER={d:[],e:[]}; RNOM={d:'',e:''}; if(!id||!CONTENU||!window.fetch){ evRender(); return; }
   poster({api:'lok_joueurs',id:id}).then(function(j){ if(j&&j.ok&&j.data){ ROSTER={d:j.data.d||[],e:j.data.e||[]}; RNOM={d:j.data.dnom||'',e:j.data.enom||''}; } evRender(); },function(){ evRender(); }); }
 function evNomJ(s){ return String(s).replace(/^\d{1,2}[\s.\-]+/,''); }
