@@ -592,29 +592,36 @@ document.querySelectorAll('[data-s]').forEach(function(b){ b.addEventListener('c
 $('rej').onclick=function(){ if(S.gt){ S.gs=Math.floor(Date.now()/1000); maj(); } };
 /* v185 — bandeau défilant (ticker) : classement / résultats / buteurs (auto depuis le championnat chargé) + annonce libre */
 function tkClean(s){ return String(s==null?'':s).replace(/\|/g,'/').replace(/::/g,':').replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim(); }
-function tkChamp(){ var chs=(LDATA&&LDATA.championnats)||[], i; if(!chs.length) return null;
-  if(LCHID){ for(i=0;i<chs.length;i++) if(chs[i].id===LCHID) return chs[i]; }
-  var t=(S.ti||'').toLowerCase().trim(); if(t){ for(i=0;i<chs.length;i++) if(String(chs[i].nom||'').toLowerCase().trim()===t) return chs[i]; }
-  for(i=0;i<chs.length;i++) if((chs[i].matchs||[]).length) return chs[i]; return chs[0]; }
-function construireTicker(){ var ch=tkChamp(), opt=S.tkopt||'rkb', items=[];
+/* v202 : un championnat « en cours » = au moins un match pas FINI (à venir ou en direct) ; « en direct » = au moins un match DIREK */
+function chEnCours(ch){ return !!(ch && (ch.matchs||[]).some(function(m){ return m.st!=='FINI'; })); }
+function chADirect(ch){ return !!(ch && (ch.matchs||[]).some(function(m){ return m.st==='DIREK'; })); }
+/* v202 : construit les items d'UN championnat (sans en-tête) ; vide si pas de stats */
+function sectionCh(ch, opt){ var items=[], sig=function(n){ return tkClean(((ch.equipes||{})[n]||{}).s||n); };
+  if(opt.indexOf('r')>=0){ var fin=(ch.matchs||[]).filter(function(m){ return m.st==='FINI'&&m.bd!=null&&m.be!=null; }).slice(-6);
+    if(fin.length) items.push('REZILTA::'+fin.map(function(m){ return tkClean(m.d)+' '+m.bd+'-'+m.be+' '+tkClean(m.e); }).join('   •   ')); }
+  if(opt.indexOf('k')>=0){ (ch.klasman||[]).filter(function(g){ return g.lignes&&g.lignes.length; }).forEach(function(g){
+    var gn=g.groupe&&!/^fi$/i.test(g.groupe)? ('GWOUP '+String(g.groupe).toUpperCase()) : 'KLASMAN';
+    items.push(gn+'::'+g.lignes.map(function(x,i){ return (i+1)+'. '+sig(x.eq)+' '+x.pts+'pts'; }).join('   ·   ')); }); }
+  if(opt.indexOf('f')>=0){ var ko=(ch.matchs||[]).filter(function(m){ return m.ko; });   /* v192 : phase finale — affiches + résultats des matchs KO (quarts, demi, finale) */
+    if(ko.length){ var rang=function(x){ x=String(x||'').toLowerCase(); return /8e|huiti/.test(x)?1:/quart|ka.?de/.test(x)?2:/demi/.test(x)?3:/3e|troisi/.test(x)?4:/final/.test(x)?5:9; };
+      var phs=[]; ko.forEach(function(m){ if(phs.indexOf(m.phase)<0) phs.push(m.phase); }); phs.sort(function(a,b){ return rang(a)-rang(b); });
+      phs.forEach(function(p){ var li=ko.filter(function(m){ return m.phase===p; }).sort(function(a,b){ return String(a.t).localeCompare(String(b.t)); }).map(function(m){ return (m.st==='FINI'&&m.bd!=null&&m.be!=null)? (sig(m.d)+' '+m.bd+'-'+m.be+' '+sig(m.e)) : (sig(m.d)+'-'+sig(m.e)); }).join('   ·   ');
+        if(li) items.push(tkClean(String(p).toUpperCase())+'::'+li); }); } }
+  if(opt.indexOf('b')>=0){ var B=(ch.buteurs||[]).slice(0,8);
+    if(B.length) items.push('BITÈ YO::'+B.map(function(x){ return tkClean(x.nom)+' '+x.buts; }).join('   ·   ')); }
+  return items; }
+function construireTicker(){ var opt=S.tkopt||'rkb', items=[];
   var msg=tkClean(S.tkmsg); if(msg) items.push('📣::'+msg);
-  if(ch){ var sig=function(n){ return tkClean(((ch.equipes||{})[n]||{}).s||n); };
-    var _av=items.length;   /* v193 : position où commencent les données (après l'annonce) — sert à insérer l'en-tête championnat juste avant */
-    if(opt.indexOf('r')>=0){ var fin=(ch.matchs||[]).filter(function(m){ return m.st==='FINI'&&m.bd!=null&&m.be!=null; }).slice(-6);
-      if(fin.length) items.push('REZILTA::'+fin.map(function(m){ return tkClean(m.d)+' '+m.bd+'-'+m.be+' '+tkClean(m.e); }).join('   •   ')); }
-    if(opt.indexOf('k')>=0){ (ch.klasman||[]).filter(function(g){ return g.lignes&&g.lignes.length; }).forEach(function(g){
-      var gn=g.groupe&&!/^fi$/i.test(g.groupe)? ('GWOUP '+String(g.groupe).toUpperCase()) : 'KLASMAN';
-      items.push(gn+'::'+g.lignes.map(function(x,i){ return (i+1)+'. '+sig(x.eq)+' '+x.pts+'pts'; }).join('   ·   ')); }); }
-    if(opt.indexOf('f')>=0){ var ko=(ch.matchs||[]).filter(function(m){ return m.ko; });   /* v192 : phase finale — affiches + résultats des matchs KO (quarts, demi, finale) */
-      if(ko.length){ var rang=function(x){ x=String(x||'').toLowerCase(); return /8e|huiti/.test(x)?1:/quart|ka.?de/.test(x)?2:/demi/.test(x)?3:/3e|troisi/.test(x)?4:/final/.test(x)?5:9; };
-        var phs=[]; ko.forEach(function(m){ if(phs.indexOf(m.phase)<0) phs.push(m.phase); }); phs.sort(function(a,b){ return rang(a)-rang(b); });
-        phs.forEach(function(p){ var li=ko.filter(function(m){ return m.phase===p; }).sort(function(a,b){ return String(a.t).localeCompare(String(b.t)); }).map(function(m){ return (m.st==='FINI'&&m.bd!=null&&m.be!=null)? (sig(m.d)+' '+m.bd+'-'+m.be+' '+sig(m.e)) : (sig(m.d)+'-'+sig(m.e)); }).join('   ·   ');
-          if(li) items.push(tkClean(String(p).toUpperCase())+'::'+li); }); } }
-    if(opt.indexOf('b')>=0){ var B=(ch.buteurs||[]).slice(0,8);
-      if(B.length) items.push('BITÈ YO::'+B.map(function(x){ return tkClean(x.nom)+' '+x.buts; }).join('   ·   ')); }
-    if(ch.nom && items.length>_av){ var _sub=tkClean(ch.sd||ch.st||''); items.splice(_av,0, '🏆 '+tkClean(ch.nom).toUpperCase()+(_sub? '::'+_sub : '::')); }   /* v193 : en-tête championnat (doré) en tête des données, avant Rezilta / Gwoup / Faz final / Bitè */
-  }
-  if(items.length) items.unshift('MasbetSpot');   /* v193/v194 : label de marque (pastille dorée) tout en tête du bandeau, avant les annonces */
+  var chs=(LDATA&&LDATA.championnats)||[];
+  var enCours=chs.filter(chEnCours);                                       /* v202 : seulement les championnats pas terminés */
+  var ordre=enCours.filter(chADirect).concat(enCours.filter(function(c){ return !chADirect(c); }));   /* v202 : en direct d'abord, puis les autres en cours */
+  ordre.forEach(function(ch){ var sec=sectionCh(ch, opt);
+    if(sec.length){   /* v202 : on saute un championnat sans stats (ex. direct à peine commencé) → passe au suivant */
+      var _sub=tkClean(ch.sd||ch.st||'');
+      items.push('🏆 '+tkClean(ch.nom).toUpperCase()+(_sub? '::'+_sub : '::'));
+      items=items.concat(sec);
+    } });
+  if(items.length) items.unshift('MasbetSpot');   /* v193/v194 : pastille de marque en tête */
   S.tktxt=items.join('|'); }
 function tkUI(){ if(!$('tkz')) return;
   var z=$('tkz'); z.innerHTML=''; [[1,'🟢 Activé'],[0,'⚪ Désactivé']].forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.textContent=o[1]; b.className=(S.tkon?1:0)===o[0]?'on':''; b.onclick=function(){ S.tkon=o[0]; if(S.tkon) construireTicker(); maj(); }; z.appendChild(b); });
