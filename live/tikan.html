@@ -468,8 +468,9 @@ function peindre(sc){
     var pr=el(sc,'ofp'), deb=S.om&&maint-S.om*1000<OF.length*DUR_OF? S.om*1000 : maint-maint%((S.oq||1)*60000), cle2=deb+':'+oi;
     if(pr.dataset.k!==cle2){ pr.dataset.k=cle2; var ec=(maint-deb)%DUR_OF; pr.style.transition='none'; pr.style.width=(ec/DUR_OF*100)+'%'; void pr.offsetWidth; pr.style.transition='width '+((DUR_OF-ec)/1000)+'s linear'; pr.style.width='100%'; } }
   of.classList.toggle('vu',oi>=0);
-    pa.style.display= L.length&&!(S.tkon&&S.tktxt)&&!S.e&&!vuBut&&!vuMt&&!vuScorer&&!vuKart&&oi<0? '':'none';   // v185 : le ticker (quand il a du contenu) prend la place du bandeau « AVÈK SIPÒ »
-  if(L.length&&!(S.tkon&&S.tktxt)){ var i=Math.floor(Date.now()/8000)%L.length, sp=el(sc,'pan'); if(sp.textContent!==L[i]){ sp.classList.add('cache'); setTimeout(function(){ sp.textContent=L[i]; sp.classList.remove('cache'); }, sp.textContent?500:0); } }
+    var PA_PER=300000, paDur=Math.min(PA_PER-2000,Math.max(8000,L.length*8000)), paWin=(maint%PA_PER)<paDur;   // v204 : « AVÈK SIPÒ » passe toutes les 5 min, le temps de faire defiler tous les sponsors une fois
+    pa.style.display= L.length&&paWin&&!(S.tkon&&S.tktxt)&&!S.e&&!vuBut&&!vuMt&&!vuScorer&&!vuKart&&oi<0? '':'none';   // v185 : le ticker (quand il a du contenu) prend la place du bandeau « AVÈK SIPÒ »
+  if(L.length&&!(S.tkon&&S.tktxt)){ var i=Math.floor((maint%PA_PER)/8000)%L.length, sp=el(sc,'pan'); if(sp.textContent!==L[i]){ sp.classList.add('cache'); setTimeout(function(){ sp.textContent=L[i]; sp.classList.remove('cache'); }, sp.textContent?500:0); } }
   // v185 : bandeau défilant (ticker) — classement, résultats, buteurs, annonce
   var tk=el(sc,'tick'), tkVu= S.tkon && S.tktxt && !S.e && !vuBut && !vuMt && !vuScorer && !vuKart && oi<0;
   tk.classList.toggle('vu', !!tkVu);
@@ -561,7 +562,7 @@ R.innerHTML='<div class="reg">'+
   '<div class="c"><h2>Partenaires (bandeau du bas)</h2><textarea id="pa" placeholder="Un nom par ligne"></textarea><p class="note">Les noms défilent toutes les 8 secondes. Les sponsors qui paient en ligne (masbet.me/tikan/sponsor) s\u2019ajoutent tout seuls après ces noms, seulement quand la compétition est « Tikan ». En futsal, seuls les noms écrits ici s\u2019affichent. Un partenaire officiel ne défile pas ici : il a son grand bandeau.</p></div>'+
   '<div class="c"><h2>⭐ Partenaires officiels (grand bandeau)</h2><p class="note" style="margin-top:0">Liste <b>propre au sport choisi</b> (Tikan ou futsal) : ce que tu ajoutes ici s’affiche seulement pour ce sport. Les sponsors payés en ligne restent propres au Tikan.</p><div id="ofl"></div>'+
    '<div class="lig" style="margin-top:8px"><button type="button" id="ofa" style="flex:1">+ Ajouter un partenaire officiel</button></div>'+
-   '<div class="lig"><span style="flex:1">Passage du bandeau</span><select id="oq"><option value="2">toutes les 2 min</option><option value="3">toutes les 3 min</option><option value="5">toutes les 5 min</option><option value="10">toutes les 10 min</option><option value="0">seulement à la main</option></select></div>'+
+   '<div class="lig"><span style="flex:1">Passage du bandeau</span><select id="oq"><option value="2">toutes les 2 min</option><option value="3">toutes les 3 min</option><option value="5">toutes les 5 min</option><option value="10">toutes les 10 min</option><option value="15">toutes les 15 min</option><option value="0">seulement à la main</option></select></div>'+
    '<div class="lig"><button type="button" class="p" id="ofm" style="flex:1">▶ Montrer maintenant</button></div>'+
    '<p class="note" id="ofnote">Chaque partenaire officiel passe 10 secondes, seul, avec son logo, son slogan et son contact (facultatifs). Le but et la mi-temps passent devant. 7 au plus. Logo carré de préférence (PNG transparent idéal).</p></div>'+
   '<div class="c"><h2>📜 Bandeau défilant (ticker)</h2><div class="choix" id="tkz"></div>'+
