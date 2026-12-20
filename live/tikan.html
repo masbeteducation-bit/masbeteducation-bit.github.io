@@ -659,15 +659,31 @@ function remplirSelMatch(d){
   });
   sel.innerHTML=html; if(garde&&sel.querySelector('option[value="'+garde+'"]')) sel.value=garde;
 }
+/* v206 : retrouver un match dans les données complètes (LDATA) par son id — pour savoir si le match précédent est encore en direct */
+function trouverMatchLDATA(id){ if(!id) return null; var r=null; ((LDATA&&LDATA.championnats)||[]).forEach(function(c){ (c.matchs||[]).forEach(function(m){ if((m.id||'')===id) r=m; }); }); return r; }
 function chargerMatchCadre(c,m){
+  var nouvId=m.id||'';
+  /* v206 : si le match précédent (chargé dans le cadre) est encore EN DIRECT, proposer de le terminer dans l'app */
+  if(MATCHID && nouvId!==MATCHID && JET && CONTENU){
+    var prec=trouverMatchLDATA(MATCHID);
+    if(prec && prec.st==='DIREK' && confirm('Le match précédent ('+(prec.d||'?')+' – '+(prec.e||'?')+') est encore EN DIRECT dans l\u2019app.\n\nLe terminer maintenant ?')){
+      poster({api:'lok_cadre',jeton:JET,id:MATCHID,a:'op',op:'fin'}).catch(function(){});
+    }
+  }
   S.na=m.d||D.na; S.nb=m.e||D.nb;
   var ed=(c.equipes||{})[m.d]||{}, ee=(c.equipes||{})[m.e]||{};
   if(/^#[0-9a-fA-F]{6}$/.test(ed.c||'')) S.ca=ed.c;
   if(/^#[0-9a-fA-F]{6}$/.test(ee.c||'')) S.cb=ee.c;
   var sp=/futsal/i.test(c.sport||'')?'fs':'tk'; if(S.sp!==sp){ S.sp=sp; S.mi= sp==='fs'?20:25; }
   if(c.nom) S.ti=String(c.nom).slice(0,30); if(c.sd) S.st=String(c.sd).slice(0,40);
+  /* v206 : repartir proprement pour le nouveau match (plus de vieux score/période qui traînent) */
+  if(m.st==='DIREK'){ S.sa=(m.bd!=null?m.bd:0); S.sb=(m.be!=null?m.be:0); }   // match déjà en cours : on reprend son vrai score
+  else {   // match à venir : tout à zéro, écran « Avant le match »
+    S.sa=0; S.sb=0; S.ta=0; S.tb=0; S.fa=0; S.fb=0; S.p='av'; S.t=0; S.z=0; S.tc=0;
+    S.gbut=''; S.gbmin=''; S.gbe=''; S.gbt=0; S.kart=''; S.kmin=''; S.ke=''; S.kty=''; S.kt=0;
+  }
   ['na','nb','ti','st','ca','cb'].forEach(function(k){ var e=$(k); if(e) e.value=S[k]; });
-  MATCHID=m.id||''; PENDBUT=null; PENDCARD=null; PENDTEAM=''; chargerEffectifs(MATCHID);   // v183 : match chargé → buteurs/cartons saisis depuis le cadre
+  MATCHID=nouvId; PENDBUT=null; PENDCARD=null; PENDTEAM=''; chargerEffectifs(MATCHID);   // v183 : match chargé → buteurs/cartons saisis depuis le cadre
   LCHID=c.id||'';   // v185 : le ticker (classement/résultats/buteurs) suit ce championnat
   majSport();   // v183 : charger un match peut changer le sport → afficher la liste de partenaires du bon sport
   if(S.tkon) construireTicker();
@@ -677,7 +693,7 @@ if($('selMatch')){
   $('selMatch').addEventListener('mousedown',chargerListeMatchs);
   $('selMatch').addEventListener('focus',chargerListeMatchs);
   $('selMatch').addEventListener('change',function(){ if(this.value===''){ $('selnote').textContent='Remplit les équipes, leurs couleurs, le sport et la compétition d’après l’onglet ⚽ Matchs. La saisie manuelle reste disponible ci-dessous.'; return; }
-    var o=LMATCHS[+this.value]; if(o){ chargerMatchCadre(o.c,o.m); $('selnote').textContent='✓ Chargé : '+o.m.d+' – '+o.m.e+'. Modifiez si besoin ci-dessous (le logo revient si vous aviez déjà enregistré celui de l’équipe).'; } });
+    var o=LMATCHS[+this.value]; if(o){ chargerMatchCadre(o.c,o.m); $('selnote').textContent='✓ Chargé : '+o.m.d+' – '+o.m.e+'. Score remis à 0, écran « Avant le match ». Appuyez sur « 1re mi-temps » pour commencer. (Le logo revient si l’équipe en avait déjà un.)'; } });
   chargerListeMatchs();
 }
 /* v183 — buteurs & cartons saisis depuis le cadre (uniquement si un match est chargé). Écrit via lok_cadre (jeton du tableau).
