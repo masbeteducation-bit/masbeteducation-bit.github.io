@@ -411,6 +411,7 @@ function peindre(sc){
   if(S.gs&&S.gs!==BUT.gs){ BUT.gs=S.gs; BUT.debut= (maint/1000-S.gs)<12? maint : 0; }   // cadre (re)chargé plus tard : pas d'annonce périmée
   // v189 : cartouche du buteur — dès qu'on a choisi le buteur (gbt), il remplace le flash « GÒL »
   var capAge= (S.gbt&&S.gbt>=S.gs)? (maint/1000 - S.gbt) : 1e9, capStarted= capAge>=-2 && capAge<DUR_BUT/1000 && !!S.gbut;
+  if(capStarted) BUT.debut=0;   // v210 : une fois le nom du buteur affiché, « GÒL » ne repart plus après
   var vuBut= !!BUT.debut && maint-BUT.debut<DUR_BUT && !S.e && (S.gt==='a'||S.gt==='b') && !(S.p==='mt'&&S.t>=S.gs) && !capStarted;   // la mi-temps sifflée après le but passe devant ; le cartouche buteur passe devant
   if(vuBut){ var A=S.gt==='a', nm=A?S.na:S.nb, lg=A?LA:LB, bl=el(sc,'bl');
     el(sc,'bn').textContent=nm; el(sc,'bna').textContent=S.na; el(sc,'bnb').textContent=S.nb; el(sc,'bsc').textContent=S.sa+' – '+S.sb;
@@ -421,7 +422,7 @@ function peindre(sc){
   if(vuBut && sc.__gfxGs!==S.gs){ sc.__gfxGs=S.gs; var _g=el(sc,'gfx'), _gl=el(sc,'gfxlogo');
     el(sc,'gfxteam').textContent= S.gt==='a'?S.na:S.nb;
     var _c=chrono(), _m=parseInt(_c.t,10), _gm=el(sc,'gfxmin');
-    if((S.p==='m1'||S.p==='m2')&&!isNaN(_m)){ _gm.textContent=_m+"'"+(_c.plus||''); _gm.style.display=''; } else _gm.style.display='none';
+    if((S.p==='m1'||S.p==='m2')&&!isNaN(_m)){ _gm.textContent=(_c.plus?_m+_c.plus:_m+1)+"'";   /* v210 : même minute que le bandeau du buteur et que l'app */ _gm.style.display=''; } else _gm.style.display='none';
     // logo : un logo perso au hasard (sans répétition immédiate), puis transition fluide vers le logo Masbet ; Masbet seul si aucun logo perso
     var _mb=''; var _hh=sc.querySelector('.hd .logoM img'); if(_hh) _mb=_hh.getAttribute('src')||'';
     var _al=animLogos(), _rd='';
@@ -468,9 +469,12 @@ function peindre(sc){
     var pr=el(sc,'ofp'), deb=S.om&&maint-S.om*1000<OF.length*DUR_OF? S.om*1000 : maint-maint%((S.oq||1)*60000), cle2=deb+':'+oi;
     if(pr.dataset.k!==cle2){ pr.dataset.k=cle2; var ec=(maint-deb)%DUR_OF; pr.style.transition='none'; pr.style.width=(ec/DUR_OF*100)+'%'; void pr.offsetWidth; pr.style.transition='width '+((DUR_OF-ec)/1000)+'s linear'; pr.style.width='100%'; } }
   of.classList.toggle('vu',oi>=0);
-    var PA_PER=300000, paDur=Math.min(PA_PER-2000,Math.max(8000,L.length*8000)), paWin=(maint%PA_PER)<paDur;   // v204 : « AVÈK SIPÒ » passe toutes les 5 min, le temps de faire defiler tous les sponsors une fois
+    /* v204 : « AVÈK SIPÒ » passe toutes les 5 min. v210 : on ne compte que le temps réellement affiché ; si un partenaire officiel, un but ou un carton passe devant, le défilé attend puis reprend au même nom */
+    var PA_PER=300000, paDur=L.length*8000, paCy=Math.floor(maint/PA_PER), paS=sc.__pa||(sc.__pa={cy:-1,vu:0,der:0}); if(paS.cy!==paCy){ paS.cy=paCy; paS.vu=0; paS.der=0; }
+    var paWin=paS.vu<paDur&&!S.e&&!vuBut&&!vuMt&&!vuScorer&&!vuKart&&oi<0&&!(S.tkon&&S.tktxt);
+    if(paWin&&paS.der) paS.vu+=Math.min(2000,Math.max(0,maint-paS.der)); paS.der=paWin?maint:0;
     pa.style.display= L.length&&paWin&&!(S.tkon&&S.tktxt)&&!S.e&&!vuBut&&!vuMt&&!vuScorer&&!vuKart&&oi<0? '':'none';   // v185 : le ticker (quand il a du contenu) prend la place du bandeau « AVÈK SIPÒ »
-  if(L.length&&!(S.tkon&&S.tktxt)){ var i=Math.floor((maint%PA_PER)/8000)%L.length, sp=el(sc,'pan'); if(sp.textContent!==L[i]){ sp.classList.add('cache'); setTimeout(function(){ sp.textContent=L[i]; sp.classList.remove('cache'); }, sp.textContent?500:0); } }
+  if(L.length&&!(S.tkon&&S.tktxt)){ var i=Math.min(L.length-1,Math.floor(paS.vu/8000)), sp=el(sc,'pan'); if(sp.textContent!==L[i]){ sp.classList.add('cache'); setTimeout(function(){ sp.textContent=L[i]; sp.classList.remove('cache'); }, sp.textContent?500:0); } }
   // v185 : bandeau défilant (ticker) — classement, résultats, buteurs, annonce
   var tk=el(sc,'tick'), tkVu= S.tkon && S.tktxt && !S.e && !vuBut && !vuMt && !vuScorer && !vuKart && oi<0;
   tk.classList.toggle('vu', !!tkVu);
@@ -586,8 +590,8 @@ $('pa').value=S[clePa()].split('|').join('\n'); $('pa').addEventListener('input'
 document.querySelectorAll('[data-s]').forEach(function(b){ b.addEventListener('click',function(){ var k=b.dataset.s, d=parseInt(b.dataset.d,10), av=S[k]; S[k]=Math.max(k==='mi'?5:0,Math.min(k==='mi'?45:99,S[k]+d));
   if((k==='sa'||k==='sb')&&d>0&&S[k]>av){ S.gt= k==='sa'?'a':'b'; S.gs=Math.floor(Date.now()/1000); }   // v143 : annonce GÒL !
   if((k==='sa'||k==='sb')&&MATCHID&&JET&&S[k]!==av){ var cc=k==='sa'?'d':'e';   // v183 : but enregistré dans le match (buteur attribué ensuite) ; − retire le dernier but
-    if(d>0){ var mn=minuteActuelle(); lokPost({a:'evt',t:'but',c:cc,n:'',m:mn}).catch(function(){}); PENDBUT={c:cc,min:mn}; }
-    else { lokPost({a:'but_moins',c:cc}).catch(function(){}); if(PENDBUT&&PENDBUT.c===cc) PENDBUT=null; }
+    if(d>0){ var mn=minuteActuelle(); lokPost({a:'evt',t:'but',c:cc,n:'',m:mn}).catch(lokRate('But')); PENDBUT={c:cc,min:mn}; }
+    else { lokPost({a:'but_moins',c:cc}).catch(lokRate('Retrait du but')); if(PENDBUT&&PENDBUT.c===cc) PENDBUT=null; }
     evRender(); }
   maj(); }); });
 $('rej').onclick=function(){ if(S.gt){ S.gs=Math.floor(Date.now()/1000); maj(); } };
@@ -663,7 +667,14 @@ function remplirSelMatch(d){
   if(MATCHID){ for(var _i=0;_i<LMATCHS.length;_i++){ if((LMATCHS[_i].m.id||'')===MATCHID){ reSel=String(_i); break; } } }
   if(!reSel && garde && sel.querySelector('option[value="'+garde+'"]')) reSel=garde;
   if(reSel) sel.value=reSel;
+  relierMatch();
 }
+/* v210 : page rechargée, ou 2e appareil : le score revient du serveur mais le lien avec le match était perdu (buts, cartons et « Fin » n'allaient plus dans l'app).
+   On retrouve le match EN DIRECT aux mêmes noms, dans le même ordre, et on se relie à lui sans toucher au score. */
+function relierMatch(){ if(MATCHID||!CHARGE||!/^(m1|mt|m2|tb)$/.test(S.p)) return; var ka=cleNom(S.na), kb=cleNom(S.nb), i=-1;
+  LMATCHS.forEach(function(o,k){ if(i<0&&o.m.st==='DIREK'&&cleNom(o.m.d)===ka&&cleNom(o.m.e)===kb) i=k; }); if(i<0) return;
+  MATCHID=LMATCHS[i].m.id||''; LCHID=LMATCHS[i].c.id||''; if($('selMatch')) $('selMatch').value=String(i);
+  $('selnote').textContent='✓ Match en cours retrouvé : '+LMATCHS[i].m.d+' – '+LMATCHS[i].m.e+'.'; chargerEffectifs(MATCHID); }
 /* v206 : retrouver un match dans les données complètes (LDATA) par son id — pour savoir si le match précédent est encore en direct */
 function trouverMatchLDATA(id){ if(!id) return null; var r=null; ((LDATA&&LDATA.championnats)||[]).forEach(function(c){ (c.matchs||[]).forEach(function(m){ if((m.id||'')===id) r=m; }); }); return r; }
 /* v207 : retrouver le match EN DIRECT dans l'app à partir des deux noms d'équipes (dans un sens ou l'autre) — pour que « Fin du match » le termine même sans l'avoir chargé */
@@ -673,10 +684,12 @@ function chargerMatchCadre(c,m){
   /* v206 : si le match précédent (chargé dans le cadre) est encore EN DIRECT, proposer de le terminer dans l'app */
   if(MATCHID && nouvId!==MATCHID && JET && CONTENU){
     var prec=trouverMatchLDATA(MATCHID);
-    if(prec && prec.st==='DIREK' && confirm('Le match précédent ('+(prec.d||'?')+' – '+(prec.e||'?')+') est encore EN DIRECT dans l\u2019app.\n\nLe terminer maintenant ?')){
-      poster({api:'lok_cadre',jeton:JET,id:MATCHID,a:'op',op:'fin'}).catch(function(){});
+    var enJeu=/^(m1|mt|m2|tb)$/.test(S.p);   /* v210 : la liste peut dater d'avant le coup d'envoi ; la période du cadre fait foi aussi */
+    if(prec && prec.st!=='FINI' && (prec.st==='DIREK'||enJeu) && confirm('Le match précédent ('+(prec.d||'?')+' – '+(prec.e||'?')+') est encore EN DIRECT dans l\u2019app.\n\nLe terminer maintenant ?')){
+      lokOk(poster({api:'lok_cadre',jeton:JET,id:MATCHID,a:'op',op:'fin'})).catch(lokRate('Fin du match précédent'));
     }
   }
+  S.gt=''; S.gs=0;
   S.na=m.d||D.na; S.nb=m.e||D.nb;
   var ed=(c.equipes||{})[m.d]||{}, ee=(c.equipes||{})[m.e]||{};
   if(/^#[0-9a-fA-F]{6}$/.test(ed.c||'')) S.ca=ed.c;
@@ -684,7 +697,10 @@ function chargerMatchCadre(c,m){
   var sp=/futsal/i.test(c.sport||'')?'fs':'tk'; if(S.sp!==sp){ S.sp=sp; S.mi= sp==='fs'?20:25; }
   if(c.nom) S.ti=String(c.nom).slice(0,30); if(c.sd) S.st=String(c.sd).slice(0,40);
   /* v206 : repartir proprement pour le nouveau match (plus de vieux score/période qui traînent) */
-  if(m.st==='DIREK'){ S.sa=(m.bd!=null?m.bd:0); S.sb=(m.be!=null?m.be:0); }   // match déjà en cours : on reprend son vrai score
+  if(m.st==='DIREK'){ S.sa=(m.bd!=null?m.bd:0); S.sb=(m.be!=null?m.be:0);   // match déjà en cours : on reprend son vrai score
+    S.p= (m.dir&&{'1':'m1',MT:'mt','2':'m2'}[m.dir.per])||'m1'; S.tc=0; S.z=0;   /* v210 : …et sa vraie période (avant : « Fen match » du match précédent restait affiché) */
+    var _mn=parseInt(m.dir&&m.dir.min,10), _b=S.p==='m2'?(S.mi||25):0; S.t= S.p==='mt'? Math.floor(Date.now()/1000)-60 : Math.floor(Date.now()/1000)-Math.max(0,(isNaN(_mn)?1:_mn)-1-_b)*60;
+    S.gbut=''; S.gbt=0; S.kart=''; S.kt=0; }
   else {   // match à venir : tout à zéro, écran « Avant le match »
     S.sa=0; S.sb=0; S.ta=0; S.tb=0; S.fa=0; S.fb=0; S.p='av'; S.t=0; S.z=0; S.tc=0;
     S.gbut=''; S.gbmin=''; S.gbe=''; S.gbt=0; S.kart=''; S.kmin=''; S.ke=''; S.kty=''; S.kt=0;
@@ -700,13 +716,18 @@ if($('selMatch')){
   $('selMatch').addEventListener('mousedown',chargerListeMatchs);
   $('selMatch').addEventListener('focus',chargerListeMatchs);
   $('selMatch').addEventListener('change',function(){ if(this.value===''){ $('selnote').textContent='Remplit les équipes, leurs couleurs, le sport et la compétition d’après l’onglet ⚽ Matchs. La saisie manuelle reste disponible ci-dessous.'; return; }
-    var o=LMATCHS[+this.value]; if(o){ chargerMatchCadre(o.c,o.m); $('selnote').textContent='✓ Chargé : '+o.m.d+' – '+o.m.e+'. Score remis à 0, écran « Avant le match ». Appuyez sur « 1re mi-temps » pour commencer. (Le logo revient si l’équipe en avait déjà un.)'; } });
+    var o=LMATCHS[+this.value]; if(o){
+      if(MATCHID&&o.m.id===MATCHID&&/^(m1|mt|m2|tb)$/.test(S.p)){ $('selnote').textContent='✓ Ce match est déjà chargé et en cours : score et chrono gardés.'; return; }   /* v210 : le re-choisir remettait le score à 0 */
+      chargerMatchCadre(o.c,o.m); $('selnote').textContent= o.m.st==='DIREK'? '✓ Repris en direct : '+o.m.d+' – '+o.m.e+' (score de l’app). Vérifiez le chrono.' : '✓ Chargé : '+o.m.d+' – '+o.m.e+'. Score remis à 0, écran « Avant le match ». Appuyez sur « 1re mi-temps » pour commencer. (Le logo revient si l’équipe en avait déjà un.)'; } });
   chargerListeMatchs();
 }
 /* v183 — buteurs & cartons saisis depuis le cadre (uniquement si un match est chargé). Écrit via lok_cadre (jeton du tableau).
    À sécurité : si une écriture échoue, le tableau du cadre et l'animation continuent sans problème. */
 var MATCHID='', ROSTER={d:[],e:[]}, RNOM={d:'',e:''}, PENDBUT=null, PENDCARD=null, PENDTEAM='', PENDKOR=false, PENDKORT='';   // v190 : PENDKOR/PENDKORT = correction du dernier buteur
-function lokPost(o){ if(!MATCHID||!JET||!CONTENU) return Promise.reject(new Error('x')); o.api='lok_cadre'; o.jeton=JET; o.id=MATCHID; return poster(o); }
+function lokPost(o){ if(!MATCHID||!JET||!CONTENU) return Promise.reject(new Error('x')); o.api='lok_cadre'; o.jeton=JET; o.id=MATCHID; return lokOk(poster(o)); }
+/* v210 : le serveur peut répondre « refusé » (code expiré, match introuvable…) : ce n'est PAS un succès. Avant, le cadre affichait ✓ quand même. */
+function lokOk(p){ return p.then(function(j){ if(j&&j.ok) return j; if(j&&/jeton/.test(j.erreur||'')){ JET=''; cnx(true); etatEnvoi('cle'); } throw new Error((j&&j.erreur)||'refus'); }); }
+function lokRate(quoi){ return function(e){ var t='⚠ '+quoi+' NON enregistré dans l’app'+(e&&/jeton/.test(e.message)?' : entrez le code administrateur, puis recommencez.':e&&e.message&&e.message!=='x'&&e.message!=='refus'&&!/fetch|network/i.test(e.message)?' ('+e.message+').':'. Vérifiez le réseau, puis corrigez dans l’Admin.'); if($('evNote')) $('evNote').textContent=t; if($('selnote')) $('selnote').textContent=t; }; }
 function minuteActuelle(){ var mi=S.mi||25, base= S.p==='m2'? mi*60 : 0; if((S.p!=='m1'&&S.p!=='m2')||!S.t) return null; var e=Math.max(0,(S.z||Math.floor(Date.now()/1000))-S.t)+base; var M=Math.floor(e/60)+1, lim= S.p==='m2'? mi*2 : mi; return M>lim ? (lim+'+'+(M-lim)) : M; }   /* v195 : temps additionnel « 20+1 » au-delà de la minute réglementaire */
 function chargerEffectifs(id){ ROSTER={d:[],e:[]}; RNOM={d:'',e:''}; if(!id||!CONTENU||!window.fetch){ evRender(); return; }
   poster({api:'lok_joueurs',id:id}).then(function(j){ if(j&&j.ok&&j.data){ ROSTER={d:j.data.d||[],e:j.data.e||[]}; RNOM={d:j.data.dnom||'',e:j.data.enom||''}; } evRender(); },function(){ evRender(); }); }
@@ -745,8 +766,8 @@ function maj(envoi){
   $('vsa').textContent=S.sa; $('vsb').textContent=S.sb; $('vta').textContent=S.ta; $('vtb').textContent=S.tb; $('vmi').textContent=S.mi+' min';
   $('ztab').style.display= S.p==='tb'||S.p==='fn'? '':'none';
   boutons('per',PERFR,'p',function(v){ S.p=v; if(v==='m1'||v==='m2') S.tc=0;   /* v165 : le tableau revient au coup de sifflet */ S.t=(v==='m1'||v==='m2'||v==='mt')? Math.floor(Date.now()/1000):0;   /* v145 : t de la mi-temps = moment de l'annonce */ S.z=0; if(v==='m2'){ S.fa=0; S.fb=0; }
-    if(MATCHID&&JET){ var op={m1:'debut',mt:'mitemps',m2:'reprise',fn:'fin'}[v]; if(op) lokPost({a:'op',op:op}).catch(function(){}); }   /* v183 : période du cadre → direct du match dans l'app */
-    else if(v==='fn'&&JET&&CONTENU){ var _md=trouverMatchEnDirect(S.na,S.nb); if(_md&&confirm('Mettre fin au direct de « '+(_md.d||'?')+' \u2013 '+(_md.e||'?')+' » dans l\u2019app ?')) poster({api:'lok_cadre',jeton:JET,id:_md.id,a:'op',op:'fin'}).catch(function(){}); }   /* v207 : « Fin du match » termine le match en direct dans l'app même sans l'avoir chargé (retrouvé par les noms) */
+    if(MATCHID&&JET){ var op={m1:'debut',mt:'mitemps',m2:'reprise',fn:'fin'}[v]; if(op) lokPost({a:'op',op:op}).catch(lokRate(v==='fn'?'Fin du match':'Changement de période')); }   /* v183 : période du cadre → direct du match dans l'app */
+    else if(v==='fn'&&JET&&CONTENU){ var _md=trouverMatchEnDirect(S.na,S.nb); if(_md&&confirm('Mettre fin au direct de « '+(_md.d||'?')+' \u2013 '+(_md.e||'?')+' » dans l\u2019app ?')) lokOk(poster({api:'lok_cadre',jeton:JET,id:_md.id,a:'op',op:'fin'})).catch(lokRate('Fin du match')); }   /* v207 : « Fin du match » termine le match en direct dans l'app même sans l'avoir chargé (retrouvé par les noms) */
     maj(); });
   boutons('spo',{tk:'Tikan',fs:'Futsal'},'sp',function(v){ if(S.sp!==v){ S.sp=v; S.mi= v==='fs'?20:25; majSport(); } maj(); });   /* v183 : au changement de sport, charge la liste de partenaires de ce sport */
   $('zfot').style.display= S.sp==='fs'? '':'none'; $('lfa').textContent=S.na; $('lfb').textContent=S.nb; $('vfa').textContent=S.fa; $('vfb').textContent=S.fb;
@@ -885,7 +906,7 @@ $('oq').value=String(S.oq); ofListe(); maj(false); setInterval(function(){ peind
 if(!CONTENU) etatEnvoi('hors'); else if(!JET){ cnx(true); etatEnvoi('cle'); } else etatEnvoi('att');
 function premiereLecture(){ lireServeur(function(ok,nv){   /* v174 : réessaie jusqu'à lire l'état du serveur */
   if(!ok){ etatEnvoi('lect'); setTimeout(premiereLecture,3000); return; }
-  CHARGE=true; if(nv){ remplir(); maj(false); }
+  CHARGE=true; if(nv){ remplir(); maj(false); } relierMatch();
   if(PERDU){ PERDU=false; sale=false; etatEnvoi('relu'); if(!JET) cnx(true); return; }
   if(JET) etatEnvoi('ok'); else { cnx(true); etatEnvoi('cle'); } }); }
 if(CONTENU){ etatEnvoi('lect'); premiereLecture(); }
