@@ -1,0 +1,113 @@
+MISE À JOUR v201 — RADYO MASBET
+================================
+Un dossier Bunny par tranche horaire. Vous déposez un MP3 dans le
+dossier : il passe à la radio, sans toucher au code.
+
+
+CE QUE CONTIENT LE ZIP
+----------------------
+  index.html                L'application, avec le bouton Radyo
+  sw.js                     Mémoire hors ligne (version 164)
+  radyo.js                  La grille horaire (à la racine)
+  radio-masbet.png          Le logo de la radio
+  functions/api/radyo.js    Lit vos dossiers Bunny (côté serveur)
+
+ATTENTION : il y a DEUX fichiers nommés radyo.js. Ils sont différents.
+L'un va à la racine, l'autre dans functions/api. Ne les inversez pas.
+
+Ce zip ne touche pas au cadre live (live/tikan.html).
+Aucun changement dans Google Apps Script.
+
+
+ÉTAPE 1 — LES DOSSIERS DANS BUNNY
+---------------------------------
+Storage > masbet-radyo > dossier radyo. Il faut ces 7 dossiers,
+en minuscules, écrits exactement comme ici :
+
+  reveil      5 h à 9 h
+  matine      9 h à 12 h
+  midi        12 h à 14 h
+  apremidi    14 h à 18 h
+  soire       18 h à 21 h
+  nwit        21 h à minuit
+  noktin      minuit à 5 h
+
+  [ ] Créer « soire » et supprimer « sware »
+  [ ] Supprimer le dossier « reveil » resté À CÔTÉ de radyo, s'il existe
+      encore (gardez celui qui est DANS radyo)
+  [ ] Mettre 2 ou 3 MP3 dans radyo/reveil pour l'essai, et aussi dans
+      le dossier de l'heure où vous ferez l'essai
+
+Nom du fichier = ce qui s'affiche :   Artiste - Titre.mp3
+Conseil : MP3 à 128 kbps.
+
+
+ÉTAPE 2 — LES 5 VARIABLES DANS CLOUDFLARE
+-----------------------------------------
+Cloudflare > Workers & Pages > votre projet > Settings >
+Variables and Secrets > environnement Production.
+
+  Nom                     Valeur
+  BUNNY_STORAGE_ZONE      masbet-radyo
+  BUNNY_CDN_HOST          masbet-radyo.b-cdn.net
+  BUNNY_STORAGE_REGION    ny.storage.bunnycdn.com
+  BUNNY_BASE              radyo/
+  BUNNY_STORAGE_KEY       le mot de passe « Read-only » de la zone
+
+  - BUNNY_BASE : la barre / à la fin est obligatoire.
+  - BUNNY_CDN_HOST : sans https:// devant.
+  - BUNNY_STORAGE_KEY : choisissez le type « Secret ». Le mot de passe
+    est dans Bunny > masbet-radyo > FTP & API Access. Prenez
+    « Read-only password ».
+    Ne le mettez jamais dans GitHub, ne l'envoyez à personne, même pas
+    à moi.
+
+Faites cette étape AVANT l'étape 3 : les variables ne sont prises en
+compte qu'au déploiement suivant.
+
+
+ÉTAPE 3 — ENVOYER LES FICHIERS SUR GITHUB
+-----------------------------------------
+  1. Décompressez le zip sur votre ordinateur.
+  2. GitHub > votre dépôt > Add file > Upload files.
+  3. Faites glisser ENSEMBLE : index.html, sw.js, radyo.js,
+     radio-masbet.png et le dossier functions entier.
+     N'envoyez pas le zip lui-même.
+  4. Vérifiez que la liste montre bien « functions/api/radyo.js ».
+  5. Commit changes, puis attendez 1 à 2 minutes.
+
+Vos autres fichiers du dossier functions restent en place.
+
+
+ÉTAPE 4 — L'ESSAI
+-----------------
+A) Ouvrez dans le navigateur :   masbet.me/api/radyo?d=reveil
+
+   Vous devez voir   "ok":true   et   "n":3   (le nombre de morceaux).
+
+   Si vous voyez :
+   "err":"config"      Une variable manque ou son nom est mal écrit, ou
+                       le site n'a pas été redéployé après l'étape 2.
+   "err":"bunny 401"   Mauvais mot de passe, ou mauvaise région.
+   "err":"bunny 404"   Mauvais nom de zone ou de dossier, ou BUNNY_BASE
+                       sans la barre / à la fin.
+   "ok":true, "n":0    Dossier vide, dossier mal nommé, ou BUNNY_BASE
+                       sans la barre / à la fin.
+   La page d'accueil   functions/api/radyo.js n'est pas à sa place.
+
+B) Fermez puis rouvrez l'application (2 fois si le bouton n'apparaît
+   pas : l'ancienne version peut rester en mémoire). Touchez Radyo.
+   La radio joue le dossier de l'heure actuelle en Haïti.
+
+
+AU QUOTIDIEN
+------------
+Ajouter un morceau : déposez-le dans le dossier, il apparaît en 5 minutes
+environ. Retirer un morceau : supprimez-le dans Bunny.
+Changer les heures ou les tranches : dans radyo.js, à la racine.
+
+
+REVENIR EN ARRIÈRE
+------------------
+Cloudflare > votre projet > Deployments > le déploiement précédent >
+Rollback to this deployment.
