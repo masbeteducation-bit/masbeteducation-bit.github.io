@@ -3874,7 +3874,7 @@ setTimeout(klochAkey,2500); setInterval(klochAkey,120000); document.addEventList
 </script>
 <script src="radyo.js"></script>
 <script>
-/* ===================== RADIO MASBET (v200) =====================
+/* ===================== RADIO MASBET (v212) =====================
    Radio virtuelle synchronisée : tous les auditeurs entendent le même
    morceau au même moment (calcul sur l'horloge + heure d'Haïti).
    Mini-lecteur persistant entre les onglets + MediaSession (écran verrouillé).
@@ -3922,37 +3922,42 @@ setTimeout(klochAkey,2500); setInterval(klochAkey,120000); document.addEventList
     }).catch(function(){ fallbackLS(bloc, cb); });
   }
 
-  // ---- Durées (métadonnées), mises en cache ; identiques pour tous → sync ----
-  function blocDurees(bloc, cb){
-    var ps=pistesDe(bloc), need=[], i;
-    for(i=0;i<ps.length;i++){ var u=ps[i].u; if(ps[i].d>0) RD.dur[u]=ps[i].d; if(u && !RD.dur[u]) need.push(u); }
-    if(!need.length){ cb(); return; }
-    var reste=need.length, fini=false;
-    var done=function(){ if(fini)return; fini=true; cb(); };
-    var to=setTimeout(function(){ need.forEach(function(u){ if(!RD.dur[u]) RD.dur[u]=210; }); done(); }, 8000);
-    need.forEach(function(u){
-      var a=new Audio(); a.preload='metadata';
-      var fin=function(dv){ if(!RD.dur[u]) RD.dur[u]=dv; try{a.src='';}catch(e){} if(--reste<=0){ clearTimeout(to); done(); } };
-      a.addEventListener('loadedmetadata',function(){ fin(isFinite(a.duration)&&a.duration>0?a.duration:210); });
-      a.addEventListener('error',function(){ fin(210); });
-      try{ a.src=u; }catch(e){ fin(210); }
-    });
+  // ---- Durées et synchro (v212) ----
+  // Programme refait à chaque heure : à HH:00 on part du morceau « depart », puis on suit la liste.
+  // Pour savoir où on en est, il suffit donc des durées des morceaux de l'heure en cours (5 à la fois),
+  // au lieu de celles de tout le dossier. Les durées lues restent en mémoire dans le téléphone.
+  try{ RD.dur=JSON.parse(localStorage.getItem('masbet_radio_dur')||'{}')||{}; }catch(e){ RD.dur={}; }
+  function garderDurees(){ try{ var k=Object.keys(RD.dur), o=RD.dur; if(k.length>1500){ o={}; k.slice(-1000).forEach(function(x){ o[x]=RD.dur[x]; }); RD.dur=o; } localStorage.setItem('masbet_radio_dur',JSON.stringify(o)); }catch(e){} }
+  function lireDuree(u, cb){
+    if(RD.dur[u]>0){ cb(RD.dur[u]); return; }
+    var a=new Audio(), ok=false, to; a.preload='metadata';
+    var fin=function(d){ if(ok) return; ok=true; clearTimeout(to); try{ a.removeAttribute('src'); a.load(); }catch(e){} if(d>0) RD.dur[u]=Math.round(d); cb(d||210); };
+    to=setTimeout(function(){ fin(0); }, 6000);
+    a.addEventListener('loadedmetadata',function(){ fin(isFinite(a.duration)&&a.duration>0?a.duration:0); });
+    a.addEventListener('error',function(){ fin(0); });
+    a.src=u;
   }
-  function position(bloc){
-    var ps=pistesDe(bloc), n=ps.length, c=[], total=0, i;
-    if(!n) return null;
-    for(i=0;i<n;i++){ c[i]=total; total+=(RD.dur[ps[i].u]||210); }
-    if(total<=0) return null;
-    var pos=(Math.floor(Date.now()/1000)-RD.epochSec)%total; if(pos<0) pos+=total;
-    for(i=n-1;i>=0;i--){ if(pos>=c[i]) return { i:i, off:Math.max(0,pos-c[i]) }; }
-    return { i:0, off:pos };
+  function heureNo(){ return Math.floor((Date.now()/1000-RD.epochSec)/3600); }
+  function depart(n){ var pas=(n%13===0)?11:13; return ((heureNo()*pas)%n+n)%n; }
+  function position(bloc, cb){
+    var ps=pistesDe(bloc), n=ps.length; if(!n){ cb(null); return; }
+    var no=heureNo(), pos=Math.max(0,Date.now()/1000-RD.epochSec-no*3600), t0=Date.now(), i=depart(n), cumul=0, vus=0;
+    (function lot(){
+      var k=Math.min(5,n), d=[], reste=k, x;
+      for(x=0;x<k;x++) (function(x){ var pi=ps[(i+x)%n]; var suite=function(v){ d[x]=v; if(--reste===0) calc(); };
+        if(pi.d>0) suite(pi.d); else lireDuree(pi.u, suite); })(x);
+      function calc(){
+        for(var x=0;x<k;x++){ if(pos<cumul+d[x] || ++vus>400){ garderDurees(); cb({ i:(i+x)%n, off:Math.max(0,pos-cumul+(Date.now()-t0)/1000) }); return; } cumul+=d[x]; }
+        i=(i+k)%n; lot();
+      }
+    })();
   }
 
   function piste(bloc,i){ var ps=pistesDe(bloc); return ps[i]||null; }
 
   function demarrer(bloc,i,off){
     var pi=piste(bloc,i); if(!pi){ return; }
-    RD.bloc=bloc.id; RD.i=i; RD.pendOff=off||0;
+    RD.bloc=bloc.id; RD.i=i; RD.pendOff=off||0; RD.heure=heureNo(); RD.charge=false;
     var a=RD.audio;
     a.src=pi.u;
     var p=a.play();
@@ -3960,11 +3965,11 @@ setTimeout(klochAkey,2500); setInterval(klochAkey,120000); document.addEventList
     majMeta(pi); majUI();
   }
   // appliquer l'offset de synchro une fois les métadonnées prêtes
-  function onMeta(){ if(RD.pendOff>0){ try{ RD.audio.currentTime=RD.pendOff; }catch(e){} RD.pendOff=0; } }
+  function onMeta(){ if(RD.pendOff>0){ var d=RD.audio.duration, o=RD.pendOff; if(isFinite(d)&&d>0) o=Math.min(o,Math.max(0,d-1)); try{ RD.audio.currentTime=o; }catch(e){} RD.pendOff=0; } }
 
   function jouer(){
     if(grilleVide()){ RD.vide=true; ouvrir(true); return; }
-    RD.started=true; document.body.classList.add('radioOn');
+    RD.essai=(RD.essai||0)+1; RD.erreurs=0; RD.started=true; document.body.classList.add('radioOn');
     try{ document.querySelectorAll('video').forEach(function(v){ try{v.pause();}catch(e){} }); }catch(e){}
     try{ var tl=$('tvLect'); if(tl && !tl.classList.contains('hidden') && typeof tvFermer==='function') tvFermer(); }catch(e){}
     demarrerBloc(blocActuel(), true);
@@ -3978,8 +3983,18 @@ setTimeout(klochAkey,2500); setInterval(klochAkey,120000); document.addEventList
         RD.vide=true; RD.bloc=bloc.id; majUI(); return;   // dossier vide : message, rien à jouer
       }
       RD.vide=false;
-      blocDurees(bloc,function(){ var p=position(bloc); if(!p){ return; } demarrer(bloc,p.i,p.off); });
+      var no=RD.essai; RD.charge=true; majUI();
+      position(bloc,function(p){ if(no!==RD.essai) return; RD.charge=false; if(!p){ return; } demarrer(bloc,p.i,p.off); });
     });
+  }
+  // fin d'un morceau : le suivant ; nouvelle heure ou nouvelle tranche → premier morceau du nouveau programme (rien n'est coupé)
+  function enchainer(){
+    var cur=blocActuel(), essai=RD.essai;
+    var suite=function(bloc){
+      chargerPistes(bloc,function(ps){ if(essai!==RD.essai) return; var n=ps.length;
+        if(!n){ var pb=(bloc.id===cur.id)?(RD.bloc!==cur.id&&pistesDe(blocById(RD.bloc)).length?blocById(RD.bloc):premierConfig(cur.id)):null; if(pb) suite(pb); return; }
+        demarrer(bloc, (bloc.id!==RD.bloc||RD.heure!==heureNo())?depart(n):(RD.i+1)%n, 0); }); };
+    suite(cur);
   }
   function premierConfig(saufId){ for(var i=0;i<G.blocs.length;i++){ var b=G.blocs[i]; if(b.id!==saufId && (b.dossier || (b.pistes&&b.pistes.length)) && !RD.vides[b.id]) return b; } return null; }
 
@@ -3990,12 +4005,12 @@ setTimeout(klochAkey,2500); setInterval(klochAkey,120000); document.addEventList
   }
   function pause(){ try{ RD.audio.pause(); }catch(e){} }
   function toggle(){ if(RD.playing) pause(); else play(); }
-  function arreter(){ pause(); try{ RD.audio.removeAttribute('src'); RD.audio.load(); }catch(e){} RD.started=false; RD.i=-1; RD.bloc=''; document.body.classList.remove('radioOn'); ouvrir(false); }
+  function arreter(){ RD.essai=(RD.essai||0)+1; RD.charge=false; pause(); try{ RD.audio.removeAttribute('src'); RD.audio.load(); }catch(e){} RD.started=false; RD.i=-1; RD.bloc=''; document.body.classList.remove('radioOn'); ouvrir(false); }
   function skip(dir){
     var bloc=blocById(RD.bloc)||blocActuel();
     RD.started=true; document.body.classList.add('radioOn');
     chargerPistes(bloc,function(ps){ var n=ps.length; if(!n){ return; }
-      blocDurees(bloc,function(){ var i=((RD.i<0?0:RD.i)+dir+n)%n; demarrer(bloc,i,0); }); });
+      RD.essai=(RD.essai||0)+1; RD.erreurs=0; demarrer(bloc,((RD.i<0?0:RD.i)+dir+n)%n,0); });
   }
   function vol(v){ v=Math.max(0,Math.min(100,v|0)); try{ RD.audio.volume=v/100; }catch(e){} try{ localStorage.setItem('masbet_radio_vol',v); }catch(e){} var s=$('rpVol'); if(s&&+s.value!==v) s.value=v; }
 
@@ -4025,7 +4040,7 @@ setTimeout(klochAkey,2500); setInterval(klochAkey,120000); document.addEventList
     var pi=piste(bloc,RD.i);
     var ic=RD.playing?'⏸':'▶';
     var rmB=$('rmBtn'), rpB=$('rpPlay'); if(rmB)rmB.textContent=ic; if(rpB)rpB.textContent=ic;
-    var titre=pi?pi.t:'Radyo Masbet', art=pi?(pi.a||''):'';
+    var titre=RD.charge?rl('Radyo a ap chaje…','La radio se charge…'):pi?pi.t:'Radyo Masbet', art=pi?(pi.a||''):'';
     if($('rmTit')) $('rmTit').textContent=titre;
     if($('rpTit')) $('rpTit').textContent=titre;
     if($('rpArt')) $('rpArt').textContent=art;
@@ -4071,13 +4086,11 @@ setTimeout(klochAkey,2500); setInterval(klochAkey,120000); document.addEventList
     RD.audio.addEventListener('play', function(){ RD.playing=true; majUI(); });
     RD.audio.addEventListener('playing', function(){ RD.playing=true; majUI(); });
     RD.audio.addEventListener('pause', function(){ RD.playing=false; majUI(); });
-    RD.audio.addEventListener('ended', function(){
-      var cur=blocActuel();
-      if(cur.id!==RD.bloc){ demarrerBloc(cur, true); return; }   // changement de tranche → nouvelle tranche synchro
-      var bloc=blocById(RD.bloc)||cur;
-      chargerPistes(bloc,function(ps){ var n=ps.length; if(!n){ return; } demarrer(bloc,(RD.i+1)%n,0); });
-    });
-    RD.audio.addEventListener('error', function(){ /* fichier illisible : on saute */ var bloc=blocById(RD.bloc); var n=bloc?pistesDe(bloc).length:0; if(n>1){ demarrer(bloc,(RD.i+1)%n,0); } });
+    RD.audio.addEventListener('ended', enchainer);
+    RD.audio.addEventListener('timeupdate', function(){ if(RD.audio.currentTime>1) RD.erreurs=0; });
+    RD.audio.addEventListener('error', function(){ /* fichier illisible : on saute, 5 fois de suite au plus */
+      if(!RD.started || !RD.audio.getAttribute('src')) return; RD.erreurs=(RD.erreurs||0)+1; if(RD.erreurs>5){ RD.playing=false; majUI(); return; }
+      var e=RD.essai; setTimeout(function(){ if(e===RD.essai&&RD.started) enchainer(); }, 800); });
     if('mediaSession' in navigator){
       try{
         navigator.mediaSession.setActionHandler('play', play);
@@ -4088,9 +4101,8 @@ setTimeout(klochAkey,2500); setInterval(klochAkey,120000); document.addEventList
     }
     // Mettre la radio en pause si l'utilisateur lance la TV / un live (son concurrent)
     ['tvJouer','mtvJouer'].forEach(function(fn){ if(typeof window[fn]==='function'){ var o=window[fn]; window[fn]=function(){ try{ if(RD.playing) pause(); }catch(e){} return o.apply(this,arguments); }; } });
-    // Re-synchro douce : changement de tranche + rafraîchir la grille (toutes les 30 s)
+    // Rafraîchir la grille (30 s). Le changement de tranche se fait à la fin du morceau (enchainer) : rien n'est coupé.
     setInterval(function(){ if(document.hidden) return;
-      if(RD.playing){ var cur=blocActuel(); if(cur.id!==RD.bloc){ demarrerBloc(cur, true); } }
       if($('radioPanel').classList.contains('on')) majGrille();
     }, 30000);
     RD.vide=grilleVide();
