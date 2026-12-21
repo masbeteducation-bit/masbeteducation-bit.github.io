@@ -558,8 +558,26 @@ function envoyer(){
     document.getElementById('tel2').value=document.getElementById('tel').value;
     DERNIER=r; afficherResultat(r);
     if(r.statut!=='Validée') setTimeout(function(){ vue('mine'); },1500);
-  }).catch(function(e){ msg('msg',esc(erreur(e)),'err'); })
+  }).catch(function(e){
+      return retrouverCommande(e,tel,tx).then(function(ok){ if(!ok) msg('msg',esc(erreur(e)),'err'); });
+    })
     .then(function(){ b.disabled=false; b.textContent=T('envoyer'); });
+}
+/* v211 : la connexion a coupé après l'envoi (ou le client renvoie le même paiement) : la commande est peut-être déjà
+   enregistrée. On la cherche avec le même téléphone ET la même transaction, puis on montre « Kòd mwen ». */
+function retrouverCommande(e,tel,tx){
+  var m=(e&&e.message)||'';
+  if(!tx || (m && !/NetworkError|Failed to fetch|network/i.test(m) && !/déjà été utilisé/.test(m))) return Promise.resolve(false);
+  return appel('mesCommandes',tel,{ids:mesIds(),tx:tx,live:true}).then(function(res){
+    var ids=(res&&res.txTrouve&&res.idsTx)||[];
+    var bonne=((res&&res.commandes)||[]).some(function(c){ return ids.indexOf(c.id)>=0 && c.statut!=='Refusée'; });
+    if(!bonne) return false;
+    ajouterIds(ids); ecrire('masbet_tel',document.getElementById('tel').value);
+    document.getElementById('tx').value='';
+    document.getElementById('tel2').value=document.getElementById('tel').value;
+    msg('msg',''); vue('mine');
+    return true;
+  }).catch(function(){ return false; });
 }
 function afficherResultat(r){
   if(r.statut==='Validée' && r.type==='LIVE'){
@@ -589,7 +607,10 @@ function chercher(silencieux, tx){
     clearTimeout(POLL);
     var attente=l.some(function(c){ return c.statut==='En attente'; });
     if(attente) POLL=setTimeout(function(){ chercher(true); }, DEMO?4000:20000);
-  }).catch(function(e){ if(!silencieux) msg('msg2',esc(erreur(e)),'err'); });
+  }).catch(function(e){
+    if(!silencieux) return msg('msg2',esc(erreur(e)),'err');
+    clearTimeout(POLL); POLL=setTimeout(function(){ chercher(true); }, 20000);   // v211 : une coupure n'arrête plus la mise à jour
+  });
 }
 function debloquer(id){
   var v=document.getElementById('u-'+id).value.trim();
@@ -613,7 +634,12 @@ function afficherListe(l){
        (c.statut==='En attente'?'<div class="hint">'+T('verif')+'</div>':'')+
        (c.note?'<div class="hint">'+T('motif')+esc(c.note)+'</div>':'')+'</div>';
   });
+  // v211 : garder ce que le client est en train d'écrire quand la liste se met à jour
+  var saisies={}, actif=document.activeElement && /^u-/.test(document.activeElement.id||'') ? document.activeElement.id : '';
+  document.querySelectorAll('#list input[id^="u-"]').forEach(function(x){ if(x.value) saisies[x.id]=x.value; });
   document.getElementById('list').innerHTML = h || '<div class="hint" style="margin-top:10px">'+T('aucune')+'</div>';
+  Object.keys(saisies).forEach(function(k){ var x=document.getElementById(k); if(x) x.value=saisies[k]; });
+  if(actif && document.getElementById(actif)) document.getElementById(actif).focus();
 }
 
 // ---------- Dans le portail GDMS : renvoyer le code à la page de connexion ----------
