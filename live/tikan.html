@@ -657,10 +657,17 @@ function remplirSelMatch(d){
       html+='<option value="'+i+'">'+(dt?dt+' · ':'')+echM(m.d)+' – '+echM(m.e)+(m.st==='DIREK'?' 🔴':'')+'</option>'; });
     html+='</optgroup>';
   });
-  sel.innerHTML=html; if(garde&&sel.querySelector('option[value="'+garde+'"]')) sel.value=garde;
+  sel.innerHTML=html;
+  /* v208 : garder sélectionné le match chargé par son IDENTITÉ (MATCHID), pas par sa position dans la liste (qui change quand un match passe en direct ou se termine) */
+  var reSel='';
+  if(MATCHID){ for(var _i=0;_i<LMATCHS.length;_i++){ if((LMATCHS[_i].m.id||'')===MATCHID){ reSel=String(_i); break; } } }
+  if(!reSel && garde && sel.querySelector('option[value="'+garde+'"]')) reSel=garde;
+  if(reSel) sel.value=reSel;
 }
 /* v206 : retrouver un match dans les données complètes (LDATA) par son id — pour savoir si le match précédent est encore en direct */
 function trouverMatchLDATA(id){ if(!id) return null; var r=null; ((LDATA&&LDATA.championnats)||[]).forEach(function(c){ (c.matchs||[]).forEach(function(m){ if((m.id||'')===id) r=m; }); }); return r; }
+/* v207 : retrouver le match EN DIRECT dans l'app à partir des deux noms d'équipes (dans un sens ou l'autre) — pour que « Fin du match » le termine même sans l'avoir chargé */
+function trouverMatchEnDirect(na,nb){ var ka=cleNom(na), kb=cleNom(nb); if(!ka||!kb) return null; var r=null; ((LDATA&&LDATA.championnats)||[]).forEach(function(c){ (c.matchs||[]).forEach(function(m){ if(m.st!=='DIREK') return; var k1=cleNom(m.d), k2=cleNom(m.e); if((k1===ka&&k2===kb)||(k1===kb&&k2===ka)) r=m; }); }); return r; }
 function chargerMatchCadre(c,m){
   var nouvId=m.id||'';
   /* v206 : si le match précédent (chargé dans le cadre) est encore EN DIRECT, proposer de le terminer dans l'app */
@@ -739,6 +746,7 @@ function maj(envoi){
   $('ztab').style.display= S.p==='tb'||S.p==='fn'? '':'none';
   boutons('per',PERFR,'p',function(v){ S.p=v; if(v==='m1'||v==='m2') S.tc=0;   /* v165 : le tableau revient au coup de sifflet */ S.t=(v==='m1'||v==='m2'||v==='mt')? Math.floor(Date.now()/1000):0;   /* v145 : t de la mi-temps = moment de l'annonce */ S.z=0; if(v==='m2'){ S.fa=0; S.fb=0; }
     if(MATCHID&&JET){ var op={m1:'debut',mt:'mitemps',m2:'reprise',fn:'fin'}[v]; if(op) lokPost({a:'op',op:op}).catch(function(){}); }   /* v183 : période du cadre → direct du match dans l'app */
+    else if(v==='fn'&&JET&&CONTENU){ var _md=trouverMatchEnDirect(S.na,S.nb); if(_md&&confirm('Mettre fin au direct de « '+(_md.d||'?')+' \u2013 '+(_md.e||'?')+' » dans l\u2019app ?')) poster({api:'lok_cadre',jeton:JET,id:_md.id,a:'op',op:'fin'}).catch(function(){}); }   /* v207 : « Fin du match » termine le match en direct dans l'app même sans l'avoir chargé (retrouvé par les noms) */
     maj(); });
   boutons('spo',{tk:'Tikan',fs:'Futsal'},'sp',function(v){ if(S.sp!==v){ S.sp=v; S.mi= v==='fs'?20:25; majSport(); } maj(); });   /* v183 : au changement de sport, charge la liste de partenaires de ce sport */
   $('zfot').style.display= S.sp==='fs'? '':'none'; $('lfa').textContent=S.na; $('lfb').textContent=S.nb; $('vfa').textContent=S.fa; $('vfb').textContent=S.fb;
