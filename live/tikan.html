@@ -557,6 +557,9 @@ R.innerHTML='<div class="reg">'+
   '<div class="c"><h2>Période et chrono</h2><div class="choix" id="per"></div>'+
    '<p class="note">Appuyez sur « 1re mi-temps » ou « 2e mi-temps » au coup de sifflet : le chrono démarre à ce moment. Au-delà de la durée, il affiche le temps additionnel (+1, +2…). « Mi-temps » affiche le score en bas 12 secondes, puis cache le tableau du haut jusqu’à la 2e mi-temps.</p>'+
    '<div class="lig" id="zpau" style="margin-top:8px"><button type="button" id="pau" style="flex:1"></button></div>'+
+   '<div id="zchr"><div class="lig" style="margin-top:8px"><span style="flex:1;font-weight:700">Corriger le temps</span><div class="pas"><button type="button" id="chm" aria-label="Moins une minute">−</button><b id="chrv" style="min-width:86px"></b><button type="button" id="chp" aria-label="Plus une minute">+</button></div></div>'+
+   '<div class="lig" style="margin-top:8px"><input id="chv" type="number" inputmode="numeric" min="0" max="140" placeholder="Minute exacte" style="flex:1;min-width:0;min-height:44px;padding:0 12px;font:inherit;border:1.5px solid var(--ligne);border-radius:10px;box-sizing:border-box"><button type="button" id="chok">Mettre</button></div>'+
+   '<div class="lig" style="margin-top:8px"><button type="button" id="cha" style="flex:1">Envoyer ce temps à l’app</button></div><p class="note" id="chrn" aria-live="polite">− et + : une minute. Le temps corrigé change dans Prism et dans l’app.</p></div>'+
    '<div class="lig" style="margin-top:10px"><span style="flex:1;font-weight:700">Tableau de score (en haut)</span></div><div class="choix" id="tcz"></div>'+
    '<p class="note">« Caché » : avant le match ou après la fin, sans écran plein cadre. AN DIRÈK et le logo restent. Le tableau revient tout seul quand vous appuyez sur « 1re mi-temps » ou « 2e mi-temps ».</p>'+
    '<div class="lig" style="margin-top:10px"><span style="flex:1">Durée d’une mi-temps</span><div class="pas"><button type="button" data-s="mi" data-d="-1">−</button><b id="vmi"></b><button type="button" data-s="mi" data-d="1">+</button></div></div></div>'+
@@ -584,7 +587,19 @@ ap.style.backgroundImage='url(/photos/match-nwit.jpg)';
 
 function $(i){ return document.getElementById(i); }
 ['na','nb','ti','st'].forEach(function(k){ $(k).value=S[k]; $(k).addEventListener('input',function(){ S[k]=this.value||D[k]; maj(); }); });
-$('pau').onclick=function(){ var n=Math.floor(Date.now()/1000); if(S.z){ S.t+=n-S.z; S.z=0; } else S.z=n; maj(); };
+$('pau').onclick=function(){ var n=Math.floor(Date.now()/1000); if(S.z){ S.t+=n-S.z; S.z=0; } else S.z=n; maj(); chronoApp(); };
+/* v215 — un seul temps pour Prism et l’app : pause, correction de la minute et durée d’une mi-temps sont envoyées au match en direct. */
+var tmrChr=0;
+function chronoApp(){ if(!MATCHID||!JET||!/^(m1|mt|m2)$/.test(S.p)) return; clearTimeout(tmrChr); tmrChr=setTimeout(function(){
+  var o={a:'op',op:'chrono',mi:S.mi||25}; if(S.p!=='mt'&&S.t){ o.ec=Math.max(0,(S.z||Math.floor(Date.now()/1000))-S.t); o.pz=S.z?1:0; }
+  lokPost(o).then(function(){ $('chrn').textContent='✓ Même temps dans l’app (1 minute au plus pour l’afficher).'; },function(e){ $('chrn').textContent='⚠ Temps NON envoyé à l’app. Vérifiez le réseau, puis appuyez sur « Envoyer ce temps à l’app ».'; lokRate('Temps')(e); }); },700); }
+function chronoBouge(sec){ var n=S.z||Math.floor(Date.now()/1000); if(!S.t||(S.p!=='m1'&&S.p!=='m2')) return; S.t=Math.min(n,S.t-sec); maj(); chronoApp(); }
+$('chm').onclick=function(){ chronoBouge(-60); }; $('chp').onclick=function(){ chronoBouge(60); };
+$('cha').onclick=function(){ chronoApp(); $('chrn').textContent=MATCHID?'Envoi…':'Chargez d’abord le match (« Choisir un match »).'; };
+$('chok').onclick=function(){ var v=parseInt($('chv').value,10), base=S.p==='m2'?(S.mi||25):0; if(!S.t||(S.p!=='m1'&&S.p!=='m2')) return;
+  if(!(v>=base&&v<=base+90)){ $('chrn').textContent='⚠ Entrez la minute du chrono, à partir de '+base+'.'; return; }
+  S.t=(S.z||Math.floor(Date.now()/1000))-(v-base)*60; $('chv').value=''; maj(); chronoApp(); };
+setInterval(function(){ var e=$('chrv'); if(e&&(S.p==='m1'||S.p==='m2')){ var c=chrono(); e.textContent=c.t+(c.plus?' '+c.plus:'')+(S.z?' ⏸':''); } },500);
 ['ca','cb'].forEach(function(k){ $(k).value=S[k]; $(k).addEventListener('input',function(){ S[k]=this.value; maj(); }); });
 $('pa').value=S[clePa()].split('|').join('\n'); $('pa').addEventListener('input',function(){ S[clePa()]=this.value.split('\n').map(function(x){return x.trim().replace(/\|/g,'');}).filter(Boolean).join('|'); maj(); });
 document.querySelectorAll('[data-s]').forEach(function(b){ b.addEventListener('click',function(){ var k=b.dataset.s, d=parseInt(b.dataset.d,10), av=S[k]; S[k]=Math.max(k==='mi'?5:0,Math.min(k==='mi'?45:99,S[k]+d));
@@ -593,7 +608,7 @@ document.querySelectorAll('[data-s]').forEach(function(b){ b.addEventListener('c
     if(d>0){ var mn=minuteActuelle(); lokPost({a:'evt',t:'but',c:cc,n:'',m:mn}).catch(lokRate('But')); PENDBUT={c:cc,min:mn}; }
     else { lokPost({a:'but_moins',c:cc}).catch(lokRate('Retrait du but')); if(PENDBUT&&PENDBUT.c===cc) PENDBUT=null; }
     evRender(); }
-  maj(); }); });
+  maj(); if(k==='mi') chronoApp(); }); });
 $('rej').onclick=function(){ if(S.gt){ S.gs=Math.floor(Date.now()/1000); maj(); } };
 /* v185 — bandeau défilant (ticker) : classement / résultats / buteurs (auto depuis le championnat chargé) + annonce libre */
 function tkClean(s){ return String(s==null?'':s).replace(/\|/g,'/').replace(/::/g,':').replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim(); }
@@ -700,6 +715,8 @@ function chargerMatchCadre(c,m){
   if(m.st==='DIREK'){ S.sa=(m.bd!=null?m.bd:0); S.sb=(m.be!=null?m.be:0);   // match déjà en cours : on reprend son vrai score
     S.p= (m.dir&&{'1':'m1',MT:'mt','2':'m2'}[m.dir.per])||'m1'; S.tc=0; S.z=0;   /* v210 : …et sa vraie période (avant : « Fen match » du match précédent restait affiché) */
     var _mn=parseInt(m.dir&&m.dir.min,10), _b=S.p==='m2'?(S.mi||25):0; S.t= S.p==='mt'? Math.floor(Date.now()/1000)-60 : Math.floor(Date.now()/1000)-Math.max(0,(isNaN(_mn)?1:_mn)-1-_b)*60;
+    if(m.dir&&m.dir.mi) S.mi=m.dir.mi;   /* v215 : durée et temps exacts du match dans l'app */
+    if(m.dir&&m.dir.ec!=null&&S.p!=='mt'){ var _n=Math.floor(Date.now()/1000); S.t=_n-m.dir.ec; S.z=m.dir.pz?_n:0; }
     S.gbut=''; S.gbt=0; S.kart=''; S.kt=0; }
   else {   // match à venir : tout à zéro, écran « Avant le match »
     S.sa=0; S.sb=0; S.ta=0; S.tb=0; S.fa=0; S.fb=0; S.p='av'; S.t=0; S.z=0; S.tc=0;
@@ -766,12 +783,12 @@ function maj(envoi){
   $('vsa').textContent=S.sa; $('vsb').textContent=S.sb; $('vta').textContent=S.ta; $('vtb').textContent=S.tb; $('vmi').textContent=S.mi+' min';
   $('ztab').style.display= S.p==='tb'||S.p==='fn'? '':'none';
   boutons('per',PERFR,'p',function(v){ S.p=v; if(v==='m1'||v==='m2') S.tc=0;   /* v165 : le tableau revient au coup de sifflet */ S.t=(v==='m1'||v==='m2'||v==='mt')? Math.floor(Date.now()/1000):0;   /* v145 : t de la mi-temps = moment de l'annonce */ S.z=0; if(v==='m2'){ S.fa=0; S.fb=0; }
-    if(MATCHID&&JET){ var op={m1:'debut',mt:'mitemps',m2:'reprise',fn:'fin'}[v]; if(op) lokPost({a:'op',op:op}).catch(lokRate(v==='fn'?'Fin du match':'Changement de période')); }   /* v183 : période du cadre → direct du match dans l'app */
+    if(MATCHID&&JET){ var op={m1:'debut',mt:'mitemps',m2:'reprise',fn:'fin'}[v]; if(op) lokPost({a:'op',op:op,mi:S.mi||25}).catch(lokRate(v==='fn'?'Fin du match':'Changement de période')); }   /* v183 : période du cadre → direct du match dans l'app */
     else if(v==='fn'&&JET&&CONTENU){ var _md=trouverMatchEnDirect(S.na,S.nb); if(_md&&confirm('Mettre fin au direct de « '+(_md.d||'?')+' \u2013 '+(_md.e||'?')+' » dans l\u2019app ?')) lokOk(poster({api:'lok_cadre',jeton:JET,id:_md.id,a:'op',op:'fin'})).catch(lokRate('Fin du match')); }   /* v207 : « Fin du match » termine le match en direct dans l'app même sans l'avoir chargé (retrouvé par les noms) */
     maj(); });
   boutons('spo',{tk:'Tikan',fs:'Futsal'},'sp',function(v){ if(S.sp!==v){ S.sp=v; S.mi= v==='fs'?20:25; majSport(); } maj(); });   /* v183 : au changement de sport, charge la liste de partenaires de ce sport */
   $('zfot').style.display= S.sp==='fs'? '':'none'; $('lfa').textContent=S.na; $('lfb').textContent=S.nb; $('vfa').textContent=S.fa; $('vfb').textContent=S.fb;
-  $('zpau').style.display= (S.p==='m1'||S.p==='m2')&&S.t? '':'none'; $('pau').textContent= S.z? '▶ Reprendre le chrono':'⏸ Arrêter le chrono';
+  $('zpau').style.display= (S.p==='m1'||S.p==='m2')&&S.t? '':'none'; $('zchr').style.display=$('zpau').style.display; $('pau').textContent= S.z? '▶ Reprendre le chrono':'⏸ Arrêter le chrono';
   boutons('ekr',EKR,'e',function(v){ S.e=v; maj(); });
   var tz=$('tcz'); tz.innerHTML=''; [[0,'👁 Affiché'],[1,'🙈 Caché']].forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.textContent=o[1]; b.className= (S.tc?1:0)===o[0]? 'on':''; b.onclick=function(){ S.tc=o[0]; maj(); }; tz.appendChild(b); });   // v165
   tkUI();   // v185 : état du bandeau défilant (ticker)
