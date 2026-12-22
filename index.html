@@ -3875,7 +3875,7 @@ setTimeout(klochAkey,2500); setInterval(klochAkey,120000); document.addEventList
 </script>
 <script src="radyo.js"></script>
 <script>
-/* ===================== RADIO MASBET (v213) =====================
+/* ===================== RADIO MASBET (v214) =====================
    Radio virtuelle synchronisée : tous les auditeurs entendent le même
    morceau au même moment (calcul sur l'horloge + heure d'Haïti).
    Mini-lecteur persistant entre les onglets + MediaSession (écran verrouillé).
@@ -3958,6 +3958,7 @@ setTimeout(klochAkey,2500); setInterval(klochAkey,120000); document.addEventList
 
   function demarrer(bloc,i,off){
     var pi=piste(bloc,i); if(!pi){ return; }
+    oublierPret(); RD.u=pi.u;
     RD.bloc=bloc.id; RD.i=i; RD.pendOff=off||0; RD.heure=heureNo(); RD.charge=false;
     var a=RD.audio;
     a.src=pi.u;
@@ -3989,13 +3990,36 @@ setTimeout(klochAkey,2500); setInterval(klochAkey,120000); document.addEventList
     });
   }
   // fin d'un morceau : le suivant ; nouvelle heure ou nouvelle tranche → premier morceau du nouveau programme (rien n'est coupé)
-  function enchainer(){
+  function choisirSuivant(cb){
     var cur=blocActuel(), essai=RD.essai;
     var suite=function(bloc){
       chargerPistes(bloc,function(ps){ if(essai!==RD.essai) return; var n=ps.length;
         if(!n){ var pb=(bloc.id===cur.id)?(RD.bloc!==cur.id&&pistesDe(blocById(RD.bloc)).length?blocById(RD.bloc):premierConfig(cur.id)):null; if(pb) suite(pb); return; }
-        demarrer(bloc, (bloc.id!==RD.bloc||RD.heure!==heureNo())?depart(n):(RD.i+1)%n, 0); }); };
+        var i=RD.i, x; if(bloc.id===RD.bloc) for(x=0;x<n;x++) if(ps[x].u===RD.u){ i=x; break; }   // la liste a pu changer (nouveaux fichiers)
+        cb(bloc, (bloc.id!==RD.bloc||RD.heure!==heureNo())?depart(n):(i+1)%n); }); };
     suite(cur);
+  }
+  function enchainer(){ choisirSuivant(function(bloc,i){ demarrer(bloc,i,0); }); }
+  // ---- v214 : enchaînement rapide. 25 s avant la fin, le morceau suivant est chargé dans un 2e lecteur, prêt à partir ----
+  function viderAutre(){ var o=RD.autre; if(o && o.getAttribute('src')){ try{ o.pause(); o.removeAttribute('src'); o.load(); }catch(e){} } }
+  function oublierPret(){ RD.prep=false; RD.pret=null; viderAutre(); }
+  function preparer(){
+    var a=RD.audio, d=a.duration; if(RD.prep || !RD.started || a.paused || !isFinite(d) || d-a.currentTime>25) return;
+    RD.prep=true; var u0=RD.u;
+    choisirSuivant(function(bloc,i){ var pi=piste(bloc,i); if(!pi || RD.u!==u0 || !RD.prep) return;
+      RD.pret={ bloc:bloc, i:i, u:pi.u, tranche:blocActuel().id, heure:heureNo() };
+      try{ RD.autre.preload='auto'; RD.autre.src=pi.u; RD.autre.load(); }catch(e){ RD.pret=null; } });
+  }
+  function finMorceau(){
+    var p=RD.pret;
+    if(!p || RD.autre.error || p.heure!==heureNo() || p.tranche!==blocActuel().id){ enchainer(); return; }
+    var pi=null; pistesDe(p.bloc).forEach(function(x,k){ if(x.u===p.u){ pi=x; p.i=k; } }); if(!pi){ enchainer(); return; }
+    var vieux=RD.audio; RD.audio=RD.autre; RD.autre=vieux; RD.pret=null; RD.prep=false;
+    RD.bloc=p.bloc.id; RD.i=p.i; RD.u=p.u; RD.pendOff=0; RD.heure=p.heure; RD.audio.volume=vieux.volume;
+    var q=RD.audio.play(), essai=RD.essai;
+    if(q&&q.then) q.then(function(){ if(RD.autre===vieux && !RD.prep) viderAutre(); }, function(e){
+      if(e&&e.name==='NotAllowedError' && essai===RD.essai && RD.audio!==vieux){ RD.autre=RD.audio; RD.audio=vieux; demarrer(p.bloc,p.i,0); } });   // téléphone qui refuse le 2e lecteur : on garde le premier
+    majMeta(pi); majUI();
   }
   function premierConfig(saufId){ for(var i=0;i<G.blocs.length;i++){ var b=G.blocs[i]; if(b.id!==saufId && (b.dossier || (b.pistes&&b.pistes.length)) && !RD.vides[b.id]) return b; } return null; }
 
@@ -4006,7 +4030,7 @@ setTimeout(klochAkey,2500); setInterval(klochAkey,120000); document.addEventList
   }
   function pause(){ try{ RD.audio.pause(); }catch(e){} }
   function toggle(){ if(RD.playing) pause(); else play(); }
-  function arreter(){ RD.essai=(RD.essai||0)+1; RD.charge=false; pause(); try{ RD.audio.removeAttribute('src'); RD.audio.load(); }catch(e){} RD.started=false; RD.i=-1; RD.bloc=''; document.body.classList.remove('radioOn'); ouvrir(false); }
+  function arreter(){ RD.essai=(RD.essai||0)+1; RD.charge=false; pause(); oublierPret(); try{ RD.audio.removeAttribute('src'); RD.audio.load(); }catch(e){} RD.started=false; RD.i=-1; RD.bloc=''; document.body.classList.remove('radioOn'); ouvrir(false); }
   function skip(dir){
     var bloc=blocById(RD.bloc)||blocActuel();
     RD.started=true; document.body.classList.add('radioOn');
@@ -4081,15 +4105,19 @@ setTimeout(klochAkey,2500); setInterval(klochAkey,120000); document.addEventList
     RD.audio=$('radioAudio'); if(!RD.audio) return;
     var sv=null; try{ sv=localStorage.getItem('masbet_radio_vol'); }catch(e){}
     vol(sv==null?100:+sv);
-    RD.audio.addEventListener('loadedmetadata', onMeta);
-    RD.audio.addEventListener('play', function(){ RD.playing=true; majUI(); });
-    RD.audio.addEventListener('playing', function(){ RD.playing=true; majUI(); });
-    RD.audio.addEventListener('pause', function(){ RD.playing=false; majUI(); });
-    RD.audio.addEventListener('ended', enchainer);
-    RD.audio.addEventListener('timeupdate', function(){ if(RD.audio.currentTime>1) RD.erreurs=0; });
-    RD.audio.addEventListener('error', function(){ /* fichier illisible : on saute, 5 fois de suite au plus */
-      if(!RD.started || !RD.audio.getAttribute('src')) return; RD.erreurs=(RD.erreurs||0)+1; if(RD.erreurs>5){ RD.playing=false; majUI(); return; }
-      var e=RD.essai; setTimeout(function(){ if(e===RD.essai&&RD.started) enchainer(); }, 800); });
+    RD.autre=new Audio(); RD.autre.preload='none'; RD.autre.volume=RD.audio.volume;
+    [RD.audio,RD.autre].forEach(function(a){   // seuls les événements du lecteur en cours comptent
+      var sur=function(ev,f){ a.addEventListener(ev,function(){ if(a===RD.audio) f(); }); };
+      sur('loadedmetadata', onMeta);
+      sur('play', function(){ RD.playing=true; majUI(); });
+      sur('playing', function(){ RD.playing=true; majUI(); });
+      sur('pause', function(){ if(a.ended) return; RD.playing=false; majUI(); });
+      sur('ended', finMorceau);
+      sur('timeupdate', function(){ if(a.currentTime>1) RD.erreurs=0; preparer(); });
+      sur('error', function(){ /* fichier illisible : on saute, 5 fois de suite au plus */
+        if(!RD.started || !a.getAttribute('src')) return; RD.erreurs=(RD.erreurs||0)+1; if(RD.erreurs>5){ RD.playing=false; majUI(); return; }
+        var e=RD.essai; setTimeout(function(){ if(e===RD.essai&&RD.started) enchainer(); }, 800); });
+    });
     if('mediaSession' in navigator){
       try{
         navigator.mediaSession.setActionHandler('play', play);
