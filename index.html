@@ -3279,9 +3279,9 @@ function aluMaj(){ if(typeof window.aluRendre!=='function') return; var fr=LANG=
   if(k&&(k.ouvert||(fin&&Date.now()<=fin))){
     var dates=k.ouvJou&&k.finJou?(fr?'Du '+aluJJ(k.ouvJou)+' au '+aluJJ(k.finJou):'Soti '+aluJJ(k.ouvJou)+' rive '+aluJJ(k.finJou)):'';
     var q=fr?'?lang=fr':'';
-    sl.splice(1,0,k.ouvert?{id:'tkn',img:window.aluImg('match-nwit'),k:fr?'Championnat Tikan':'Chanpyona Tikan',t:fr?'Les inscriptions sont ouvertes':'Enskripsyon ekip yo louvri',
+    sl.splice(1,0,k.ouvert?{id:'tkn',img:window.aluImg('tikan6-teren'),k:fr?'Championnat Tikan':'Chanpyona Tikan',t:fr?'Les inscriptions sont ouvertes':'Enskripsyon ekip yo louvri',
         p:(k.inscrites?(fr?k.inscrites+' équipes déjà inscrites. ':k.inscrites+' ekip deja enskri. '):'')+dates+'.',b:[{t:fr?'Inscrire mon équipe':'Enskri ekip mwen',h:'/tikan/enskripsyon'+q},{t:fr?'Devenir sponsor':'Vin sponsò',h:'/tikan/sponsor'+q}]}
-      :{id:'tkn',img:window.aluImg('match-nwit'),k:fr?'Championnat Tikan':'Chanpyona Tikan',t:fr?'Classement, résultats, prochains matchs':'Klasman, rezilta, pwochen match',
+      :{id:'tkn',img:window.aluImg('tikan6-teren'),k:fr?'Championnat Tikan':'Chanpyona Tikan',t:fr?'Classement, résultats, prochains matchs':'Klasman, rezilta, pwochen match',
         p:dates?dates+(fr?' · places en vente':' · plas yo an vant'):'',b:[{t:fr?'Voir le championnat':'Wè chanpyona a',h:'/tikan/chanpyona'+q},{t:fr?'Ma place':'Plas mwen',h:'/tikan/plas'+q}]});
   }
   window.aluRendre(avant.concat(sl));

@@ -4,7 +4,7 @@
 // Cette petite page donne un titre, une description et une image propres aux MATCHS,
 // puis renvoie la personne vers /#match dans l'application.
 const SITE = 'https://masbet.me';
-const IMAGE = SITE + '/photos/og/match.jpg?v=1';
+const IMAGE = SITE + '/photos/og/match.jpg?v=2';
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
