@@ -16,7 +16,7 @@
   /* v42.16 — pages d'arrivée (liens partagés : Kominote, Méditation, livres, Jeux d'esprit).
      Avant, seul l'Accueil comptait « visiteur », « nouveau téléphone » et « page vue » : un visiteur venu de Facebook
      qui restait sur la Méditation n'était compté nulle part. Mêmes clés que l'Accueil → jamais compté deux fois. */
-  var PAGE = (function () { var p = location.pathname || ''; return /kominote/.test(p) ? 'kom' : /meditasyon/.test(p) ? 'med' : /biblio/.test(p) ? 'liv' : /psiko/.test(p) ? 'psi' : ''; })();
+  var PAGE = (function () { var p = location.pathname || ''; return /kominote/.test(p) ? 'kom' : /meditasyon/.test(p) ? 'med' : /biblio/.test(p) ? 'liv' : /psiko/.test(p) ? 'psi' : /\/achte(\.html)?\/?$/.test(p) ? 'achte' : ''; })();
   function lsL(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsE(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   var NOUVEAU = !lsL('masbet_appareil') && !lsL('masbet_st_premye');   // découvre Masbet sur cette page
@@ -24,7 +24,7 @@
   var AFF_FAIT = false;
   /** Appelé par la page quand son contenu est affiché : temps d'attente d'un téléphone qui découvre Masbet. */
   window.masbetAffiche = function () {
-    if (AFF_FAIT || !PAGE || !NOUVEAU || !url) return; AFF_FAIT = true;
+    if (AFF_FAIT || !PAGE || PAGE === 'achte' || !NOUVEAU || !url) return; AFF_FAIT = true;
     var ms = window.performance && performance.now ? Math.round(performance.now()) : 0; if (!ms || ms > 60000 || document.hidden) return;
     setTimeout(function () { balise({ api: 'stat', appareil: lsL('masbet_appareil') || '', ev: 'aff', k: 'nou', p: PAGE, ms: ms }); }, 2500);
   };
@@ -96,10 +96,15 @@
     var d = new Date(), j = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     if (lsL('masbet_st_j') !== j) { lsE('masbet_st_j', j); balise({ api: 'stat', appareil: app, ev: 'jou', tp: window.MASBET_TP || '' }); }
     if (!lsL('masbet_st_premye')) { lsE('masbet_st_premye', j); if (NOUVEAU) setTimeout(function () { balise({ api: 'stat', appareil: app, ev: 'nouvo' }); }, 400); }
-    setTimeout(function () { balise({ api: 'stat', appareil: app, ev: 'vue', page: PAGE }); }, 800);
+    if (PAGE !== 'achte') setTimeout(function () { balise({ api: 'stat', appareil: app, ev: 'vue', page: PAGE }); }, 800);
   }, 1500);
-  // v42.7 : vue de la page Acheter (parcours d'achat)
-  if (/achte\.html$/.test(location.pathname)) setTimeout(function () { var app = lireApp(); if (app.length >= 8) balise({ api: 'stat', appareil: app, ev: 'vue', page: 'achte' }); }, 1500);
+  // v42.7 : vue de la page Acheter (parcours d'achat). v216 : l'adresse en ligne est « /achte », sans « .html » (Cloudflare) : le compteur
+  // restait à 0. Compté une fois par ouverture, dès que l'onglet « Acheter » est affiché (pas pour « Mes codes » seul).
+  if (PAGE === 'achte') (function voir(n) {
+    var b = document.getElementById('vBuy'), app = lireApp();
+    if (b && !b.classList.contains('hidden') && !document.hidden && app.length >= 8) { balise({ api: 'stat', appareil: app, ev: 'vue', page: 'achte' }); return; }
+    if (n < 900) setTimeout(function () { voir(n + 1); }, n ? 1000 : 2000);
+  })(0);
   document.addEventListener('visibilitychange', function () { if (document.hidden) envoyer(true); else depuis = Date.now(); });
   window.addEventListener('pagehide', function () { envoyer(true); var o = perfLire(); perfEnvoyer(o); perfEcrire({ j: jour(), g: {} }); });
   setInterval(function () { if (!document.hidden && depuis && acc + (Date.now() - depuis) / 1000 >= 120) envoyer(false); }, 20000);

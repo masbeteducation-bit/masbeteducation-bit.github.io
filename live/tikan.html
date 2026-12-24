@@ -351,6 +351,9 @@ function pastille(n,c){ var t=initiales(n), col=/^#[0-9a-fA-F]{6}$/.test(c)?c:'#
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); }
 function initiales(n){ return String(n||'').split(/\s+/).filter(Boolean).slice(0,2).map(function(x){ return x.charAt(0); }).join('').toUpperCase()||'?'; }
 function deux(n){ return (n<10?'0':'')+n; }
+/* v219 — minute d'un but ou d'un carton : on passe à la suivante après 30 secondes (12:29 → 12', 12:30 → 13'). Le chrono à l'écran ne change pas. */
+function minJeu(){ if((S.p!=='m1'&&S.p!=='m2')||!S.t) return null; var mi=S.mi||25, e=Math.max(0,(S.z||Math.floor(Date.now()/1000))-S.t);
+  var M=(S.p==='m2'?mi:0)+Math.max(1,Math.floor((e+30)/60)), lim=S.p==='m2'?mi*2:mi; return M>lim?(lim+'+'+(M-lim)):M; }
 function chrono(){
   // Chrono : part de t (secondes Unix) au début de la mi-temps ; 2e mi-temps démarre à la durée d'une mi-temps.
   var mi=S.mi||25, base= S.p==='m2'? mi*60 : 0, lim= base+mi*60;
@@ -423,7 +426,7 @@ function peindre(sc){
   if(vuBut && sc.__gfxGs!==S.gs){ sc.__gfxGs=S.gs; var _g=el(sc,'gfx'), _gl=el(sc,'gfxlogo');
     el(sc,'gfxteam').textContent= S.gt==='a'?S.na:S.nb;
     var _c=chrono(), _m=parseInt(_c.t,10), _gm=el(sc,'gfxmin');
-    if((S.p==='m1'||S.p==='m2')&&!isNaN(_m)){ _gm.textContent=(_c.plus?_m+_c.plus:_m+1)+"'";   /* v210 : même minute que le bandeau du buteur et que l'app */ _gm.style.display=''; } else _gm.style.display='none';
+    if((S.p==='m1'||S.p==='m2')&&!isNaN(_m)){ _gm.textContent=(minJeu()||_m+1)+"'";   /* v210 : même minute que le bandeau du buteur et que l'app */ _gm.style.display=''; } else _gm.style.display='none';
     // logo : un logo perso au hasard (sans répétition immédiate), puis transition fluide vers le logo Masbet ; Masbet seul si aucun logo perso
     var _mb=''; var _hh=sc.querySelector('.hd .logoM img'); if(_hh) _mb=_hh.getAttribute('src')||'';
     var _al=animLogos(), _rd='';
@@ -656,17 +659,24 @@ if($('tkmsg')){
   $('tkupd').onclick=function(){ LMATT=0; chargerListeMatchs(); construireTicker(); maj(); $('tknote').textContent='↻ Mise à jour demandée. Les chiffres se rafraîchissent dès que les données arrivent.'; };
 }
 /* v182 — charger un match programmé depuis l'onglet ⚽ Matchs : remplit équipes, couleurs, sport, compétition. Saisie manuelle inchangée dessous. */
-var LMATCHS=[], LMATT=0, LDATA=null, LCHID='';   /* v185 : LDATA = données complètes (championnats, klasman, buteurs) ; LCHID = id du championnat du match chargé, pour le ticker */
+var LMATCHS=[], LMATT=0, LDATA=null, LDT=0, LCHID='';   /* v185 : LDATA = données complètes (championnats, klasman, buteurs) ; LCHID = id du championnat du match chargé, pour le ticker */
 function echM(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function fmtMatchDate(iso){ var d=new Date(iso); if(isNaN(d)) return ''; return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
 function chargerListeMatchs(){
   if(!CONTENU||!window.fetch) return; if(Date.now()-LMATT<8000) return; LMATT=Date.now();
   fetch('/api/lokal',{credentials:'omit',cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ if(!j||!j.ok||!j.data) throw 0; return j.data; })
    .catch(function(){ return fetch(CONTENU+'?api=lokal&_='+Date.now(),{credentials:'omit',cache:'no-store',redirect:'follow'}).then(function(r){ return r.json(); }).then(function(j){ if(!j||!j.ok) throw 0; return j.data; }); })
-   .then(function(d){ remplirSelMatch(d); }).catch(function(){});
+   .then(function(d){ remplirSelMatch(d); }).catch(function(){ LMATT=0; });
 }
+/* v220 — le lien entre le cadre et le match est gardé dans le téléphone : page rechargée → match, noms des joueurs et boutons reviennent aussitôt, sans rien re-choisir. */
+function enJeuS(){ return /^(m1|mt|m2|tb)$/.test(S.p); }
+function memesNoms(d,e){ return !!cleNom(d)&&cleNom(S.na)===cleNom(d)&&cleNom(S.nb)===cleNom(e); }
+function lienEcrire(m){ try{ if(!m) localStorage.removeItem('masbet_cadre_match'); else localStorage.setItem('masbet_cadre_match',JSON.stringify({id:MATCHID,ch:LCHID,d:m.d,e:m.e,ts:Date.now()})); }catch(e){} }
+function lienLire(){ try{ var o=JSON.parse(localStorage.getItem('masbet_cadre_match')||'null'); return o&&o.id&&Date.now()-o.ts<6*3600*1000? o:null; }catch(e){ return null; } }
+function relierIdx(i,txt){ var o=LMATCHS[i]; MATCHID=o.m.id||''; LCHID=o.c.id||''; if($('selMatch')) $('selMatch').value=String(i); if(txt) $('selnote').textContent=txt; lienEcrire(o.m); chargerEffectifs(MATCHID); }
+setInterval(function(){ if(document.hidden||!CHARGE||!enJeuS()) return; if(!MATCHID){ relierMatch(); if(!MATCHID) chargerListeMatchs(); } else if(!ROSTER.d.length&&!ROSTER.e.length&&ESSEF<12) chargerEffectifs(MATCHID,true); },10000);
 function remplirSelMatch(d){
-  LDATA=d||LDATA;   // v185 : garde les données complètes pour le ticker (classement, buteurs, résultats)
+  LDATA=d||LDATA; if(d) LDT=Date.now();   // v220 : moment où la liste a été lue. v185 : garde les données complètes pour le ticker (classement, buteurs, résultats)
   if(S.tkon){ var _o=S.tktxt; construireTicker(); if(S.tktxt!==_o) maj(); }
   var sel=$('selMatch'); if(!sel) return; var garde=sel.value; LMATCHS=[];
   var html='<option value="">— Choisir un match programmé —</option>';
@@ -688,10 +698,16 @@ function remplirSelMatch(d){
 }
 /* v210 : page rechargée, ou 2e appareil : le score revient du serveur mais le lien avec le match était perdu (buts, cartons et « Fin » n'allaient plus dans l'app).
    On retrouve le match EN DIRECT aux mêmes noms, dans le même ordre, et on se relie à lui sans toucher au score. */
-function relierMatch(){ if(MATCHID||!CHARGE||!/^(m1|mt|m2|tb)$/.test(S.p)) return; var ka=cleNom(S.na), kb=cleNom(S.nb), i=-1;
+/* la liste dit « pas commencé » alors que le cadre joue ce match : liste ancienne (rien à faire), ou match jamais lancé dans l'app → demander */
+function verifierDirect(o){ if(!JET) return; var ec=S.t?Math.max(0,(S.z||Math.floor(Date.now()/1000))-S.t):0, id=MATCHID;
+  var c=function(){ return lokPost({a:'op',op:'chrono',mi:S.mi||25,ec:ec,pz:S.z?1:0}); };
+  c().catch(function(e){ if(MATCHID!==id||!/pas en direct/.test((e&&e.message)||'')) return;
+    if(confirm('Dans l\u2019app, ce match n\u2019a pas encore commencé.\n\nOK : le mettre EN DIRECT avec le chrono du cadre.\nAnnuler : repartir à zéro.')) lokPost({a:'op',op:'debut',mi:S.mi||25}).then(function(){ return S.p==='m2'?lokPost({a:'op',op:'reprise',mi:S.mi||25}):0; }).then(c).then(function(){ $('selnote').textContent='✓ Match mis en direct. Vérifiez le score dans l’app.'; }).catch(lokRate('Début du match'));
+    else chargerMatchCadre(o.c,o.m); }); }
+function relierMatch(){ if(MATCHID||!CHARGE||!enJeuS()) return; var ka=cleNom(S.na), kb=cleNom(S.nb), i=-1, g=lienLire();
+  if(g&&memesNoms(g.d,g.e)){ MATCHID=g.id; LCHID=g.ch||''; $('selnote').textContent='✓ Match en cours retrouvé : '+g.d+' – '+g.e+'.'; chargerEffectifs(MATCHID); return; }
   LMATCHS.forEach(function(o,k){ if(i<0&&o.m.st==='DIREK'&&cleNom(o.m.d)===ka&&cleNom(o.m.e)===kb) i=k; }); if(i<0) return;
-  MATCHID=LMATCHS[i].m.id||''; LCHID=LMATCHS[i].c.id||''; if($('selMatch')) $('selMatch').value=String(i);
-  $('selnote').textContent='✓ Match en cours retrouvé : '+LMATCHS[i].m.d+' – '+LMATCHS[i].m.e+'.'; chargerEffectifs(MATCHID); }
+  relierIdx(i,'✓ Match en cours retrouvé : '+LMATCHS[i].m.d+' – '+LMATCHS[i].m.e+'.'); }
 /* v206 : retrouver un match dans les données complètes (LDATA) par son id — pour savoir si le match précédent est encore en direct */
 function trouverMatchLDATA(id){ if(!id) return null; var r=null; ((LDATA&&LDATA.championnats)||[]).forEach(function(c){ (c.matchs||[]).forEach(function(m){ if((m.id||'')===id) r=m; }); }); return r; }
 /* v207 : retrouver le match EN DIRECT dans l'app à partir des deux noms d'équipes (dans un sens ou l'autre) — pour que « Fin du match » le termine même sans l'avoir chargé */
@@ -718,14 +734,14 @@ function chargerMatchCadre(c,m){
     S.p= (m.dir&&{'1':'m1',MT:'mt','2':'m2'}[m.dir.per])||'m1'; S.tc=0; S.z=0;   /* v210 : …et sa vraie période (avant : « Fen match » du match précédent restait affiché) */
     var _mn=parseInt(m.dir&&m.dir.min,10), _b=S.p==='m2'?(S.mi||25):0; S.t= S.p==='mt'? Math.floor(Date.now()/1000)-60 : Math.floor(Date.now()/1000)-Math.max(0,(isNaN(_mn)?1:_mn)-1-_b)*60;
     if(m.dir&&m.dir.mi) S.mi=m.dir.mi;   /* v215 : durée et temps exacts du match dans l'app */
-    if(m.dir&&m.dir.ec!=null&&S.p!=='mt'){ var _n=Math.floor(Date.now()/1000); S.t=_n-m.dir.ec; S.z=m.dir.pz?_n:0; }
+    if(m.dir&&m.dir.ec!=null&&S.p!=='mt'){ var _n=Math.floor(Date.now()/1000); S.t=_n-m.dir.ec-(m.dir.pz||!LDT?0:Math.max(0,Math.round((Date.now()-LDT)/1000))); S.z=m.dir.pz?_n:0; }   /* v220 : + le temps passé depuis la lecture de la liste (avant : le chrono reculait) */
     S.gbut=''; S.gbt=0; S.kart=''; S.kt=0; }
   else {   // match à venir : tout à zéro, écran « Avant le match »
     S.sa=0; S.sb=0; S.ta=0; S.tb=0; S.fa=0; S.fb=0; S.p='av'; S.t=0; S.z=0; S.tc=0;
     S.gbut=''; S.gbmin=''; S.gbe=''; S.gbt=0; S.kart=''; S.kmin=''; S.ke=''; S.kty=''; S.kt=0;
   }
   ['na','nb','ti','st','ca','cb'].forEach(function(k){ var e=$(k); if(e) e.value=S[k]; });
-  MATCHID=nouvId; PENDBUT=null; PENDCARD=null; PENDTEAM=''; chargerEffectifs(MATCHID);   // v183 : match chargé → buteurs/cartons saisis depuis le cadre
+  MATCHID=nouvId; PENDBUT=null; PENDCARD=null; PENDTEAM=''; LCHID=c.id||''; lienEcrire(m); chargerEffectifs(MATCHID);   // v183 : match chargé → buteurs/cartons saisis depuis le cadre
   LCHID=c.id||'';   // v185 : le ticker (classement/résultats/buteurs) suit ce championnat
   majSport();   // v183 : charger un match peut changer le sport → afficher la liste de partenaires du bon sport
   if(S.tkon) construireTicker();
@@ -736,7 +752,7 @@ if($('selMatch')){
   $('selMatch').addEventListener('focus',chargerListeMatchs);
   $('selMatch').addEventListener('change',function(){ if(this.value===''){ $('selnote').textContent='Remplit les équipes, leurs couleurs, le sport et la compétition d’après l’onglet ⚽ Matchs. La saisie manuelle reste disponible ci-dessous.'; return; }
     var o=LMATCHS[+this.value]; if(o){
-      if(MATCHID&&o.m.id===MATCHID&&/^(m1|mt|m2|tb)$/.test(S.p)){ $('selnote').textContent='✓ Ce match est déjà chargé et en cours : score et chrono gardés.'; return; }   /* v210 : le re-choisir remettait le score à 0 */
+      if(enJeuS()&&((MATCHID&&o.m.id===MATCHID)||(!MATCHID&&memesNoms(o.m.d,o.m.e)))){ relierIdx(+this.value,'✓ Ce match est en cours : score et chrono gardés, noms des joueurs rechargés.'); if(o.m.st!=='DIREK') verifierDirect(o); return; }   /* v220 : même si le lien était perdu ou la liste ancienne */   /* v210 : le re-choisir remettait le score à 0 */
       chargerMatchCadre(o.c,o.m); $('selnote').textContent= o.m.st==='DIREK'? '✓ Repris en direct : '+o.m.d+' – '+o.m.e+' (score de l’app). Vérifiez le chrono.' : '✓ Chargé : '+o.m.d+' – '+o.m.e+'. Score remis à 0, écran « Avant le match ». Appuyez sur « 1re mi-temps » pour commencer. (Le logo revient si l’équipe en avait déjà un.)'; } });
   chargerListeMatchs();
 }
@@ -747,11 +763,19 @@ function lokPost(o){ if(!MATCHID||!JET||!CONTENU) return Promise.reject(new Erro
 /* v210 : le serveur peut répondre « refusé » (code expiré, match introuvable…) : ce n'est PAS un succès. Avant, le cadre affichait ✓ quand même. */
 function lokOk(p){ return p.then(function(j){ if(j&&j.ok) return j; if(j&&/jeton/.test(j.erreur||'')){ JET=''; cnx(true); etatEnvoi('cle'); } throw new Error((j&&j.erreur)||'refus'); }); }
 function lokRate(quoi){ return function(e){ var t='⚠ '+quoi+' NON enregistré dans l’app'+(e&&/jeton/.test(e.message)?' : entrez le code administrateur, puis recommencez.':e&&e.message&&e.message!=='x'&&e.message!=='refus'&&!/fetch|network/i.test(e.message)?' ('+e.message+').':'. Vérifiez le réseau, puis corrigez dans l’Admin.'); if($('evNote')) $('evNote').textContent=t; if($('selnote')) $('selnote').textContent=t; }; }
-function minuteActuelle(){ var mi=S.mi||25, base= S.p==='m2'? mi*60 : 0; if((S.p!=='m1'&&S.p!=='m2')||!S.t) return null; var e=Math.max(0,(S.z||Math.floor(Date.now()/1000))-S.t)+base; var M=Math.floor(e/60)+1, lim= S.p==='m2'? mi*2 : mi; return M>lim ? (lim+'+'+(M-lim)) : M; }   /* v195 : temps additionnel « 20+1 » au-delà de la minute réglementaire */
-function chargerEffectifs(id){ ROSTER={d:[],e:[]}; RNOM={d:'',e:''}; if(!id||!CONTENU||!window.fetch){ evRender(); return; }
-  poster({api:'lok_joueurs',id:id}).then(function(j){ if(j&&j.ok&&j.data){ ROSTER={d:j.data.d||[],e:j.data.e||[]}; RNOM={d:j.data.dnom||'',e:j.data.enom||''}; } evRender(); },function(){ evRender(); }); }
+function minuteActuelle(){ return minJeu(); }   /* v195 : temps additionnel « 20+1 » au-delà de la minute réglementaire */
+/* v220 : les noms sont gardés dans le téléphone et redemandés jusqu'à réussir (avant : un seul essai, et une coupure les faisait disparaître pour tout le match). */
+var ESSEF=0, EFID='', EFETAT='';
+function chargerEffectifs(id,suite){ if(!suite||id!==EFID){ ESSEF=0; EFID=id; if(!id||!ROSTER.id||ROSTER.id!==id){ ROSTER={id:id,d:[],e:[]}; RNOM={d:'',e:''}; }
+    try{ var g=JSON.parse(localStorage.getItem('masbet_cadre_ef')||'null'); if(g&&id&&g.id===id&&Date.now()-g.ts<24*3600*1000&&!ROSTER.d.length&&!ROSTER.e.length){ ROSTER={id:id,d:g.d||[],e:g.e||[]}; RNOM={d:g.dn||'',e:g.en||''}; } }catch(e){} }
+  if(!id||!CONTENU||!window.fetch){ evRender(); return; } ESSEF++; EFETAT='attente'; evRender();
+  var rate=function(){ if(EFID!==id) return; EFETAT='rate'; evRender(); if(ESSEF<12) setTimeout(function(){ if(EFID===id&&EFETAT==='rate') chargerEffectifs(id,true); },Math.min(8000,1500*ESSEF)); };
+  poster({api:'lok_joueurs',id:id}).then(function(j){ if(EFID!==id) return; if(!(j&&j.ok&&j.data)){ rate(); return; } EFETAT='ok'; ESSEF=12;
+    ROSTER={id:id,d:j.data.d||[],e:j.data.e||[]}; RNOM={d:j.data.dnom||'',e:j.data.enom||''};
+    try{ localStorage.setItem('masbet_cadre_ef',JSON.stringify({id:id,d:ROSTER.d,e:ROSTER.e,dn:RNOM.d,en:RNOM.e,ts:Date.now()})); }catch(e){} evRender(); },rate); }
 function evNomJ(s){ return String(s).replace(/^\d{1,2}[\s.\-]+/,''); }
-function evListe(c,cb){ var L=ROSTER[c]||[]; if(!L.length){ var p=document.createElement('p'); p.className='note'; p.style.margin='6px 0'; p.textContent='Pas de liste de joueurs pour cette équipe (à ajouter dans l’Admin). Vous pouvez laisser sans nom.'; return p; }
+function evListe(c,cb){ var L=ROSTER[c]||[]; if(!L.length){ var p=document.createElement('p'); p.className='note'; p.style.margin='6px 0'; if(EFETAT!=='ok'){ p.textContent=EFETAT==='rate'?'⚠ Noms des joueurs non reçus (réseau). Nouvel essai automatique… Ne re-choisissez pas le match. ':'⏳ Chargement des noms des joueurs…'; if(EFETAT==='rate'){ var rb=document.createElement('button'); rb.type='button'; rb.className='retl'; rb.textContent='↻ Réessayer'; rb.onclick=function(){ chargerEffectifs(MATCHID); }; p.appendChild(rb); } return p; }
+  p.textContent='Pas de liste de joueurs pour cette équipe (à ajouter dans l’Admin). Vous pouvez laisser sans nom.'; return p; }
   var w=document.createElement('div'); w.className='evGrid'; L.forEach(function(j){ var b=document.createElement('button'); b.type='button'; b.className='evJ'; b.textContent=j; b.onclick=function(){ cb(j); }; w.appendChild(b); }); return w; }
 function evRender(){ var card=$('cEv'); if(!card) return; card.style.display= MATCHID? '':'none'; if(!MATCHID) return;
   var actif=(S.p==='m1'||S.p==='m2'||S.p==='mt'||S.p==='fn'||S.p==='tb');

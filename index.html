@@ -2407,7 +2407,9 @@ function lokChoix(i){ LOKI=i; LOKT='match'; if(!LOKLIBRE) LOKJ=''; ecrire('masbe
 function lokOnglet(t){ LOKT=t; afficherLokal(); }
 function lokJour(j){ LOKJ=j; LOKLIBRE=false; afficherLokal(); }
 function lokJourLibre(j){ if(!/^\d{4}-\d{2}-\d{2}$/.test(j)) return; LOKJ=j; LOKLIBRE=true; LOKT='match'; afficherLokal(); }
-function bdg(c,nom){ var e=c.equipes[nom]||{}; return '<span class="bdg" style="background:'+(/^#[0-9a-f]{6}$/i.test(e.c||'')?e.c:'#14213d')+'">'+esc(e.s||String(nom).slice(0,3).toUpperCase())+'</span>'; }
+/* v218 : sigle lisible — texte foncé sur une couleur claire (jaune, blanc…) */
+function coulTx(h){ var n=parseInt(String(h).slice(1),16); return ((n>>16&255)*299+(n>>8&255)*587+(n&255)*114)/1000>165?'#14213d':'#fff'; }
+function bdg(c,nom){ var e=c.equipes[nom]||{}, f=/^#[0-9a-f]{6}$/i.test(e.c||'')?e.c:'#14213d'; return '<span class="bdg" style="background:'+f+';color:'+coulTx(f)+'">'+esc(e.s||String(nom).slice(0,3).toUpperCase())+'</span>'; }
 function lokLigne(c,m){
   var fini=m.st==='FINI', d=new Date(m.t), h=isNaN(d)?'':('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
   var tab=fini&&m.td!=null&&m.te!=null&&m.bd===m.be;
@@ -3515,7 +3517,7 @@ function statDemarrage(){ var j=statJourCle(); if(lire('masbet_st_j')!==j){ ecri
   if(icone&&lire('masbet_st_ic')!==j){ ecrire('masbet_st_ic',j); statEnvoyer('icone'); } }
 window.addEventListener('appinstalled',function(){ statEnvoyer('install'); });   // v42.5 : installation (Android / Chrome)
 function statVue(v){ var p={akey:'accueil',quiz:'quiz',match:'match',videyo:'live'}[v]||'autres'; if(p===STAT_DERN) return; STAT_DERN=p; statEnvoyer('vue',p); }
-document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('.hChips a'); if(a) statEnvoyer('vue','services'); });
+document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('.hChips a'); if(a&&/suite\.html/.test(a.getAttribute('href')||'')) statEnvoyer('vue','services'); });   // v216 : Radyo, TV, Matchs, Wi-Fi… ne comptent plus comme « Services » (ils ont leur compteur)
 
 // QR code (byte mode, correction M, versions 1 à 10) : renvoie une matrice de booléens (true = noir).
 // Écrit pour les certificats Masbet (lien de vérification), sans bibliothèque externe.
