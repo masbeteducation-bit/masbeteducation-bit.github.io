@@ -186,6 +186,22 @@ body.aff,html.aff{background:transparent!important;overflow:hidden}
 .ofRow .x{width:34px;height:34px;padding:0!important;font-size:18px!important;color:#c0392b}
 .reg select{font:600 15px Inter;padding:10px;border:1px solid var(--ligne);border-radius:9px;background:var(--bg);color:var(--fg)}
 
+/* v228 : buteurs du match, à droite, une ou deux minutes après un but */
+.bm{position:absolute;right:44px;top:226px;width:500px;border-radius:16px;overflow:hidden;background:rgba(11,22,51,.94);opacity:0;visibility:hidden;transform:translateX(580px);transition:opacity .4s,transform .55s cubic-bezier(.2,.9,.25,1),visibility 0s .55s;z-index:9;filter:drop-shadow(0 8px 22px rgba(0,0,0,.5))}
+.bm.vu{opacity:1;visibility:visible;transform:none;transition:opacity .4s,transform .55s cubic-bezier(.2,.9,.25,1)}
+.bmH{height:56px;display:flex;align-items:center;padding:0 20px;background:linear-gradient(90deg,var(--or),#ffd978);color:var(--marine);font:400 32px/1 var(--fa);letter-spacing:.05em}
+.bmE{display:flex;align-items:center;gap:12px;height:48px;padding:0 20px 0 14px;background:rgba(255,255,255,.1);font:800 28px/1 var(--fc);text-transform:uppercase}
+.bmE i,.bmL i{flex:none;width:10px;height:28px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.bmE span,.bmL span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bmE b{font:400 32px/1 var(--fa);color:var(--or)}
+.bmL{display:flex;align-items:center;gap:12px;height:50px;padding:0 20px 0 36px;font:700 32px/1.15 var(--fc);border-top:1px solid rgba(255,255,255,.1)}
+.bmL.ch{padding-left:14px}.bmL.lui{background:#2b4391}.bmL.lui>span{color:var(--or)}.bmL.lui small{color:#fff}.bmL small{font:600 24px/1 var(--fc);color:#c9d2ea}
+.bmL em{flex:none;font:700 26px/1 var(--fc);color:var(--or);font-style:normal;white-space:nowrap}.bmL.ch em{font:400 32px/1 var(--fa)}
+/* v230 : classement du groupe qui joue, même place que les buteurs */
+.bgH{justify-content:space-between}.bgH u{text-decoration:none;display:grid;grid-template-columns:44px 64px 62px;text-align:center;font:800 22px/1 var(--fc)}
+.bmL.bg{padding:0 20px 0 14px;font-size:30px}.bmL.bg q{quotes:none;flex:none;width:22px;text-align:center;font:400 28px/1 var(--fa);color:#c9d2ea}
+.bmL.bg u{flex:none;text-decoration:none;display:grid;grid-template-columns:44px 64px 62px;text-align:center;align-items:center}.bmL.bg u em{font:400 32px/1 var(--fa)}
+.bgP{height:36px;display:flex;align-items:center;justify-content:center;font:600 22px/1 var(--fc);color:#c9d2ea;border-top:1px solid rgba(255,255,255,.1)}
 /* v221 : classement à l'écran, deux groupes côte à côte */
 .kl{position:absolute;left:60px;right:60px;top:222px;height:640px;display:flex;flex-direction:column;gap:18px;opacity:0;transform:translateY(40px);visibility:hidden;transition:opacity .4s,transform .5s cubic-bezier(.2,.9,.25,1),visibility 0s .5s;z-index:12;filter:drop-shadow(0 12px 34px rgba(0,0,0,.6))}
 .kl.vu{opacity:1;transform:none;visibility:visible;transition:opacity .4s,transform .5s cubic-bezier(.2,.9,.25,1)}
@@ -318,6 +334,8 @@ body.aff,html.aff{background:transparent!important;overflow:hidden}
       <div class="glt"><span class="gtm" data-r="gfxteam"></span><span class="gmn" data-r="gfxmin"></span></div>
     </div>
   </div>
+  <div class="bm" data-r="bm"></div>
+  <div class="bm" data-r="bg"></div>
   <div class="klF" data-r="klf"></div><div class="kl" data-r="kl"><div class="klT" data-r="klt"></div><div class="klG" data-r="klg"></div></div>
   <div class="ek" data-r="ek">
     <div class="fl"></div><div class="fl bas"></div>
@@ -410,12 +428,23 @@ function ofMaintenant(L,maint){
   var pos=maint%per; return pos<bloc? Math.floor(pos/DUR_OF) : -1; }
 var KL={t:0,debut:0};
 /* v221 — S.kltxt = « titre~sous-titre|GROUPE~équipe,couleur,j,g,n,p,diff,pts;…|… » ; une page = deux groupes */
+/* v228 — morceau « *m~heure~durée~m|c~lignes » de S.kltxt : m = buteurs du match (a|b,nom,minutes), c = meilleurs buteurs (couleur,nom,équipe,buts).
+   Il voyage dans le champ du classement : rien à changer sur le serveur, et le classement garde sa propre heure. */
+function bmSeg(k){ k='*'+(k||'m')+'~'; var x=String(S.kltxt||'').split('|').filter(function(y){ return y.indexOf(k)===0; })[0]; return x?x.slice(3):''; }
+/* v230 — morceau « *g~heure~durée~groupe~lignes » : couleur,équipe,joués,diff,points,1 = joue ce match */
+function bgLire(){ var p=bmSeg('g').split('~'); if(p.length<4||!p[3]) return null; return {t:+p[0]||0,d:+p[1]||15,n:p[2],l:p[3].split(';').filter(Boolean).map(function(y){ return y.split(','); })}; }
+function bgDessine(sc,g){ var z=el(sc,'bg'), cle=JSON.stringify(g.l)+g.n; if(z.dataset.k===cle) return; z.dataset.k=cle;
+  z.innerHTML='<div class="bmH bgH">'+echM(g.n)+'<u><span>J</span><span>+/-</span><span>PTS</span></u></div>'+g.l.map(function(x,i){ var d=parseInt(x[3],10)||0; return '<div class="bmL bg'+(x[5]==='1'?' lui':'')+'"><q>'+(i+1)+'</q><i style="background:'+(/^#[0-9a-f]{6}$/i.test(x[0])?x[0]:'#8a93ab')+'"></i><span>'+echM(x[1])+'</span><u><span>'+(+x[2]||0)+'</span><span>'+(d>0?'+'+d:d)+'</span><em>'+(+x[4]||0)+'</em></u></div>'; }).join('')+'<div class="bgP">Klasman pwovizwa</div>'; }
+function bmLire(){ var p=bmSeg().split('~'); if(p.length<4||!p[3]) return null; return {t:+p[0]||0,d:+p[1]||15,m:p[2],l:p[3].split(';').filter(Boolean).map(function(y){ return y.split(','); })}; }
+function bmDessine(sc,bm){ var z=el(sc,'bm'), cle=JSON.stringify([bm.m,bm.l,S.na,S.nb,S.ca,S.cb,S.sa,S.sb]); if(z.dataset.k===cle) return; z.dataset.k=cle; var coul=function(c){ return /^#[0-9a-f]{6}$/i.test(c||'')?c:'#8a93ab'; };
+  if(bm.m==='c'){ z.innerHTML='<div class="bmH">'+(bm.l.length===5?'TOP 5 BITÈ':'MEYÈ BITÈ')+'</div>'+bm.l.map(function(x){ return '<div class="bmL ch'+(x[4]==='1'?' lui':'')+'"><i style="background:'+coul(x[0])+'"></i><span>'+echM(x[1])+' <small>'+echM(x[2])+'</small></span><em>'+(+x[3]||0)+'</em></div>'; }).join(''); return; }
+  z.innerHTML='<div class="bmH">BITÈ YO</div>'+['a','b'].map(function(c){ var L=bm.l.filter(function(x){ return x[0]===c; }); return L.length?'<div class="bmE"><i style="background:'+coul(c==='a'?S.ca:S.cb)+'"></i><span>'+echM(c==='a'?S.na:S.nb)+'</span><b>'+(c==='a'?S.sa:S.sb)+'</b></div>'+L.map(function(x){ return '<div class="bmL"><span>'+echM(x[1])+'</span><em>'+echM(x[2])+'</em></div>'; }).join(''):''; }).join(''); }
 function klPages(){ var t=String(S.kltxt||'').split('|'), tete=(t.shift()||'').split('~'), but=t.filter(function(x){ return x.indexOf('*b~')===0; })[0], g=t.filter(function(x){ return x.charAt(0)!=='*'; }).map(function(x){ var p=x.split('~'); return {n:p[0]||'',l:(p[1]||'').split(';').filter(Boolean).map(function(y){ return y.split(','); })}; }).filter(function(x){ return x.l.length; }), o=[];
   for(var i=0;i<g.length;i+=2) o.push({ti:tete[0]||'',top:+tete[1]||0,g:g.slice(i,i+2)});
   if(but){ var B=but.slice(3).split(';').filter(Boolean).map(function(y){ return y.split(','); }); if(B.length) o.push({ti:tete[0]||'',b:B}); }   // v223 : page des buteurs, après les groupes
   return o; }
 function klDessine(sc,pg){ var z=el(sc,'klg'), cle=JSON.stringify(pg); if(z.dataset.k===cle) return; z.dataset.k=cle;
-  el(sc,'klt').innerHTML=(pg.b?'MEYÈ BUTÈ':'KLASMAN')+' <small>'+echM(pg.ti)+'</small>';
+  el(sc,'klt').innerHTML=(pg.b?'MEYÈ BITÈ':'KLASMAN')+' <small>'+echM(pg.ti)+'</small>';
   if(pg.b){ var B=pg.b.slice(0,10), C=B.length>5?[B.slice(0,5),B.slice(5)]:[B], val=function(x){ return (+x[3]||0)*100-(+x[4]||0); };   // à égalité de buts, moins de pénaltys devant ; tout à fait égaux = même rang
     z.innerHTML=C.map(function(l){ return '<div class="klC bt'+(C.length===1?' seul':'')+'"><div class="klR kh"><span>#</span><span style="text-align:left">JWÈ</span><b>GÒL</b></div>'+l.map(function(x){ var rg=1+B.filter(function(y){ return val(y)>val(x); }).length;
       return '<div class="klR'+(rg===1?' top':'')+'" style="height:94px"><span class="q">'+rg+'</span><span class="klN"><i style="background:'+(/^#[0-9a-f]{6}$/i.test(x[1])?x[1]:'#8a93ab')+'"></i><span>'+echM(x[0])+'<small>'+echM(x[2])+'</small></span></span><b>'+(+x[3]||0)+'</b></div>'; }).join('')+'</div>'; }).join(''); return; }
@@ -544,6 +573,10 @@ function peindre(sc){
   if(vuF){ var uf='url("/live/klasman'+(Math.min(kp.length-1,Math.floor(ka/kd))%2+1)+'.jpg")'; if(zf.style.backgroundImage!==uf) zf.style.backgroundImage=uf; }
   zf.classList.toggle('vu',vuF); sc.classList.toggle('kf',vuF);
   if(vuKl) klDessine(sc,kp[Math.min(kp.length-1,Math.floor(ka/kd))]);
+  var bm=bmLire(), bs=maint/1000, vuBm=!!bm&&bs>=bm.t&&bs<bm.t+bm.d&&!S.e&&!vuBut&&!vuScorer&&!vuKart&&!vuMt&&!vuKl;   // v228
+  if(vuBm) bmDessine(sc,bm); el(sc,'bm').classList.toggle('vu',vuBm);
+  var bg=bgLire(), vuBg=!!bg&&bs>=bg.t&&bs<bg.t+bg.d&&!S.e&&!vuBut&&!vuScorer&&!vuKart&&!vuMt&&!vuKl&&!vuBm;   // v230
+  if(vuBg) bgDessine(sc,bg); el(sc,'bg').classList.toggle('vu',vuBg);
   kl.classList.toggle('vu',vuKl); el(sc,'ek').classList.toggle('der',vuKl);
   // écran plein cadre
   var ek=el(sc,'ek'); ek.style.display= S.e? 'flex':'none';
@@ -639,6 +672,13 @@ R.innerHTML='<div class="reg">'+
    '<div class="lig"><span style="flex:1">Fond</span><select id="klf" style="max-width:68%"><option value="0">Auto : match visible pendant le jeu</option><option value="1">Toujours la photo du terrain</option><option value="2">Jamais la photo</option></select></div>'+
    '<div class="lig"><label class="tkopt"><input type="checkbox" id="klbt"> Ajouter les meilleurs buteurs après les groupes</label></div>'+
    '<p class="note" id="kln" aria-live="polite">Deux groupes à la fois, puis le classement disparaît tout seul. Un but ou un carton passe devant.</p></div>'+
+  '<div class="c" id="cBm"><h2>⚽ Buteurs et groupe après un but</h2>'+
+   '<div class="lig"><span style="flex:1">Montrer</span><select id="bmm" style="max-width:68%"><option value="t">Le Top 5, si le buteur en fait partie</option><option value="c">Les 8 meilleurs, après chaque but</option><option value="m">Les buteurs du match, après chaque but</option><option value="n">Rien</option></select></div>'+
+   '<div class="lig"><span style="flex:1">Combien de temps après le but</span><select id="bmd"><option value="30">30 secondes</option><option value="60">1 minute</option><option value="120">2 minutes</option></select></div>'+
+   '<div class="lig"><span style="flex:1">Reste à l’écran</span><select id="bmt"><option value="10">10 secondes</option><option value="15">15 secondes</option><option value="20">20 secondes</option><option value="30">30 secondes</option></select></div>'+
+   '<div class="lig"><label class="tkopt"><input type="checkbox" id="bmk"> Puis le classement du groupe qui joue, 45 secondes après</label></div>'+
+   '<div class="lig" style="flex-wrap:wrap"><button type="button" id="bmn" style="flex:1">Montrer les buteurs</button><button type="button" id="bgn" style="flex:1">Montrer le groupe</button><button type="button" id="bmx" style="flex:1">Cacher</button></div>'+
+   '<p class="note" id="bmi" aria-live="polite">Il faut un match chargé et le nom du buteur choisi. La liste part toute seule.</p></div>'+
   '<div class="c"><h2>📜 Bandeau défilant (ticker)</h2><div class="choix" id="tkz"></div>'+
    '<div class="lig" style="margin-top:10px;flex-wrap:wrap"><label class="tkopt"><input type="checkbox" id="tkR"> Résultats</label><label class="tkopt"><input type="checkbox" id="tkK"> Classement</label><label class="tkopt"><input type="checkbox" id="tkB"> Buteurs</label><label class="tkopt"><input type="checkbox" id="tkF"> Phase finale</label></div>'+
    '<textarea id="tkmsg" maxlength="280" placeholder="Annonce à faire défiler (facultatif) — ex. Grande finale le 31 décembre à Kafou Kalewès"></textarea>'+
@@ -736,14 +776,75 @@ function klUI(){ if(!$('klb')) return; var L=klChamps(), c=klChamp(), z=$('klb')
   for(var i=0;i<G.length;i+=2){ var q=G.slice(i,i+2); bt(q.length===2&&!/^fi$/i.test(q[1])&&q[0]? klNom(q[0])+' + '+String(q[1]).toUpperCase() : q.map(klNom).join(' + '),q,'p'); }
   if(G.length>2) bt('▶ Tous, l’un après l’autre',G);
   if((c.buteurs||[]).length) bt('⚽ Buteurs seulement',[]); }
+/* v228 — buteurs à droite : préparés à chaque but, l'écran les montre lui-même à l'heure prévue (même si ce téléphone se met en veille) */
+var BMEV=null, BMN=0, BMV=0, BMT=0, BGT=0, BMR={m:'t',d:60,t:15,k:1,g:45};
+try{ var _br=JSON.parse(localStorage.getItem('masbet_cadre_bm')||'null'); if(_br&&/^[tmcn]$/.test(_br.m)) BMR={m:_br.m,d:+_br.d||60,t:+_br.t||15,k:_br.k===0?0:1,g:+_br.g||45}; }catch(e){}
+function bmPose(seg,k){ k='*'+(k||'m')+'~'; var L=String(S.kltxt||'').split('|').filter(function(y){ return y.indexOf(k)!==0; }); if(seg){ if((L.join('|')+'|'+k+seg).length>1790) L=[''].concat(L.filter(function(y){ return /^\*[mg]~/.test(y); })); L.push(k+seg); } S.kltxt=L.join('|'); }
+function bmTop(){ var o=[], g={}, c=((LDATA&&LDATA.championnats)||[]).filter(function(x){ return x.id===LCHID; })[0], put=function(n,eq,b,p){ var k=String(n).toLowerCase()+'|'+eq; if(!g[k]){ g[k]={n:n,eq:eq,b:0,p:0,i:o.length}; o.push(g[k]); } g[k].b+=b; g[k].p+=p; };
+  if(c) (c.buteurs||[]).forEach(function(x){ put(x.nom,x.eq,+x.buts||0,+x.pen||0); });   // matchs finis
+  (BMEV||[]).forEach(function(x){ if(x.t==='but'&&x.n&&x.n!=='?'&&x.x!=='csc') put(x.n,x.c==='e'?S.nb:S.na,1,x.x==='pen'?1:0); });   // + le match en cours
+  o.forEach(function(x){ x.c=((((c&&c.equipes)||{})[x.eq]||{}).c)||(x.eq===S.na?S.ca:x.eq===S.nb?S.cb:''); });
+  return o.sort(function(a,b){ return b.b-a.b||a.p-b.p||a.i-b.i; }); }
+function bmLignes(lui){ var ev=(BMEV||[]).filter(function(x){ return x.t==='but'; }), o=[], g={};
+  if(BMR.m!=='m') return bmTop().slice(0,BMR.m==='t'?5:8).map(function(x){ return [x.c,klTxt(x.n,24),klTxt(x.eq,20),x.b,lui&&lui===x.n.toLowerCase()+'|'+x.eq?1:0].join(','); }).join(';');
+  ev.forEach(function(x){ var csc=x.x==='csc', c=(x.c==='e')!==csc?'b':'a', nom=x.n&&x.n!=='?'?x.n:'Gòl', k=c+nom.toLowerCase()+(csc?'*':''); if(!g[k]){ g[k]={c:c,n:nom+(csc?' (csc)':''),m:[],nb:0}; o.push(g[k]); } g[k].nb++; if(x.m!=null&&x.m!=='') g[k].m.push(x.m+"'"+(x.x==='pen'?' pen':'')); });
+  return o.slice(0,12).map(function(x){ return [x.c,klTxt(x.n,26),x.m.length===x.nb&&x.nb<5?x.m.join(' '):x.nb>1?'×'+x.nb:x.m.join(' ')].join(','); }).join(';'); }
+/* v230 — classement du groupe qui joue, avec le score du moment. Mêmes règles que Services.gs (lokKlasman_ et lokDepartager_, protocole Tikan art. 6). */
+function bgCalcul(){ var c=((LDATA&&LDATA.championnats)||[]).filter(function(x){ return x.id===LCHID; })[0], m=trouverMatchLDATA(MATCHID); if(!c||!m||m.ko) return null;
+  var E=c.equipes||{}, gd=(E[m.d]||{}).g||'', ge=(E[m.e]||{}).g||''; if(gd!==ge) return null;
+  var G=(c.klasman||[]).filter(function(x){ return (x.groupe||'')===gd; })[0]; if(!G||!G.lignes||G.lignes.length<2) return null;
+  var l=G.lignes.map(function(x){ return {eq:x.eq,j:x.j,g:x.g,n:x.n,p:x.p,bp:x.bp,bc:x.bc,pts:x.pts}; }); if(l.some(function(x){ return x.pts!==3*x.g+x.n; })) return null;   // autre barème de points : pas de calcul ici
+  var mas=c.matchs||[];
+  if(m.st!=='FINI'){ var a=l.filter(function(x){ return x.eq===m.d; })[0], b=l.filter(function(x){ return x.eq===m.e; })[0]; if(!a||!b) return null; var sa=+S.sa||0, sb=+S.sb||0;
+    a.j++; b.j++; a.bp+=sa; a.bc+=sb; b.bp+=sb; b.bc+=sa; if(sa>sb){ a.g++; a.pts+=3; b.p++; } else if(sb>sa){ b.g++; b.pts+=3; a.p++; } else { a.n++; b.n++; a.pts++; b.pts++; }
+    var nj={}, nr={}, kk=[]; (BMEV||[]).forEach(function(x,i){ var q=(x.c==='e'?'e':'d')+'|'+(x.n?String(x.n).toLowerCase():'?'+i); if(x.t==='jaune') nj[q]=(nj[q]||0)+1; else if(x.t==='rouge') nr[q]=(nr[q]||0)+1; });
+    Object.keys(nj).forEach(function(q){ kk.push({c:q.charAt(0),k:nj[q]>1?'JJ':'J'}); }); Object.keys(nr).forEach(function(q){ if(!(nj[q]>1)) for(var i=0;i<nr[q];i++) kk.push({c:q.charAt(0),k:'R'}); });
+    mas=mas.map(function(x){ return x.id===m.id?{d:x.d,e:x.e,bd:sa,be:sb,st:'FINI',ko:x.ko,k:kk}:x; }); }
+  var J=mas.filter(function(x){ return x.st==='FINI'&&!x.ko&&x.bd!=null&&x.be!=null; });
+  l.forEach(function(x){ x.df=x.bp-x.bc; x.kp=0; J.forEach(function(y){ (y.k||[]).forEach(function(z){ if((z.c==='d'?y.d:y.e)===x.eq) x.kp+=z.k==='J'?1:2; }); }); });
+  if(c.tk) l=bgDepart(l,J); else l.sort(function(x,y){ return y.pts-x.pts||y.df-x.df||y.bp-x.bp||x.eq.localeCompare(y.eq); });
+  return {n:klNom(gd),l:l,m:m,E:E}; }
+function bgDepart(l,J){ var out=[], i=0, reste=function(a,b){ return b.bp-a.bp||b.df-a.df||a.bc-b.bc; }; l.sort(function(x,y){ return y.pts-x.pts||x.eq.localeCompare(y.eq); });
+  while(i<l.length){ var j=i; while(j+1<l.length&&l[j+1].pts===l[i].pts) j++; var B=l.slice(i,j+1);
+    if(B.length===2){ var a=B[0], b=B[1], o=0, f=J.filter(function(m){ return (m.d===a.eq&&m.e===b.eq)||(m.d===b.eq&&m.e===a.eq); })[0]; if(f){ var ga=f.d===a.eq?f.bd:f.be, gb=f.d===a.eq?f.be:f.bd; o=ga!==gb?gb-ga:a.kp-b.kp; } if(!o) o=reste(a,b); if(o>0) B=[b,a]; }
+    else if(B.length>2) B.sort(function(x,y){ return reste(x,y)||x.eq.localeCompare(y.eq); });
+    out=out.concat(B); i=j+1; } return out; }
+function bgMaj(t){ var c=BMR.k||t===-1?bgCalcul():null, v=bgLire(), avant=S.kltxt; if(t===-1) t=Math.floor(Date.now()/1000); else if(t){ BGT=t=Math.max(t,BGT); } else t=v?v.t:0;
+  bmPose(c&&t?[t,BMR.t,klTxt('KLASMAN '+c.n.toUpperCase(),26),c.l.slice(0,8).map(function(x){ return [(c.E[x.eq]||{}).c||'',klTxt(x.eq,22),x.j,x.df,x.pts,x.eq===c.m.d||x.eq===c.m.e?1:0].join(','); }).join(';')].join('~'):'','g'); if(S.kltxt!==avant) maj(); return !!c; }
+function bgApres(t){ bgMaj((BMR.m==='n'?t:t+BMR.t)+BMR.g); }   // t = heure des buteurs
+var BMLUI='';   // le buteur mis en valeur
+/* t : heure d'affichage (0 = garder celle qui est prévue et mettre seulement les noms à jour) */
+function bmMaj(t){ var L=BMR.m==='n'?'':bmLignes(BMLUI), v=bmLire(), avant=S.kltxt; t=t||(v?v.t:0); bmPose(L&&t?[t,BMR.t,BMR.m==='m'?'m':'c',L].join('~'):''); if(S.kltxt!==avant) maj(); return !!L; }
+function bmFrais(f){ var fait=false, go=function(){ if(!fait){ fait=true; f(); } }, id=MATCHID; if(BMR.m==='m'&&!BMR.k){ go(); return; } setTimeout(go,4000); lireLokal().then(function(d){ if(!fait&&id===MATCHID) remplirSelMatch(d); go(); }).catch(go); }   // meilleurs buteurs : dernière liste de l'app
+function bmDelai(){ return BMR.d<60?BMR.d+' secondes':BMR.d/60+' minute'+(BMR.d>60?'s':''); }
+function bmRecu(o,n,j){ var d=((j&&(j.match||(j.data&&j.data.match)))||{}).dir; if(!d||!d.ev||n<BMV||o.id!==MATCHID) return; BMV=n; BMEV=d.ev;
+  var now=function(){ return Math.floor(Date.now()/1000); }, dit=function(t){ if($('bmi')) $('bmi').textContent=t; };
+  if(o.a==='evt'&&o.t==='but'){ BMT=now(); BGT=0; if(BMR.m!=='t') BMLUI=''; bmFrais(function(){ if(BMR.m!=='t'&&BMR.m!=='n'&&bmMaj(BMT+BMR.d)) dit('✓ But noté : la liste s’affichera dans '+bmDelai()+'.'); bgApres(BMR.m==='n'?BMT:BMT+BMR.d); }); return; }
+  if(o.a==='but_moins'){ BMLUI=''; if(BMR.m==='t') bmPose(''), maj(); else bmMaj(0); bgMaj(0); return; }
+  if(o.a==='evt'||o.a==='kart_moins'){ bgMaj(0); return; }   // un carton peut départager deux équipes
+  if((o.a!=='evt_nom'&&o.a!=='but_renom')||BMR.m==='n') return;
+  var nom=evNomJ(o.n||''), lui=nom&&o.x!=='csc'?nom.toLowerCase()+'|'+(o.c==='e'?S.nb:S.na):''; 
+  bmFrais(function(){ if(BMR.m!=='t'){ BMLUI=lui; bmMaj(0); return; }
+    if(!lui) return; var r=-1; bmTop().slice(0,5).forEach(function(x,i){ if(x.n.toLowerCase()+'|'+x.eq===lui) r=i; });
+    if(r<0){ dit(nom+' n’est pas dans le Top 5 : pas de liste.'); if(o.a==='but_renom'){ bmPose(''); maj(); } return; }
+    BMLUI=lui; var t1=Math.max(now()+1,(BMT||now())+BMR.d); bmMaj(t1); if(BMT) bgApres(t1); dit('✓ '+nom+' est dans le Top 5 : la liste s’affichera '+bmDelai()+' après le but.'); }); }
+if($('bmm')){ $('bmm').value=BMR.m; $('bmd').value=String(BMR.d); $('bmt').value=String(BMR.t); $('bmk').checked=!!BMR.k;
+  ['bmm','bmd','bmt','bmk'].forEach(function(k){ $(k).onchange=function(){ BMR={m:$('bmm').value,d:+$('bmd').value||60,t:+$('bmt').value||15,k:$('bmk').checked?1:0,g:BMR.g}; try{ localStorage.setItem('masbet_cadre_bm',JSON.stringify(BMR)); }catch(e){} if(BMR.m==='n'||!BMR.k){ if(BMR.m==='n') bmPose(''); if(!BMR.k) bmPose('','g'); maj(); } }; });
+  $('bmx').onclick=function(){ bmPose(''); bmPose('','g'); maj(); $('bmi').textContent='Caché. Les listes reviendront après le prochain but.'; };
+  $('bgn').onclick=function(){ if(!MATCHID){ $('bmi').textContent='⚠ Chargez d’abord un match.'; return; } var id=MATCHID, fait=false, go=function(){ if(fait||id!==MATCHID) return; fait=true; if(!BMEV){ var m=trouverMatchLDATA(id); BMEV=(m&&m.dir&&m.dir.ev)||null; } bmPose(''); $('bmi').textContent=bgMaj(-1)?'✓ Classement du groupe affiché pendant '+BMR.t+' secondes.':'Pas de classement : ce match n’est pas en phase de groupe, ou les deux équipes ne sont pas dans le même groupe.'; };
+    $('bmi').textContent='Calcul du classement…'; setTimeout(go,4000); lireLokal().then(function(d){ if(!fait&&id===MATCHID) remplirSelMatch(d); go(); }).catch(go); };
+  $('bmn').onclick=function(){ if(BMR.m==='n'){ $('bmi').textContent='Choisissez d’abord ce qu’il faut montrer.'; return; } if(!MATCHID){ $('bmi').textContent='⚠ Chargez d’abord un match.'; return; }
+    var go=function(){ $('bmi').textContent=bmMaj(Math.floor(Date.now()/1000))?'✓ Affiché pendant '+BMR.t+' secondes.':'Aucun but à montrer pour l’instant.'; }; if(BMEV){ bmFrais(go); return; }
+    var id=MATCHID; $('bmi').textContent='Lecture des buts…'; lireLokal().then(function(d){ remplirSelMatch(d); if(id!==MATCHID) return; var m=trouverMatchLDATA(id); BMEV=(m&&m.dir&&m.dir.ev)||[]; go(); }).catch(function(){ $('bmi').textContent='⚠ Pas de réponse. Réessayez.'; }); }; }
 function klMontrer(id,noms){ $('kln').textContent='Lecture du dernier classement…'; var fait=false;
   var go=function(){ if(fait) return; fait=true; var c=((LDATA&&LDATA.championnats)||[]).filter(function(x){ return x.id===id; })[0]; if(!c){ $('kln').textContent='⚠ Classement introuvable. Réessayez.'; return; }
     var G=c.klasman.filter(function(g){ return g.lignes&&g.lignes.length&&noms.indexOf(g.groupe||'')>=0; }), nb=c.klasman.filter(function(g){ return g.groupe&&!/^fi$/i.test(g.groupe)&&g.lignes&&g.lignes.length; }).length;
     var lg=[klTxt(c.nom,30)+'~'+(nb===4?2:0)].concat(G.map(function(g){ return klTxt(klNom(g.groupe),20)+'~'+g.lignes.slice(0,8).map(function(x){ return [klTxt(x.eq,24),(((c.equipes||{})[x.eq]||{}).c||''),x.j,x.g,x.n,x.p,x.df,x.pts].join(','); }).join(';'); }));
     var B=(!noms.length||$('klbt').checked)?(c.buteurs||[]).slice(0,10).map(function(x){ return [klTxt(x.nom,34),(((c.equipes||{})[x.eq]||{}).c||''),klTxt(x.eq,24),x.buts,x.pen||0].join(','); }):[];
-    while(B.length&&(lg.join('|')+'|*b~'+B.join(';')).length>1780) B.pop();   // limite du serveur : 1800 caractères
+    var sg=['m','g'].map(function(k){ var x=bmSeg(k), q=x.split('~'); return x&&(+q[0])+(+q[1])>=Date.now()/1000?'*'+k+'~'+x:''; }).filter(Boolean).join('|');   // listes encore prévues : gardées
+    while(B.length&&(lg.join('|')+'|*b~'+B.join(';')).length>1780-(sg?sg.length+1:0)) B.pop();   // limite du serveur : 1800 caractères
     if(!G.length&&!B.length){ $('kln').textContent='⚠ Aucun buteur enregistré pour ce championnat.'; return; }
-    S.kltxt=lg.concat(B.length?['*b~'+B.join(';')]:[]).join('|');
+    S.kltxt=lg.concat(B.length?['*b~'+B.join(';')]:[],sg?[sg]:[]).join('|');
     S.kld=parseInt($('kld').value,10)||12; S.klt=Math.floor(Date.now()/1000); maj(); var tot=S.kld*(Math.ceil(G.length/2)+(B.length?1:0));
     $('kln').textContent='✓ Affiché pendant '+tot+' secondes'+(G.length&&B.length?', buteurs à la fin':'')+'.'; klVerif(); };
   setTimeout(go,3500);
@@ -816,7 +917,7 @@ function chargerMatchCadre(c,m){
       lokOk(poster({api:'lok_cadre',jeton:JET,id:MATCHID,a:'op',op:'fin'})).catch(lokRate('Fin du match précédent'));
     }
   }
-  S.gt=''; S.gs=0;
+  S.gt=''; S.gs=0; if(nouvId!==MATCHID){ bmPose(''); bmPose('','g'); BMEV=null; BMT=0; BGT=0; }
   S.na=m.d||D.na; S.nb=m.e||D.nb;
   var ed=(c.equipes||{})[m.d]||{}, ee=(c.equipes||{})[m.e]||{};
   if(/^#[0-9a-fA-F]{6}$/.test(ed.c||'')) S.ca=ed.c;
@@ -853,7 +954,7 @@ if($('selMatch')){
 /* v183 — buteurs & cartons saisis depuis le cadre (uniquement si un match est chargé). Écrit via lok_cadre (jeton du tableau).
    À sécurité : si une écriture échoue, le tableau du cadre et l'animation continuent sans problème. */
 var MATCHID='', ROSTER={d:[],e:[]}, RNOM={d:'',e:''}, PENDBUT=null, PENDCARD=null, PENDTEAM='', PENDKOR=false, PENDKORT='';   // v190 : PENDKOR/PENDKORT = correction du dernier buteur
-function lokPost(o){ if(!MATCHID||!JET||!CONTENU) return Promise.reject(new Error('x')); o.api='lok_cadre'; o.jeton=JET; o.id=MATCHID; return lokOk(poster(o)); }
+function lokPost(o){ if(!MATCHID||!JET||!CONTENU) return Promise.reject(new Error('x')); o.api='lok_cadre'; o.jeton=JET; o.id=MATCHID; var _n=++BMN; return lokOk(poster(o)).then(function(j){ try{ bmRecu(o,_n,j); }catch(e){} return j; }); }
 /* v210 : le serveur peut répondre « refusé » (code expiré, match introuvable…) : ce n'est PAS un succès. Avant, le cadre affichait ✓ quand même. */
 function lokOk(p){ return p.then(function(j){ if(j&&j.ok) return j; if(j&&/jeton/.test(j.erreur||'')){ JET=''; cnx(true); etatEnvoi('cle'); } throw new Error((j&&j.erreur)||'refus'); }); }
 function lokRate(quoi){ return function(e){ var t='⚠ '+quoi+' NON enregistré dans l’app'+(e&&/jeton/.test(e.message)?' : entrez le code administrateur, puis recommencez.':e&&e.message&&e.message!=='x'&&e.message!=='refus'&&!/fetch|network/i.test(e.message)?' ('+e.message+').':'. Vérifiez le réseau, puis corrigez dans l’Admin.'); if($('evNote')) $('evNote').textContent=t; if($('selnote')) $('selnote').textContent=t; }; }
