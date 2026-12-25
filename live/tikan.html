@@ -209,6 +209,9 @@ body.aff,html.aff{background:transparent!important;overflow:hidden}
 .ek.der>*:not(.fl):not(.pi){visibility:hidden}   /* classement par-dessus un écran plein cadre */
 .klN{display:flex;align-items:center;gap:14px;min-width:0;text-align:left;text-transform:uppercase}
 .klN i{flex:none;width:12px;height:38px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.klC.bt .klR{grid-template-columns:60px 1fr 118px}   /* v223 : meilleurs buteurs */
+.klC.bt .klN>span{display:block;line-height:1.02}.klC.bt .klN small{display:block;font:700 25px/1.1 var(--fc);color:#c9d2ea;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis}
+.klC.bt .klN i{height:56px}
 .klN span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* écrans plein cadre */
@@ -407,10 +410,15 @@ function ofMaintenant(L,maint){
   var pos=maint%per; return pos<bloc? Math.floor(pos/DUR_OF) : -1; }
 var KL={t:0,debut:0};
 /* v221 — S.kltxt = « titre~sous-titre|GROUPE~équipe,couleur,j,g,n,p,diff,pts;…|… » ; une page = deux groupes */
-function klPages(){ var t=String(S.kltxt||'').split('|'), tete=(t.shift()||'').split('~'), g=t.map(function(x){ var p=x.split('~'); return {n:p[0]||'',l:(p[1]||'').split(';').filter(Boolean).map(function(y){ return y.split(','); })}; }).filter(function(x){ return x.l.length; }), o=[];
-  for(var i=0;i<g.length;i+=2) o.push({ti:tete[0]||'',top:+tete[1]||0,g:g.slice(i,i+2)}); return o; }
+function klPages(){ var t=String(S.kltxt||'').split('|'), tete=(t.shift()||'').split('~'), but=t.filter(function(x){ return x.indexOf('*b~')===0; })[0], g=t.filter(function(x){ return x.charAt(0)!=='*'; }).map(function(x){ var p=x.split('~'); return {n:p[0]||'',l:(p[1]||'').split(';').filter(Boolean).map(function(y){ return y.split(','); })}; }).filter(function(x){ return x.l.length; }), o=[];
+  for(var i=0;i<g.length;i+=2) o.push({ti:tete[0]||'',top:+tete[1]||0,g:g.slice(i,i+2)});
+  if(but){ var B=but.slice(3).split(';').filter(Boolean).map(function(y){ return y.split(','); }); if(B.length) o.push({ti:tete[0]||'',b:B}); }   // v223 : page des buteurs, après les groupes
+  return o; }
 function klDessine(sc,pg){ var z=el(sc,'klg'), cle=JSON.stringify(pg); if(z.dataset.k===cle) return; z.dataset.k=cle;
-  el(sc,'klt').innerHTML='KLASMAN <small>'+echM(pg.ti)+'</small>';
+  el(sc,'klt').innerHTML=(pg.b?'MEYÈ BUTÈ':'KLASMAN')+' <small>'+echM(pg.ti)+'</small>';
+  if(pg.b){ var B=pg.b.slice(0,10), C=B.length>5?[B.slice(0,5),B.slice(5)]:[B], val=function(x){ return (+x[3]||0)*100-(+x[4]||0); };   // à égalité de buts, moins de pénaltys devant ; tout à fait égaux = même rang
+    z.innerHTML=C.map(function(l){ return '<div class="klC bt'+(C.length===1?' seul':'')+'"><div class="klR kh"><span>#</span><span style="text-align:left">JWÈ</span><b>GÒL</b></div>'+l.map(function(x){ var rg=1+B.filter(function(y){ return val(y)>val(x); }).length;
+      return '<div class="klR'+(rg===1?' top':'')+'" style="height:94px"><span class="q">'+rg+'</span><span class="klN"><i style="background:'+(/^#[0-9a-f]{6}$/i.test(x[1])?x[1]:'#8a93ab')+'"></i><span>'+echM(x[0])+'<small>'+echM(x[2])+'</small></span></span><b>'+(+x[3]||0)+'</b></div>'; }).join('')+'</div>'; }).join(''); return; }
   var n=Math.max.apply(null,pg.g.map(function(g){ return g.l.length; })), h=Math.floor(Math.min(92,430/n));
   z.innerHTML=pg.g.map(function(g){ return '<div class="klC'+(pg.g.length===1?' seul':'')+'"><div class="klH">'+echM(g.n)+'</div><div class="klR kh"><span>#</span><span style="text-align:left">EKIP</span><span>J</span><span>G</span><span>N</span><span>P</span><span>+/-</span><b>PTS</b></div>'+
     g.l.map(function(x,i){ var d=parseInt(x[6],10)||0; return '<div class="klR'+(i<pg.top&&+x[2]>0?' top':'')+'" style="height:'+h+'px'+(h<62?';font-size:34px':'')+'"><span class="q">'+(i+1)+'</span><span class="klN"><i style="background:'+(/^#[0-9a-f]{6}$/i.test(x[1])?x[1]:'#8a93ab')+'"></i><span>'+echM(x[0])+'</span></span><span>'+(+x[2]||0)+'</span><span>'+(+x[3]||0)+'</span><span>'+(+x[4]||0)+'</span><span>'+(+x[5]||0)+'</span><span>'+(d>0?'+'+d:d)+'</span><b>'+(+x[7]||0)+'</b></div>'; }).join('')+'</div>'; }).join(''); }
@@ -629,6 +637,7 @@ R.innerHTML='<div class="reg">'+
    '<div class="choix" id="klb"></div>'+
    '<div class="lig" style="margin-top:10px"><span style="flex:1">Durée par page</span><select id="kld"><option value="8">8 secondes</option><option value="12">12 secondes</option><option value="15">15 secondes</option><option value="20">20 secondes</option><option value="30">30 secondes</option></select><button type="button" id="klx">Cacher</button></div>'+
    '<div class="lig"><span style="flex:1">Fond</span><select id="klf" style="max-width:68%"><option value="0">Auto : match visible pendant le jeu</option><option value="1">Toujours la photo du terrain</option><option value="2">Jamais la photo</option></select></div>'+
+   '<div class="lig"><label class="tkopt"><input type="checkbox" id="klbt"> Ajouter les meilleurs buteurs après les groupes</label></div>'+
    '<p class="note" id="kln" aria-live="polite">Deux groupes à la fois, puis le classement disparaît tout seul. Un but ou un carton passe devant.</p></div>'+
   '<div class="c"><h2>📜 Bandeau défilant (ticker)</h2><div class="choix" id="tkz"></div>'+
    '<div class="lig" style="margin-top:10px;flex-wrap:wrap"><label class="tkopt"><input type="checkbox" id="tkR"> Résultats</label><label class="tkopt"><input type="checkbox" id="tkK"> Classement</label><label class="tkopt"><input type="checkbox" id="tkB"> Buteurs</label><label class="tkopt"><input type="checkbox" id="tkF"> Phase finale</label></div>'+
@@ -717,24 +726,30 @@ function klChamp(){ var L=klChamps(), v=$('klch').value; return L.filter(functio
 function klNom(g){ g=String(g||''); return !g?'Klasman':/^fi$/i.test(g)?'Ekip fi':/^gwoup|^group/i.test(g)?g:'Gwoup '+g.toUpperCase(); }
 function klTxt(s,n){ return String(s==null?'':s).replace(/[|~;,<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,n); }
 function klUI(){ if(!$('klb')) return; var L=klChamps(), c=klChamp(), z=$('klb'); $('klf').value=String(S.klf||0); $('kld').value=String(S.kld||12); if($('kld').selectedIndex<0) $('kld').value='12';
-  var cle=(c?c.id:'')+'|'+L.map(function(x){ return x.id+x.nom; }).join()+'|'+(c?c.klasman.map(function(g){ return g.groupe+(g.lignes||[]).length; }).join():''); if(z.dataset.k===cle) return; z.dataset.k=cle; z.innerHTML='';
+  var cle=(c?c.id:'')+'|'+L.map(function(x){ return x.id+x.nom; }).join()+'|'+(c?c.klasman.map(function(g){ return g.groupe+(g.lignes||[]).length; }).join()+'|'+(c.buteurs||[]).length:''); if(z.dataset.k===cle) return; z.dataset.k=cle; z.innerHTML='';
   $('klchz').style.display=L.length>1?'':'none'; $('klch').innerHTML=L.map(function(x){ return '<option value="'+echM(x.id)+'">'+echM(x.nom)+'</option>'; }).join(''); if(c) $('klch').value=c.id;
   if(!c){ var p=document.createElement('p'); p.className='note'; p.textContent='Le classement n’est pas encore arrivé (ou aucune équipe n’est inscrite dans l’Admin).'; z.appendChild(p); return; }
   var G=c.klasman.filter(function(g){ return g.lignes&&g.lignes.length; }).map(function(g){ return g.groupe||''; });
   var bt=function(t,noms,cl){ var b=document.createElement('button'); b.type='button'; b.className=cl||''; b.textContent=t; b.onclick=function(){ klMontrer(c.id,noms); }; z.appendChild(b); };
   for(var i=0;i<G.length;i+=2){ var q=G.slice(i,i+2); bt(q.length===2&&!/^fi$/i.test(q[1])&&q[0]? klNom(q[0])+' + '+String(q[1]).toUpperCase() : q.map(klNom).join(' + '),q,'p'); }
-  if(G.length>2) bt('▶ Tous, l’un après l’autre',G); }
+  if(G.length>2) bt('▶ Tous, l’un après l’autre',G);
+  if((c.buteurs||[]).length) bt('⚽ Buteurs seulement',[]); }
 function klMontrer(id,noms){ $('kln').textContent='Lecture du dernier classement…'; var fait=false;
   var go=function(){ if(fait) return; fait=true; var c=((LDATA&&LDATA.championnats)||[]).filter(function(x){ return x.id===id; })[0]; if(!c){ $('kln').textContent='⚠ Classement introuvable. Réessayez.'; return; }
     var G=c.klasman.filter(function(g){ return g.lignes&&g.lignes.length&&noms.indexOf(g.groupe||'')>=0; }), nb=c.klasman.filter(function(g){ return g.groupe&&!/^fi$/i.test(g.groupe)&&g.lignes&&g.lignes.length; }).length;
-    S.kltxt=[klTxt(c.nom,30)+'~'+(nb===4?2:0)].concat(G.map(function(g){ return klTxt(klNom(g.groupe),20)+'~'+g.lignes.slice(0,8).map(function(x){ return [klTxt(x.eq,24),(((c.equipes||{})[x.eq]||{}).c||''),x.j,x.g,x.n,x.p,x.df,x.pts].join(','); }).join(';'); })).join('|');
-    S.kld=parseInt($('kld').value,10)||12; S.klt=Math.floor(Date.now()/1000); maj(); var tot=S.kld*Math.ceil(G.length/2);
-    $('kln').textContent='✓ Affiché pendant '+tot+' secondes.'; klVerif(); };
+    var lg=[klTxt(c.nom,30)+'~'+(nb===4?2:0)].concat(G.map(function(g){ return klTxt(klNom(g.groupe),20)+'~'+g.lignes.slice(0,8).map(function(x){ return [klTxt(x.eq,24),(((c.equipes||{})[x.eq]||{}).c||''),x.j,x.g,x.n,x.p,x.df,x.pts].join(','); }).join(';'); }));
+    var B=(!noms.length||$('klbt').checked)?(c.buteurs||[]).slice(0,10).map(function(x){ return [klTxt(x.nom,34),(((c.equipes||{})[x.eq]||{}).c||''),klTxt(x.eq,24),x.buts,x.pen||0].join(','); }):[];
+    while(B.length&&(lg.join('|')+'|*b~'+B.join(';')).length>1780) B.pop();   // limite du serveur : 1800 caractères
+    if(!G.length&&!B.length){ $('kln').textContent='⚠ Aucun buteur enregistré pour ce championnat.'; return; }
+    S.kltxt=lg.concat(B.length?['*b~'+B.join(';')]:[]).join('|');
+    S.kld=parseInt($('kld').value,10)||12; S.klt=Math.floor(Date.now()/1000); maj(); var tot=S.kld*(Math.ceil(G.length/2)+(B.length?1:0));
+    $('kln').textContent='✓ Affiché pendant '+tot+' secondes'+(G.length&&B.length?', buteurs à la fin':'')+'.'; klVerif(); };
   setTimeout(go,3500);
   lireLokal().then(function(d){ if(!fait) remplirSelMatch(d); go(); }).catch(go); }
 /* le serveur ne connaît pas encore ces champs → Services.gs pas à jour : le dire au lieu de laisser croire que c'est affiché */
 function klVerif(){ if(!JET||!CONTENU) return; var t=S.klt; setTimeout(function(){ fetch(CONTENU+'?api=tablo&_='+Date.now(),{credentials:'omit',cache:'no-store',redirect:'follow'}).then(function(r){ return r.json(); }).then(function(j){ var e=j&&j.data&&j.data.etat; if(e&&e.klt===undefined&&S.klt===t) $('kln').textContent='⚠ Pas affiché dans Prism : installez Services.gs (v221) dans Apps Script Contenu, avec une nouvelle version.'; }).catch(function(){}); },6000); }
-if($('klb')){ $('klx').onclick=function(){ S.klt=0; maj(); $('kln').textContent='Classement caché.'; }; $('klch').onchange=function(){ $('klb').dataset.k=''; klUI(); }; $('kld').onchange=function(){ S.kld=parseInt(this.value,10)||12; maj(); }; $('klf').onchange=function(){ S.klf=parseInt(this.value,10)||0; maj(); }; }
+if($('klb')){ var _kb=1; try{ _kb=localStorage.getItem('masbet_kl_but')!=='0'; }catch(e){} $('klbt').checked=!!_kb; $('klbt').onchange=function(){ try{ localStorage.setItem('masbet_kl_but',this.checked?'1':'0'); }catch(e){} };
+  $('klx').onclick=function(){ S.klt=0; maj(); $('kln').textContent='Classement caché.'; }; $('klch').onchange=function(){ $('klb').dataset.k=''; klUI(); }; $('kld').onchange=function(){ S.kld=parseInt(this.value,10)||12; maj(); }; $('klf').onchange=function(){ S.klf=parseInt(this.value,10)||0; maj(); }; }
 /* v182 — charger un match programmé depuis l'onglet ⚽ Matchs : remplit équipes, couleurs, sport, compétition. Saisie manuelle inchangée dessous. */
 var LMATCHS=[], LMATT=0, LDATA=null, LDT=0, LCHID='';   /* v185 : LDATA = données complètes (championnats, klasman, buteurs) ; LCHID = id du championnat du match chargé, pour le ticker */
 function echM(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
