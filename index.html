@@ -2443,9 +2443,11 @@ function mval(x){ if(x==null||x==='') return 999; var s=String(x), p=s.indexOf('
 function lokButs(c,m){
   // v195 : buteurs en 3 colonnes (gauche · ⚽ · droite). Buts pris du suivi en direct si présent, sinon du résumé.
   var gd=[], ge=[], cards=[];   // v198 : un but contre son camp (csc) est attribué à l'équipe adverse (celle qui gagne le but)
+  var gb=((m.b||{}).d||[]).length+((m.b||{}).e||[]).length, ge0=((m.dir||{}).ev||[]).filter(function(x){ return x.t==='but'; }), corr=m.st==='FINI'&&gb>0&&gb>=ge0.length;   // v227 : match fini, buteurs corrigés dans l'Admin → on montre la correction
+  if(corr){ (m.b.d||[]).forEach(function(x){ (x.t==='csc'?ge:gd).push({n:x.n,m:x.m,x:x.t}); }); (m.b.e||[]).forEach(function(x){ (x.t==='csc'?gd:ge).push({n:x.n,m:x.m,x:x.t}); }); }
   if(m.dir&&m.dir.ev&&m.dir.ev.length){
-    m.dir.ev.forEach(function(x){ if(x.t==='but'){ var s=(x.c==='d'?'d':'e'); if(x.x==='csc') s=(s==='d'?'e':'d'); (s==='d'?gd:ge).push({n:x.n,m:x.m,x:x.x}); } else cards.push({c:x.c,t:x.t,n:x.n,m:x.m}); });
-  } else if(m.b){ (m.b.d||[]).forEach(function(x){ (x.t==='csc'?ge:gd).push({n:x.n,m:x.m,x:x.t}); }); (m.b.e||[]).forEach(function(x){ (x.t==='csc'?gd:ge).push({n:x.n,m:x.m,x:x.t}); }); }
+    m.dir.ev.forEach(function(x){ if(x.t==='but'){ if(corr) return; var s=(x.c==='d'?'d':'e'); if(x.x==='csc') s=(s==='d'?'e':'d'); (s==='d'?gd:ge).push({n:x.n,m:x.m,x:x.x}); } else cards.push({c:x.c,t:x.t,n:x.n,m:x.m}); });
+  } else if(m.b&&!corr){ (m.b.d||[]).forEach(function(x){ (x.t==='csc'?ge:gd).push({n:x.n,m:x.m,x:x.t}); }); (m.b.e||[]).forEach(function(x){ (x.t==='csc'?gd:ge).push({n:x.n,m:x.m,x:x.t}); }); }
   if(!gd.length&&!ge.length&&!cards.length) return '';
   var col=function(l,team){
     var norm={}, no=[], ent=[];
