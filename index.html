@@ -242,6 +242,10 @@ var NOUVO_TEL=(function(){ try{ return !localStorage.getItem('masbet_appareil')&
   .lkm .lieu{font-size:12px;color:var(--muted);margin-top:8px}
   .lkm .reac{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
   .bdg{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:22px;padding:0 5px;border-radius:6px;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.3px}
+  .bdg.lg{position:relative;flex:none;width:34px;min-width:34px;height:34px;padding:0;overflow:hidden;box-sizing:border-box}
+  .bdg.lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:2px;box-sizing:border-box;background:#fff;opacity:0}
+  .bdg.lg.ok{border:1px solid rgba(20,33,61,.18);background:#fff!important}  .bdg.lg.ok img{opacity:1}
+  td .bdg.lg{width:28px;min-width:28px;height:28px}
   .kl{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:8px}
   .kl th{font-size:11.5px;color:var(--muted);font-weight:800;text-align:center;padding:6px 3px;border-bottom:1px solid var(--line)}
   .kl td{text-align:center;padding:8px 3px;border-bottom:1px solid var(--line)}
@@ -2410,6 +2414,10 @@ function lokJourLibre(j){ if(!/^\d{4}-\d{2}-\d{2}$/.test(j)) return; LOKJ=j; LOK
 /* v218 : sigle lisible — texte foncé sur une couleur claire (jaune, blanc…) */
 function coulTx(h){ var n=parseInt(String(h).slice(1),16); return ((n>>16&255)*299+(n>>8&255)*587+(n&255)*114)/1000>165?'#14213d':'#fff'; }
 function bdg(c,nom){ var e=c.equipes[nom]||{}, f=/^#[0-9a-f]{6}$/i.test(e.c||'')?e.c:'#14213d'; return '<span class="bdg" style="background:'+f+';color:'+coulTx(f)+'">'+esc(e.s||String(nom).slice(0,3).toUpperCase())+'</span>'; }
+/* v224 : logo de l'équipe (mis dans la page du cadre) ; le sigle reste s'il n'y a pas de logo ou s'il ne se charge pas */
+var LGOK={};
+function bdgL(c,nom){ var h=bdg(c,nom), l=((c.equipes||{})[nom]||{}).l||''; if(!/^[a-z0-9]{1,40}\.[a-z0-9]{1,8}$/.test(l)) return h;
+  return h.replace('class="bdg"','class="bdg lg'+(LGOK[l]?' ok':'')+'"').replace(/<\/span>$/,'<img src="/api/logo/'+l+'" alt="" onload="LGOK[\''+l+'\']=1;this.parentNode.classList.add(\'ok\')" onerror="this.parentNode.classList.remove(\'lg\',\'ok\');this.remove()"></span>'); }
 function lokLigne(c,m){
   var fini=m.st==='FINI', d=new Date(m.t), h=isNaN(d)?'':('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
   var tab=fini&&m.td!=null&&m.te!=null&&m.bd===m.be;
@@ -2417,7 +2425,7 @@ function lokLigne(c,m){
   var dir=m.st==='DIREK'; if(dir){ fini=true; gd=ge=false; tab=false; }   // en direct : on affiche le score, pas de gagnant
   var stCls=dir?'live':m.st==='FINI'?'fini':'';
   var stTxt=dir?lokMin(m):m.st==='FINI'?(AL('Fini','Terminé')+(h?' · '+h:'')):m.st==='RANVWAYE'?AL('Ranvwaye','Reporté'):m.st==='ANILE'?AL('Anile','Annulé'):(h||AL('Ap vini','À venir'));
-  var row=function(nom,sc,win,t){ return '<div class="trow'+(win?' win':'')+'"><div class="tl">'+bdg(c,nom)+'<span class="tn">'+esc(nom)+'</span></div><span class="ts">'+(fini?esc(sc)+(tab?' <small>('+esc(t)+')</small>':''):'–')+'</span></div>'; };
+  var row=function(nom,sc,win,t){ return '<div class="trow'+(win?' win':'')+'"><div class="tl">'+bdgL(c,nom)+'<span class="tn">'+esc(nom)+'</span></div><span class="ts">'+(fini?esc(sc)+(tab?' <small>('+esc(t)+')</small>':''):'–')+'</span></div>'; };
   return '<div class="lkm'+(dir?' dir':'')+'">'+
     '<div class="mtop"><span class="stp '+stCls+'">'+(dir?'<span class="pastille"></span>':'')+esc(stTxt)+'</span>'+(m.lieu?'<span class="vtag">📍 '+esc(m.lieu)+'</span>':'')+'</div>'+
     '<div class="sbd">'+row(m.d,m.bd,gd,m.td)+row(m.e,m.be,ge,m.te)+'</div>'+
@@ -2517,12 +2525,12 @@ function afficherLokal(){
   } else if(LOKT==='klas'){
     kl.forEach(function(g){
       h+=(kl.length>1||g.groupe?'<div class="lkph">'+AL('Gwoup','Groupe')+' '+esc(g.groupe||'')+'</div>':'')+'<table class="kl"><tr><th>#</th><th style="text-align:left">'+AL('Ekip','Équipe')+'</th><th>J</th><th>G</th><th>N</th><th>P</th><th>+/-</th><th>Pts</th></tr>'+
-        g.lignes.map(function(x,i){ return '<tr class="'+(i<2&&x.j>0?'q':'')+'"><td>'+(i+1)+'</td><td class="e">'+bdg(c,x.eq)+'<span>'+esc(x.eq)+'</span></td><td>'+x.j+'</td><td>'+x.g+'</td><td>'+x.n+'</td><td>'+x.p+'</td><td>'+(x.df>0?'+':'')+x.df+'</td><td class="pts">'+x.pts+'</td></tr>'; }).join('')+'</table>';
+        g.lignes.map(function(x,i){ return '<tr class="'+(i<2&&x.j>0?'q':'')+'"><td>'+(i+1)+'</td><td class="e">'+bdgL(c,x.eq)+'<span>'+esc(x.eq)+'</span></td><td>'+x.j+'</td><td>'+x.g+'</td><td>'+x.n+'</td><td>'+x.p+'</td><td>'+(x.df>0?'+':'')+x.df+'</td><td class="pts">'+x.pts+'</td></tr>'; }).join('')+'</table>';
     });
     h+='<div class="hint">'+AL('J = match jwe · G = genyen · N = nil · P = pèdi · +/- = diferans gòl','J = joués · G = gagnés · N = nuls · P = perdus · +/- = différence de buts')+'</div>';
   } else if(LOKT==='but'){
     h+='<table class="kl"><tr><th>#</th><th style="text-align:left">'+AL('Jwè','Joueur')+'</th><th>'+AL('Gòl','Buts')+'</th></tr>'+
-      c.buteurs.map(function(x,i){ var r=i>0&&c.buteurs[i-1].buts===x.buts?'':(i+1); return '<tr><td>'+r+'</td><td class="e">'+bdg(c,x.eq)+'<span>'+esc(x.nom)+' <small style="color:var(--muted);font-weight:600">'+esc(x.eq)+'</small></span></td><td class="pts">'+x.buts+(x.pen?' <small style="color:var(--muted);font-weight:600">('+x.pen+' '+AL('pen.','pén.')+')</small>':'')+'</td></tr>'; }).join('')+'</table>'+
+      c.buteurs.map(function(x,i){ var r=i>0&&c.buteurs[i-1].buts===x.buts?'':(i+1); return '<tr><td>'+r+'</td><td class="e">'+bdgL(c,x.eq)+'<span>'+esc(x.nom)+' <small style="color:var(--muted);font-weight:600">'+esc(x.eq)+'</small></span></td><td class="pts">'+x.buts+(x.pen?' <small style="color:var(--muted);font-weight:600">('+x.pen+' '+AL('pen.','pén.')+')</small>':'')+'</td></tr>'; }).join('')+'</table>'+
       '<div class="hint">'+AL('Gòl kont pwòp kan pa konte.','Les buts contre son camp ne comptent pas.')+'</div>';
   } else {
     var ordre=function(x){ x=String(x).toLowerCase(); return /16e|1\/16/.test(x)?1:/8e|huiti|1\/8/.test(x)?2:/quart|1\/4/.test(x)?3:/demi|1\/2/.test(x)?4:/3e|troisi/.test(x)?5:/^final/.test(x)?6:0; };
@@ -3445,7 +3453,7 @@ function reacPoll(){
 }
 function reacEntete(x){
   var m=x.m, c=x.c, dir=m.st==='DIREK';
-  return '<div class="scoreMini">'+bdg(c,m.d)+'<b>'+(m.bd==null?0:m.bd)+' – '+(m.be==null?0:m.be)+'</b>'+bdg(c,m.e)+
+  return '<div class="scoreMini">'+bdgL(c,m.d)+'<b>'+(m.bd==null?0:m.bd)+' – '+(m.be==null?0:m.be)+'</b>'+bdgL(c,m.e)+
     '<span class="hint" style="margin-left:4px;white-space:nowrap">'+(dir?'<span class="pastille"></span> '+esc(lokMin(m)):AL('Fini','Terminé'))+'</span></div>';
 }
 function reacRendre(enBas){

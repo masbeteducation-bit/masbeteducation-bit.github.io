@@ -41,6 +41,10 @@ td.p{font-weight:800}
 tr.q td{background:var(--q)}tr.q td:first-child{box-shadow:inset 4px 0 0 var(--vert)}
 tr.tir td{background:var(--tir)}
 .bdg{display:inline-block;min-width:34px;text-align:center;font-size:11px;font-weight:800;color:#fff;border-radius:6px;padding:2px 4px;margin-right:6px;vertical-align:1px}
+.bdg.lg{position:relative;flex:none;width:34px;min-width:34px;height:34px;padding:0;overflow:hidden;box-sizing:border-box}
+.bdg.lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:2px;box-sizing:border-box;background:#fff;opacity:0}
+.bdg.lg.ok{border:1px solid rgba(20,33,61,.18);background:#fff!important}.bdg.lg.ok img{opacity:1}
+.bdg.lg{width:28px;min-width:28px;height:28px;line-height:28px;vertical-align:middle}
 .note{font-size:12.5px;color:var(--doux);margin-top:6px}
 .jr{font-weight:800;color:var(--doux);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px}
 .jr:first-child{margin-top:0}
@@ -108,6 +112,10 @@ function ecrire(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 /* v218 : sigle lisible — texte foncé sur une couleur claire (jaune, blanc…) */
 function coulTx(h){ var n=parseInt(String(h).slice(1),16); return ((n>>16&255)*299+(n>>8&255)*587+(n&255)*114)/1000>165?'#14213d':'#fff'; }
 function bdg(n){ var e=(C.equipes||{})[n]||{}, f=/^#[0-9a-f]{6}$/i.test(e.c||'')?e.c:'#14213d'; return '<span class="bdg" style="background:'+f+';color:'+coulTx(f)+'">'+esc(e.s||String(n).slice(0,3).toUpperCase())+'</span>'; }
+/* v224 : logo de l'équipe (mis dans la page du cadre) ; le sigle reste s'il n'y a pas de logo ou s'il ne se charge pas */
+var LGOK={};
+function bdgL(n){ var h=bdg(n), l=((C.equipes||{})[n]||{}).l||''; if(!/^[a-z0-9]{1,40}\.[a-z0-9]{1,8}$/.test(l)) return h;
+  return h.replace('class="bdg"','class="bdg lg'+(LGOK[l]?' ok':'')+'"').replace(/<\/span>$/,'<img src="/api/logo/'+l+'" alt="" onload="LGOK[\''+l+'\']=1;this.parentNode.classList.add(\'ok\')" onerror="this.parentNode.classList.remove(\'lg\',\'ok\');this.remove()"></span>'); }
 function jour(iso){ var d=new Date(iso); if(isNaN(d)) return ''; return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
 function heure(iso){ var d=new Date(iso); return isNaN(d)?'':('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
 function jourTxt(j){ var d=new Date(j+'T12:00:00'); return T('jou')[d.getDay()]+' '+d.getDate()+'/'+('0'+(d.getMonth()+1)).slice(-2); }
@@ -134,7 +142,7 @@ function charger(){
 function ligneMatch(m){
   var fini=m.st==='FINI', dir=m.st==='DIREK', tab=fini&&m.td!=null&&m.te!=null&&m.bd===m.be;
   var gd=fini&&(m.bd>m.be||(tab&&m.td>m.te)), ge=fini&&(m.be>m.bd||(tab&&m.te>m.td));
-  var l=function(n,s,g,t){ return '<div class="l'+(g?' g':'')+'">'+bdg(n)+'<span class="n">'+esc(n)+'</span>'+(fini||dir?'<span class="s">'+esc(s)+(tab?' <small>('+esc(t)+')</small>':'')+'</span>':'')+'</div>'; };
+  var l=function(n,s,g,t){ return '<div class="l'+(g?' g':'')+'">'+bdgL(n)+'<span class="n">'+esc(n)+'</span>'+(fini||dir?'<span class="s">'+esc(s)+(tab?' <small>('+esc(t)+')</small>':'')+'</span>':'')+'</div>'; };
   var bl=function(c){ var g={},o=[]; ((m.b||{})[c]||[]).forEach(function(x){ var k=x.n+(x.t==='csc'?' (csc)':''); if(!g[k]){ g[k]=[]; o.push(k); } g[k].push((x.m!=null?x.m+'\'':'')+(x.t==='pen'?' '+T('pen'):'')); });
     var k=(m.k||[]).filter(function(x){ return x.c===c; }).map(function(x){ return (x.k==='R'?'🟥':x.k==='JJ'?'🟨🟨':'🟨')+' '+esc(x.n); });
     var t=o.map(function(n){ var mn=g[n].filter(Boolean), nb=g[n].length; return esc(n)+(mn.length===nb&&mn.length?' '+esc(mn.join(', ')):nb>1?' ('+nb+')':''); });
@@ -157,7 +165,7 @@ function vKlas(){
   if(!K.length) return '<div class="carte vide">'+esc(T('pa'))+'</div>';
   return K.map(function(g){ var nt=notes(g), q=quatre&&!/^fi$/i.test(g.groupe);
     return '<div class="carte"><h2>'+esc(g.groupe?grNom(g.groupe):T('eq'))+'</h2><table><tr><th>#</th><th class="e">'+T('eq')+'</th><th>J</th><th>G</th><th>N</th><th>P</th><th>+/-</th><th>Pts</th></tr>'+
-      g.lignes.map(function(x,i){ return '<tr class="'+(x.tir?'tir':q&&i<2?'q':'')+'"><td>'+(i+1)+'</td><td class="e">'+bdg(x.eq)+esc(x.eq)+(x.tir?' *':'')+'</td><td>'+x.j+'</td><td>'+x.g+'</td><td>'+x.n+'</td><td>'+x.p+'</td><td>'+(x.df>0?'+':'')+x.df+'</td><td class="p">'+x.pts+'</td></tr>'; }).join('')+'</table>'+
+      g.lignes.map(function(x,i){ return '<tr class="'+(x.tir?'tir':q&&i<2?'q':'')+'"><td>'+(i+1)+'</td><td class="e">'+bdgL(x.eq)+esc(x.eq)+(x.tir?' *':'')+'</td><td>'+x.j+'</td><td>'+x.g+'</td><td>'+x.n+'</td><td>'+x.p+'</td><td>'+(x.df>0?'+':'')+x.df+'</td><td class="p">'+x.pts+'</td></tr>'; }).join('')+'</table>'+
       (nt.length?'<div class="note">'+nt.map(esc).join('<br>')+'</div>':'')+'</div>'; }).join('')+
     '<div class="note" style="text-align:center">'+esc(T('leg'))+(quatre?'<br>▌ '+esc(T('q')):'')+'</div>';
 }
@@ -172,7 +180,7 @@ function vFin(){
     return ph.map(function(p){ return '<div class="carte"><h2>'+(rang(p)===5?'🏆 ':'')+esc(p)+'</h2>'+ko.filter(function(m){ return m.phase===p; }).sort(function(a,b){ return String(a.t).localeCompare(String(b.t)); }).map(ligneMatch).join('')+'</div>'; }).join(''); }
   var G=grpMasc(); if(G.length!==4||!G.some(function(g){ return g.lignes.some(function(x){ return x.j; }); })) return '<div class="carte vide">'+esc(T('koSans'))+'</div>';
   var by={}; G.forEach(function(g){ by[String(g.groupe).toUpperCase()]=g.lignes; });
-  var pos=function(gr,i){ var l=by[gr]||[]; return '<div class="x"><small>'+(i?T('dz'):T('pr'))+' '+esc(gr)+'</small>'+(l[i]?bdg(l[i].eq)+esc(l[i].eq):'?')+'</div>'; };
+  var pos=function(gr,i){ var l=by[gr]||[]; return '<div class="x"><small>'+(i?T('dz'):T('pr'))+' '+esc(gr)+'</small>'+(l[i]?bdgL(l[i].eq)+esc(l[i].eq):'?')+'</div>'; };
   return '<div class="carte"><h2>'+esc(T('kf'))+'</h2><div class="doux" style="margin-bottom:8px">'+esc(T('ko'))+'</div>'+
     [['A','B'],['B','A'],['C','D'],['D','C']].map(function(p){ return '<div class="vs" style="margin-bottom:8px">'+pos(p[0],0)+'<span class="c">–</span>'+pos(p[1],1)+'</div>'; }).join('')+
     '<div class="note">* '+esc(T('si'))+'</div></div>';
@@ -194,13 +202,13 @@ function vSta(){
   var h='<div class="carte"><div class="kpi"><div><b>'+F.length+'</b><span>'+T('kpi')[0]+'</span></div><div><b>'+buts+'</b><span>'+T('kpi')[1]+'</span></div><div><b>'+moy(buts,F.length)+'</b><span>'+T('kpi')[2]+'</span></div></div>'+
     (kj||kr?'<div class="note" style="text-align:center">'+esc(T('kat'))+' : 🟨 '+kj+' '+T('j')+' · 🟥 '+kr+' '+T('r')+'</div>':'')+'</div>';
   if(B.length) h+='<div class="carte"><h2>⚽ '+esc(T('but'))+'</h2><table><tr><th>#</th><th class="e">'+T('jwe')+'</th><th>'+T('gol')+'</th></tr>'+
-    B.map(function(x,i){ var r=i>0&&B[i-1].buts===x.buts?'':(i+1); return '<tr'+(i<3&&x.buts===B[0].buts?' class="q"':'')+'><td>'+r+'</td><td class="e">'+bdg(x.eq)+esc(x.nom)+' <span class="doux">'+esc(x.eq)+'</span></td><td class="p">'+x.buts+(x.pen?' <span class="doux">('+x.pen+' '+T('pen')+')</span>':'')+'</td></tr>'; }).join('')+'</table><div class="note">'+esc(T('kont'))+'</div></div>';
+    B.map(function(x,i){ var r=i>0&&B[i-1].buts===x.buts?'':(i+1); return '<tr'+(i<3&&x.buts===B[0].buts?' class="q"':'')+'><td>'+r+'</td><td class="e">'+bdgL(x.eq)+esc(x.nom)+' <span class="doux">'+esc(x.eq)+'</span></td><td class="p">'+x.buts+(x.pen?' <span class="doux">('+x.pen+' '+T('pen')+')</span>':'')+'</td></tr>'; }).join('')+'</table><div class="note">'+esc(T('kont'))+'</div></div>';
   h+='<div class="carte"><h2>'+esc(T('eqs'))+'</h2>'+
     '<div class="rec"><span>'+esc(T('atk'))+'</span><b>'+nm(top(function(x){ return x.bp; }))+' · '+top(function(x){ return x.bp; })[0].bp+' '+T('gol').toLowerCase()+'</b></div>'+
     '<div class="rec"><span>'+esc(T('def'))+'</span><b>'+nm(top(function(x){ return x.bc; },true))+' · '+top(function(x){ return x.bc; },true)[0].bc+'</b></div>'+
     (kj||kr?'<div class="rec"><span>'+esc(T('fp'))+'</span><b>'+nm(top(function(x){ return x.kj+2*x.kr; },true))+'</b></div>':'')+
     '<table style="margin-top:8px"><tr><th class="e">'+T('eq')+'</th><th>J</th><th>BP</th><th>'+(LANG==='fr'?'BC':'BK')+'</th><th>🟨</th><th>🟥</th></tr>'+
-    L.sort(function(a,b){ return b.bp-a.bp||a.bc-b.bc; }).map(function(x){ return '<tr><td class="e">'+bdg(x.n)+esc(x.n)+'</td><td>'+x.j+'</td><td>'+x.bp+'</td><td>'+x.bc+'</td><td>'+x.kj+'</td><td>'+x.kr+'</td></tr>'; }).join('')+'</table></div>';
+    L.sort(function(a,b){ return b.bp-a.bp||a.bc-b.bc; }).map(function(x){ return '<tr><td class="e">'+bdgL(x.n)+esc(x.n)+'</td><td>'+x.j+'</td><td>'+x.bp+'</td><td>'+x.bc+'</td><td>'+x.kj+'</td><td>'+x.kr+'</td></tr>'; }).join('')+'</table></div>';
   h+='<div class="carte"><h2>'+esc(T('rek'))+'</h2>'+
     '<div class="rec"><span>'+esc(T('gv'))+'</span><b>'+esc(gv.d)+' '+gv.bd+' – '+gv.be+' '+esc(gv.e)+'</b></div>'+
     '<div class="rec"><span>'+esc(T('pg'))+'</span><b>'+esc(pg.d)+' '+pg.bd+' – '+pg.be+' '+esc(pg.e)+'</b></div></div>';
