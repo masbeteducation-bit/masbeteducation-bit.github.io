@@ -245,7 +245,9 @@ var NOUVO_TEL=(function(){ try{ return !localStorage.getItem('masbet_appareil')&
   .bdg.lg{position:relative;flex:none;width:34px;min-width:34px;height:34px;padding:0;overflow:hidden;box-sizing:border-box}
   .bdg.lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:2px;box-sizing:border-box;background:#fff;opacity:0}
   .bdg.lg.ok{border:1px solid rgba(20,33,61,.18);background:#fff!important}  .bdg.lg.ok img{opacity:1}
-  td .bdg.lg{width:28px;min-width:28px;height:28px}
+  .ffe{margin-top:10px;padding:7px 10px;border-radius:10px;background:#fff3e0;color:#8a4b00;font-size:13px;line-height:1.35}
+  td .bdg.lg{width:32px;min-width:32px;height:28px}
+  .lkm .trow .bdg{min-width:34px}
   .kl{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:8px}
   .kl th{font-size:11.5px;color:var(--muted);font-weight:800;text-align:center;padding:6px 3px;border-bottom:1px solid var(--line)}
   .kl td{text-align:center;padding:8px 3px;border-bottom:1px solid var(--line)}
@@ -2416,8 +2418,14 @@ function coulTx(h){ var n=parseInt(String(h).slice(1),16); return ((n>>16&255)*2
 function bdg(c,nom){ var e=c.equipes[nom]||{}, f=/^#[0-9a-f]{6}$/i.test(e.c||'')?e.c:'#14213d'; return '<span class="bdg" style="background:'+f+';color:'+coulTx(f)+'">'+esc(e.s||String(nom).slice(0,3).toUpperCase())+'</span>'; }
 /* v224 : logo de l'équipe (mis dans la page du cadre) ; le sigle reste s'il n'y a pas de logo ou s'il ne se charge pas */
 var LGOK={};
+/* v225 : logo blanc (invisible sur fond blanc) → fond de la couleur de l'équipe, ou bleu nuit si cette couleur est claire */
+function lgVu(im,l,f){ var bg='#fff'; try{ var n=32,cv=document.createElement('canvas'); cv.width=cv.height=n; var x=cv.getContext('2d'); x.drawImage(im,0,0,n,n); var d=x.getImageData(0,0,n,n).data,o=0,c=0;
+  for(var i=0;i<d.length;i+=4) if(d[i+3]>100){ o++; if(d[i]*.299+d[i+1]*.587+d[i+2]*.114>225) c++; } if(o&&c/o>.9) bg=coulTx(f)==='#fff'?f:'#14213d'; }catch(e){}
+  LGOK[l]=bg; im.style.background=bg; im.parentNode.classList.add('ok'); }
 function bdgL(c,nom){ var h=bdg(c,nom), l=((c.equipes||{})[nom]||{}).l||''; if(!/^[a-z0-9]{1,40}\.[a-z0-9]{1,8}$/.test(l)) return h;
-  return h.replace('class="bdg"','class="bdg lg'+(LGOK[l]?' ok':'')+'"').replace(/<\/span>$/,'<img src="/api/logo/'+l+'" alt="" onload="LGOK[\''+l+'\']=1;this.parentNode.classList.add(\'ok\')" onerror="this.parentNode.classList.remove(\'lg\',\'ok\');this.remove()"></span>'); }
+  return h.replace('class="bdg"','class="bdg lg'+(LGOK[l]?' ok':'')+'"').replace(/<\/span>$/,'<img src="/api/logo/'+l+'" alt=""'+(LGOK[l]?' style="background:'+LGOK[l]+'"':'')+' onload="lgVu(this,\''+l+'\',\''+(/^#[0-9a-f]{6}$/i.test(((c.equipes||{})[nom]||{}).c||'')?((c.equipes||{})[nom]||{}).c:'#14213d')+'\')" onerror="this.parentNode.classList.remove(\'lg\',\'ok\');this.remove()"></span>'); }
+/* v226 : victoire par forfait — note du match « FORFE:d » ou « FORFE:e » (d/e = l'équipe qui est forfait) */
+function forfe(m){ var x=/^FORFE:([de])$/.exec(String((m&&m.note)||'')); return x&&m.st==='FINI'?x[1]:''; }
 function lokLigne(c,m){
   var fini=m.st==='FINI', d=new Date(m.t), h=isNaN(d)?'':('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
   var tab=fini&&m.td!=null&&m.te!=null&&m.bd===m.be;
@@ -2429,7 +2437,7 @@ function lokLigne(c,m){
   return '<div class="lkm'+(dir?' dir':'')+'">'+
     '<div class="mtop"><span class="stp '+stCls+'">'+(dir?'<span class="pastille"></span>':'')+esc(stTxt)+'</span>'+(m.lieu?'<span class="vtag">📍 '+esc(m.lieu)+'</span>':'')+'</div>'+
     '<div class="sbd">'+row(m.d,m.bd,gd,m.td)+row(m.e,m.be,ge,m.te)+'</div>'+
-    lokButs(c,m)+(m.note?'<div class="lieu">'+esc(m.note)+'</div>':'')+lokReacBar(c,m)+'</div>';
+    (forfe(m)?'<div class="ffe">🚫 <b>'+AL('Viktwa pa fòfè','Victoire par forfait')+'</b> · '+esc(forfe(m)==='d'?m.d:m.e)+' '+AL('te fòfè','forfait')+'</div>':'')+lokButs(c,m)+(m.note&&!/^FORFE:/.test(m.note)?'<div class="lieu">'+esc(m.note)+'</div>':'')+lokReacBar(c,m)+'</div>';
 }
 function mval(x){ if(x==null||x==='') return 999; var s=String(x), p=s.indexOf('+'); return p>=0 ? (Number(s.slice(0,p))||0)+(Number(s.slice(p+1))||0)/100 : (Number(s)||0); }   // v195 : valeur numérique d'une minute, temps additionnel compris ("20+1")
 function lokButs(c,m){
@@ -3488,7 +3496,7 @@ function pataje(txt,url){
 }
 function patajeMatch(id){
   var x=lokTrouve(id); if(!x) return; var m=x.m, dir=m.st==='DIREK';
-  pataje((dir?'🔴 '+AL('AN DIREK','EN DIRECT')+' · ':'⚽ ')+x.c.nom+' : '+m.d+' '+(m.bd==null?0:m.bd)+' – '+(m.be==null?0:m.be)+' '+m.e+(dir?' ('+lokMin(m)+')':' · '+AL('Fini','Terminé'))+
+  pataje((dir?'🔴 '+AL('AN DIREK','EN DIRECT')+' · ':'⚽ ')+x.c.nom+' : '+m.d+' '+(m.bd==null?0:m.bd)+' – '+(m.be==null?0:m.be)+' '+m.e+(dir?' ('+lokMin(m)+')':forfe(m)?' · '+AL('viktwa pa fòfè','victoire par forfait'):' · '+AL('Fini','Terminé'))+
     '\n'+AL('Swiv match yo sou aplikasyon Masbet :','Suivez les matchs sur l\'application Masbet :'), SITE+'match');   // v180 : /match → aperçu propre (plus l'accueil générique)
 }
 function patajeQuiz(){ var e=QZ&&QZ.etat||{}, n=QZ&&QZ.questions?QZ.questions.length:5; pataje('🧠 '+AL('Mwen fè ','J\'ai fait ')+(e.score||0)+'/'+n+AL(' nan Quiz Masbet jodi a ! Eseye tou :',' au Quiz Masbet aujourd\'hui ! Essayez aussi :')); }
