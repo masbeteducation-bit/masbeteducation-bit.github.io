@@ -149,7 +149,7 @@ body.aff,html.aff{background:transparent!important;overflow:hidden}
 .tick:not(.vu) .tickT{animation-play-state:paused}   /* v217 : après un but ou un partenaire, le texte reprend où il en était */
 .tickB{flex:none;display:flex;align-items:center;padding:0 32px;background:linear-gradient(135deg,var(--marine),var(--bleu,#1a3fd1));color:#fff;font:800 36px/1 var(--fc);letter-spacing:.14em;border-right:3px solid var(--or)}
 .tickW{flex:1;overflow:hidden;display:flex;align-items:center}
-.tickT{display:inline-flex;align-items:center;white-space:nowrap;font:700 44px/96px var(--fc);color:#fff;will-change:transform;animation:tickScroll linear infinite}
+.tickT{display:inline-flex;align-items:center;white-space:nowrap;font:700 44px/96px var(--fc);color:#fff;will-change:transform;animation:tickScroll linear infinite forwards}
 .tickT .lab{color:var(--or);font-weight:800;letter-spacing:.06em;margin:0 16px 0 0}
 .tickT .brand{display:inline-flex;align-items:center;margin:0 12px 0 6px;padding:8px 22px;border-radius:11px;background:linear-gradient(135deg,#f6d26b,#b8892f);color:var(--marine);font:800 40px/1 var(--fc);letter-spacing:.03em}   /* v194 : pastille de marque MasbetSpot (fond doré) */
 .tickT .sep{display:inline-block;margin:0 36px;padding:7px 16px;border-radius:8px;background:var(--or);color:var(--marine);font:800 30px/1 var(--fc);letter-spacing:.06em}
@@ -417,6 +417,10 @@ function chrono(){
    le bloc passe toutes les oq minutes (calé sur l'horloge, le même moment pour tous les cadres), ou tout de suite avec « Montrer maintenant » (om). */
 var DUR_OF=10000;
 function cleOf(){ return S.sp==='fs'?'off':'of'; }   /* v183 : liste des partenaires officiels propre au sport (Tikan = of, futsal = off) */
+/* v231 — le bandeau défilant s'arrête après N passages (chiffre dans tkopt : absent = 2, 0 = sans arrêt). S.tkon = numéro du lancement (1 à 99) : un nouveau numéro relance. */
+function tkMax(){ var x=/\d/.exec(S.tkopt||''); return x?+x[0]:2; }
+function tkEtat(sc){ var k=sc.__tk; if(!k||k.id!==S.tkon){ var f=''; if(AFF) try{ f=localStorage.getItem('masbet_tk_fini')||''; }catch(e){} k=sc.__tk={id:S.tkon,p:0,neuf:!!k,fini:!k&&f===String(S.tkon)}; } return k; }
+function tkActif(sc){ return !!(S.tkon&&S.tktxt)&&!(tkMax()&&tkEtat(sc).fini); }
 function clePa(){ return S.sp==='fs'?'paf':'pa'; }   /* v183 : noms du bandeau du bas propres au sport */
 function majSport(){ var pe=document.getElementById('pa'); if(pe) pe.value=(S[clePa()]||'').split('|').join('\n'); if(document.getElementById('ofl')) ofListe(); }   /* v183 : au changement de sport, affiche la bonne liste (noms du bas + partenaires officiels) */
 function officiels(){ return String(S[cleOf()]||'').split('|').map(function(x){ var t=x.split('~'); return {n:(t[0]||'').trim(), s:(t[1]||'').trim(), c:(t[2]||'').trim()}; }).filter(function(x){ return x.n; }).slice(0,7); }   /* v161 : 7 au plus */
@@ -548,12 +552,12 @@ function peindre(sc){
   of.classList.toggle('vu',oi>=0);
     /* v204 : « AVÈK SIPÒ » passe toutes les 5 min. v210 : on ne compte que le temps réellement affiché ; si un partenaire officiel, un but ou un carton passe devant, le défilé attend puis reprend au même nom */
     var PA_PER=300000, paDur=L.length*8000, paCy=Math.floor(maint/PA_PER), paS=sc.__pa||(sc.__pa={cy:-1,vu:0,der:0}); if(paS.cy!==paCy){ paS.cy=paCy; paS.vu=0; paS.der=0; }
-    var paWin=paS.vu<paDur&&!S.e&&!vuBut&&!vuMt&&!vuScorer&&!vuKart&&oi<0&&!(S.tkon&&S.tktxt);
+    var paWin=paS.vu<paDur&&!S.e&&!vuBut&&!vuMt&&!vuScorer&&!vuKart&&oi<0&&!tkActif(sc);
     if(paWin&&paS.der) paS.vu+=Math.min(2000,Math.max(0,maint-paS.der)); paS.der=paWin?maint:0;
-    pa.style.display= L.length&&paWin&&!(S.tkon&&S.tktxt)&&!S.e&&!vuBut&&!vuMt&&!vuScorer&&!vuKart&&oi<0? '':'none';   // v185 : le ticker (quand il a du contenu) prend la place du bandeau « AVÈK SIPÒ »
-  if(L.length&&!(S.tkon&&S.tktxt)){ var i=Math.min(L.length-1,Math.floor(paS.vu/8000)), sp=el(sc,'pan'); if(sp.textContent!==L[i]){ sp.classList.add('cache'); setTimeout(function(){ sp.textContent=L[i]; sp.classList.remove('cache'); }, sp.textContent?500:0); } }
+    pa.style.display= L.length&&paWin&&!tkActif(sc)&&!S.e&&!vuBut&&!vuMt&&!vuScorer&&!vuKart&&oi<0? '':'none';   // v185 : le ticker (quand il a du contenu) prend la place du bandeau « AVÈK SIPÒ »
+  if(L.length&&!tkActif(sc)){ var i=Math.min(L.length-1,Math.floor(paS.vu/8000)), sp=el(sc,'pan'); if(sp.textContent!==L[i]){ sp.classList.add('cache'); setTimeout(function(){ sp.textContent=L[i]; sp.classList.remove('cache'); }, sp.textContent?500:0); } }
   // v185 : bandeau défilant (ticker) — classement, résultats, buteurs, annonce
-  var tk=el(sc,'tick'), tkVu= S.tkon && S.tktxt && !S.e && !vuBut && !vuMt && !vuScorer && !vuKart && oi<0;
+  var tk=el(sc,'tick'), tkVu= tkActif(sc) && !S.e && !vuBut && !vuMt && !vuScorer && !vuKart && oi<0;
   tk.classList.toggle('vu', !!tkVu);
   if(tkVu){ var tt=el(sc,'tickt');
     if(tt.dataset.k!==S.tktxt){ tt.dataset.k=S.tktxt;
@@ -561,7 +565,11 @@ function peindre(sc){
       var un=its.map(function(x){ if(x==='MasbetSpot') return '<span class="brand">MasbetSpot</span>';   /* v194 : pastille de marque */ var p=x.indexOf('::'); return p>0? '<span class="lab">'+echM(x.slice(0,p))+'</span>'+echM(x.slice(p+2)) : echM(x); }).join('<span class="sep">★</span>');
       tt.innerHTML='<span style="padding-right:80px">'+un+'</span><span style="padding-right:80px">'+un+'</span>'; }
     var pxs=({64:75,48:110,34:160,22:240})[S.tkspd]||160, larg=tt.offsetWidth/2;   // v217 : vitesse en pixels par seconde, la même quelle que soit la longueur du texte (avant : durée fixe, donc un texte long allait très vite)
-    if(larg>0){ var dur=Math.max(6,Math.round(larg/pxs)); if(tt.dataset.sp!=dur){ tt.dataset.sp=dur; tt.style.animationDuration=dur+'s'; } } }
+    if(larg>0){ var dur=Math.max(6,Math.round(larg/pxs)); var ks=tkEtat(sc), an=tt.getAnimations?tt.getAnimations()[0]:null;
+      if(tt.dataset.sp!=dur){ tt.dataset.sp=dur; tt.style.animationDuration=dur+'s'; an=tt.getAnimations?tt.getAnimations()[0]:null; if(an) an.currentTime=ks.p*dur*1000; }   // v231 : le texte change de longueur → on garde l'avancement
+      if(an){ if(ks.neuf){ ks.neuf=false; an.currentTime=0; } ks.p=(an.currentTime||0)/(dur*1000); var nm=tkMax(), ni=nm?String(nm):'infinite'; if(tt.style.animationIterationCount!==ni) tt.style.animationIterationCount=ni;
+        if(tt.lastChild) tt.lastChild.style.visibility= nm&&ks.p>=nm-1?'hidden':'';   // dernier passage : rien derrière
+        if(nm&&ks.p>=nm){ ks.fini=true; tk.classList.remove('vu'); if(AFF) try{ localStorage.setItem('masbet_tk_fini',String(S.tkon)); }catch(e){} } } } }
   // v221 : classement à l'écran, deux groupes à la fois ; le but, le buteur, le carton et l'annonce de la mi-temps passent devant
   var kl=el(sc,'kl'), kp=klPages(), kd=Math.max(5,S.kld||12)*1000, ka=0;
   if(S.klt!==KL.t){ KL.t=S.klt; KL.debut=S.klt&&Math.abs(maint/1000-S.klt)<30? maint : 0; }   // heure d'arrivée sur CET appareil : une petite différence d'horloge ne gêne pas
@@ -681,10 +689,13 @@ R.innerHTML='<div class="reg">'+
    '<p class="note" id="bmi" aria-live="polite">Il faut un match chargé et le nom du buteur choisi. La liste part toute seule.</p></div>'+
   '<div class="c"><h2>📜 Bandeau défilant (ticker)</h2><div class="choix" id="tkz"></div>'+
    '<div class="lig" style="margin-top:10px;flex-wrap:wrap"><label class="tkopt"><input type="checkbox" id="tkR"> Résultats</label><label class="tkopt"><input type="checkbox" id="tkK"> Classement</label><label class="tkopt"><input type="checkbox" id="tkB"> Buteurs</label><label class="tkopt"><input type="checkbox" id="tkF"> Phase finale</label></div>'+
-   '<textarea id="tkmsg" maxlength="280" placeholder="Annonce à faire défiler (facultatif) — ex. Grande finale le 31 décembre à Kafou Kalewès"></textarea>'+
+   '<textarea id="tkmsg" maxlength="280" placeholder="Votre message. Plusieurs messages : un par ligne."></textarea>'+
    '<div class="lig"><span style="flex:1">Vitesse</span><select id="tkspd"><option value="64">Très lent</option><option value="48">Lent</option><option value="34">Normal</option><option value="22">Rapide</option></select></div>'+
+   '<div class="lig"><span style="flex:1">Disparaît après</span><select id="tkn"><option value="1">1 passage</option><option value="2">2 passages</option><option value="3">3 passages</option><option value="5">5 passages</option><option value="0">jamais (sans arrêt)</option></select></div>'+
+   '<div class="lig"><button type="button" id="tkseul" style="flex:1">📣 Montrer le message seul</button></div>'+
+   '<div class="lig"><button type="button" id="tkrel" style="flex:1">▶ Relancer le bandeau</button></div>'+
    '<div class="lig"><button type="button" class="p" id="tkupd" style="flex:1">↻ Mettre à jour (classement, buteurs…)</button></div>'+
-   '<p class="note" id="tknote">Le <b>classement</b>, les <b>résultats</b> et les <b>buteurs</b> viennent du championnat chargé (sélecteur « ⚽ Charger un match » ou, à défaut, celui dont le nom correspond à la compétition). L’<b>annonce</b> passe en premier. Après avoir saisi des buts, appuyez sur « Mettre à jour » pour rafraîchir les chiffres. Le ticker remplace le bandeau « AVÈK SIPÒ » tant qu’il est activé.</p></div>'+
+   '<p class="note" id="tknote">Le <b>classement</b>, les <b>résultats</b> et les <b>buteurs</b> viennent du championnat chargé (sélecteur « ⚽ Charger un match » ou, à défaut, celui dont le nom correspond à la compétition). L’<b>annonce</b> passe en premier. Après avoir saisi des buts, appuyez sur « Mettre à jour » pour rafraîchir les chiffres. Le ticker remplace le bandeau « AVÈK SIPÒ » tant qu’il défile. Après le dernier passage, il disparaît ; « Relancer » le fait revenir.</p></div>'+
  '</div></div>';
 
 var ap=document.getElementById('ap'), sc=scene(), w=document.createElement('div'); w.className='mise'; w.appendChild(sc); ap.appendChild(w);
@@ -739,7 +750,7 @@ function sectionCh(ch, opt){ var items=[], sig=function(n){ return tkClean(((ch.
   if(opt.indexOf('b')>=0){ var B=(ch.buteurs||[]).slice(0,8);
     if(B.length) items.push('BITÈ YO::'+B.map(function(x){ return tkClean(x.nom)+' '+x.buts; }).join('   ·   ')); }
   return items; }
-function construireTicker(){ var opt=S.tkopt||'rkb', items=[];
+function construireTicker(){ var opt=S.tkopt==null?'rkb':S.tkopt, items=[];   /* v231 : tout décoché = le message seul (avant : toutes les listes revenaient) */
   var msg=tkClean(S.tkmsg); if(msg) items.push('📣::'+msg);
   var chs=(LDATA&&LDATA.championnats)||[];
   var enCours=chs.filter(chEnCours);                                       /* v202 : seulement les championnats pas terminés */
@@ -752,14 +763,18 @@ function construireTicker(){ var opt=S.tkopt||'rkb', items=[];
     } });
   if(items.length) items.unshift('MasbetSpot');   /* v193/v194 : pastille de marque en tête */
   S.tktxt=items.join('|'); }
+function tkLance(){ var d=0; try{ d=+localStorage.getItem('masbet_tk_no')||0; }catch(e){} S.tkon=Math.max(+S.tkon||0,d)%99+1; try{ localStorage.setItem('masbet_tk_no',S.tkon); }catch(e){} construireTicker(); maj(); }   // v231
 function tkUI(){ if(!$('tkz')) return;
-  var z=$('tkz'); z.innerHTML=''; [[1,'🟢 Activé'],[0,'⚪ Désactivé']].forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.textContent=o[1]; b.className=(S.tkon?1:0)===o[0]?'on':''; b.onclick=function(){ S.tkon=o[0]; if(S.tkon) construireTicker(); maj(); }; z.appendChild(b); });
-  if($('tkR')){ $('tkR').checked=(S.tkopt||'').indexOf('r')>=0; $('tkK').checked=(S.tkopt||'').indexOf('k')>=0; $('tkB').checked=(S.tkopt||'').indexOf('b')>=0; if($('tkF')) $('tkF').checked=(S.tkopt||'').indexOf('f')>=0; $('tkspd').value=String(S.tkspd||34);
+  var z=$('tkz'); z.innerHTML=''; [[1,'🟢 Activé'],[0,'⚪ Désactivé']].forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.textContent=o[1]; b.className=(S.tkon?1:0)===o[0]?'on':''; b.onclick=function(){ if(o[0]) tkLance(); else { S.tkon=0; maj(); } tkUI(); }; z.appendChild(b); });
+  if($('tkR')){ $('tkR').checked=(S.tkopt||'').indexOf('r')>=0; $('tkK').checked=(S.tkopt||'').indexOf('k')>=0; $('tkB').checked=(S.tkopt||'').indexOf('b')>=0; if($('tkF')) $('tkF').checked=(S.tkopt||'').indexOf('f')>=0; $('tkspd').value=String(S.tkspd||34); $('tkn').value=String(tkMax());
     var ta=$('tkmsg'); if(ta && document.activeElement!==ta && ta.value!==(S.tkmsg||'')) ta.value=S.tkmsg||''; } }
 if($('tkmsg')){
-  $('tkmsg').value=S.tkmsg||''; $('tkmsg').addEventListener('input',function(){ S.tkmsg=this.value; construireTicker(); maj(); });
+  $('tkmsg').value=S.tkmsg||''; $('tkmsg').addEventListener('input',function(){ S.tkmsg=this.value.trim().replace(/\s*\n\s*/g,' ★ '); construireTicker(); maj(); });
   ['tkR:r','tkK:k','tkB:b','tkF:f'].forEach(function(p){ var id=p.split(':')[0], f=p.split(':')[1]; if(!$(id)) return; $(id).addEventListener('change',function(){ var o=(S.tkopt||'').replace(f,''); if(this.checked) o+=f; S.tkopt=o; construireTicker(); maj(); }); });
   $('tkspd').addEventListener('change',function(){ S.tkspd=parseInt(this.value,10)||34; maj(); });
+  $('tkn').addEventListener('change',function(){ S.tkopt=(S.tkopt||'').replace(/\d/g,'')+this.value; if(S.tkon) tkLance(); else maj(); });
+  $('tkseul').onclick=function(){ if(!tkClean(S.tkmsg)){ $('tknote').textContent='⚠ Écrivez d’abord le message dans la case.'; return; } S.tkopt=String(tkMax()); tkLance(); tkUI(); $('tknote').textContent='📣 Message seul à l’écran'+(tkMax()?' pour '+tkMax()+' passage'+(tkMax()>1?'s':''):'')+'. Pour remettre les résultats ou le classement, cochez-les.'; };
+  $('tkrel').onclick=function(){ tkLance(); tkUI(); $('tknote').textContent= S.tktxt?'▶ Bandeau relancé'+(tkMax()?' pour '+tkMax()+' passage'+(tkMax()>1?'s':''):'')+'.':'⚠ Rien à faire défiler : écrivez une annonce ou cochez une liste.'; };
   $('tkupd').onclick=function(){ LMATT=0; chargerListeMatchs(); construireTicker(); maj(); $('tknote').textContent='↻ Mise à jour demandée. Les chiffres se rafraîchissent dès que les données arrivent.'; };
 }
 /* v221 — classement à l'écran : boutons par groupe de deux */
