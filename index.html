@@ -227,17 +227,18 @@ var NOUVO_TEL=(function(){ try{ return !localStorage.getItem('masbet_appareil')&
   .lkm .trow .ts small{font-size:11px;font-weight:700;color:var(--muted)}
   .lkm .buts{margin-top:12px;background:#f6f8fc;border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:12.5px;color:#334155;display:grid;gap:5px}
   .lkm .buts .bdg{min-width:28px;height:17px;font-size:9.5px;margin-right:4px;vertical-align:1px}
-  /* v195 : buteurs en 3 colonnes (gauche · ⚽ · droite) */
-  .lkm .buts .gsum{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:7px 12px}
-  .lkm .buts .gcol{display:flex;flex-direction:column;gap:4px;min-width:0}
-  .lkm .buts .gcd{align-items:flex-end;text-align:right}
-  .lkm .buts .gce{align-items:flex-start;text-align:left}
-  .lkm .buts .ghd{margin-bottom:2px}
-  .lkm .buts .gl{font-size:13px;line-height:1.25;overflow-wrap:anywhere}
-  .lkm .buts .gn{font-weight:700;color:#1f2a44}
-  .lkm .buts .gm{color:var(--muted);font-weight:700}
-  .lkm .buts .gball{align-self:flex-start;font-size:18px;line-height:1.15;padding-top:2px}
-  .lkm .buts .gcards{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:2px;padding-top:8px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted)}
+  /* v234 : fil du match (gauche · minute · droite), une partie par mi-temps */
+  .lkm .buts .fl{display:grid;grid-template-columns:1fr 54px 1fr;align-items:center;gap:6px;font-size:13px;line-height:1.25}
+  .lkm .buts .fd,.lkm .buts .fe{display:flex;align-items:center;gap:6px;min-width:0}
+  .lkm .buts .fd{justify-content:flex-end;text-align:right}
+  .lkm .buts .fl i{font-style:normal;flex:none}
+  .lkm .buts .fh .bdg{margin:0}
+  .lkm .buts .gn{font-weight:700;color:#1f2a44;overflow-wrap:anywhere;min-width:0}
+  .lkm .buts .gn.ck{font-weight:600;color:var(--muted)}
+  .lkm .buts .fm{justify-self:center;min-width:34px;padding:2px 6px;border-radius:999px;background:#fff;border:1px solid var(--line);text-align:center;font-size:12px;font-weight:800;color:var(--navy);white-space:nowrap}
+  .lkm .buts .ft{display:flex;align-items:center;gap:8px;margin:4px 0 1px;font-size:11px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;color:var(--muted)}
+  .lkm .buts .ft:before,.lkm .buts .ft:after{content:"";flex:1;border-top:1px solid var(--line)}
+  .lkm .buts .ft b{color:var(--navy);margin-left:4px}
   .lkm.dir{border-color:#f4c9c9;box-shadow:0 2px 12px rgba(214,40,40,.1)}
   .lkm .lieu{font-size:12px;color:var(--muted);margin-top:8px}
   .lkm .reac{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
@@ -2449,23 +2450,20 @@ function lokButs(c,m){
     m.dir.ev.forEach(function(x){ if(x.t==='but'){ if(corr) return; var s=(x.c==='d'?'d':'e'); if(x.x==='csc') s=(s==='d'?'e':'d'); (s==='d'?gd:ge).push({n:x.n,m:x.m,x:x.x}); } else cards.push({c:x.c,t:x.t,n:x.n,m:x.m}); });
   } else if(m.b&&!corr){ (m.b.d||[]).forEach(function(x){ (x.t==='csc'?ge:gd).push({n:x.n,m:x.m,x:x.t}); }); (m.b.e||[]).forEach(function(x){ (x.t==='csc'?gd:ge).push({n:x.n,m:x.m,x:x.t}); }); }
   if(!gd.length&&!ge.length&&!cards.length) return '';
-  var col=function(l,team){
-    var norm={}, no=[], ent=[];
-    l.forEach(function(x){ var nom=x.n||AL('Gòl','But'); if(x.x==='csc'){ ent.push({k:'c',n:nom,m:x.m,key:mval(x.m)}); return; } if(!norm[nom]){ norm[nom]={n:nom,g:[]}; no.push(nom); } norm[nom].g.push({m:x.m,pen:x.x==='pen'}); });
-    no.forEach(function(nom){ var p=norm[nom]; ent.push({k:'p',p:p,key:Math.min.apply(null,p.g.map(function(gg){ return mval(gg.m); }))}); });
-    if(!ent.length) return '';
-    ent.sort(function(a,b){ return a.key-b.key; });   // v199 : buteurs d'une colonne en ordre chronologique (premier but en haut)
-    var ligne=function(nom,info){ return '<div class="gl"><span class="gn">'+esc(nom)+'</span>'+(info?' <span class="gm">'+info+'</span>':'')+'</div>'; };
-    var html=ent.map(function(en){
-      if(en.k==='c') return ligne(en.n,(en.m!=null&&en.m!==''?esc(en.m+"'")+' ':'')+'('+AL('kont kan','csc')+')');
-      var p=en.p, known=p.g.filter(function(gg){ return gg.m!=null&&gg.m!==''; }).sort(function(a,b){ return mval(a.m)-mval(b.m); }), unk=p.g.length-known.length, info;
-      if(known.length){ info=known.map(function(gg){ return esc(gg.m+"'")+(gg.pen?' ('+AL('pen','pén.')+')':''); }).join(', ')+(unk?' (+'+unk+')':''); }
-      else { info = p.g.length>1 ? '('+p.g.length+')' : (p.g[0].pen?'('+AL('pen','pén.')+')':''); }
-      return ligne(p.n,info); }).join('');
-    return '<div class="ghd">'+bdg(c,team)+'</div>'+html; };
-  var out='<div class="gsum"><div class="gcol gcd">'+col(gd,m.d)+'</div><div class="gball">⚽</div><div class="gcol gce">'+col(ge,m.e)+'</div></div>';
-  if(cards.length){ cards.sort(function(a,b){ return mval(a.m)-mval(b.m); });
-    out+='<div class="gcards">'+cards.map(function(x){ return '<span>'+({jaune:'🟨',rouge:'🟥'}[x.t]||'🟨')+' '+(x.m!=null&&x.m!==''?esc(x.m)+"' ":'')+esc(x.n||'')+' '+bdg(c,x.c==='d'?m.d:m.e)+'</span>'; }).join('')+'</div>'; }
+  /* v234 : fil du match, 1re et 2e mi-temps séparées. Durée d'une période : celle du match (dir.mi), sinon 25 (Tikan), 20 (futsal) ou 45. « 25+2 » reste en 1re mi-temps. */
+  var mi=Number((m.dir||{}).mi)||(c.tk?25:/futsal|basket/i.test(c.sport||'')?20:45), L=[];
+  gd.forEach(function(x){ L.push({k:'b',c:'d',n:x.n,m:x.m,x:x.x}); }); ge.forEach(function(x){ L.push({k:'b',c:'e',n:x.n,m:x.m,x:x.x}); }); cards.forEach(function(x){ L.push({k:x.t,c:x.c==='e'?'e':'d',n:x.n,m:x.m}); });
+  var P={1:[],2:[],0:[]}; L.forEach(function(x,i){ x.i=i; var a=x.m==null||x.m===''?NaN:parseInt(x.m,10); P[isNaN(a)?0:a<=mi?1:2].push(x); });
+  [1,2].forEach(function(k){ P[k].sort(function(a,b){ return mval(a.m)-mval(b.m)||a.i-b.i; }); });
+  var li=function(x){ var ic=x.k==='b'?'⚽':x.k==='rouge'?'🟥':'🟨', nom='<span class="gn'+(x.k==='b'?'':' ck')+'">'+esc(x.n&&x.n!=='?'?x.n:x.k==='b'?AL('Gòl','But'):'')+(x.x==='pen'?' <small>('+AL('pen','pén.')+')</small>':x.x==='csc'?' <small>('+AL('kont kan','csc')+')</small>':'')+'</span>', b=nom?(x.c==='d'?nom+'<i>'+ic+'</i>':'<i>'+ic+'</i>'+nom):'';
+    return '<div class="fl"><div class="fd">'+(x.c==='d'?b:'')+'</div><span class="fm">'+(x.m!=null&&x.m!==''?esc(x.m)+"'":'–')+'</span><div class="fe">'+(x.c==='e'?b:'')+'</div></div>'; };
+  var tit=function(t){ return '<div class="ft"><span>'+t+'</span></div>'; };
+  // score à la pause : affiché seulement s'il est sûr (chaque but a sa minute) et si la 1re mi-temps est finie
+  var nb=function(l,k){ return l.filter(function(x){ return x.k==='b'&&x.c===k; }).length; }, fin1=m.st==='FINI'||(m.dir&&m.dir.per!=='1'), sur=!nb(P[0],'d')&&!nb(P[0],'e')&&nb(L,'d')===Number(m.bd||0)&&nb(L,'e')===Number(m.be||0);
+  var out='<div class="fl fh"><div class="fd">'+bdg(c,m.d)+'</div><span></span><div class="fe">'+bdg(c,m.e)+'</div></div>';
+  if(P[1].length||P[2].length) out+=tit(AL('1ye mitan','1re mi-temps')+(fin1&&sur?' <b>'+nb(P[1],'d')+' – '+nb(P[1],'e')+'</b>':''))+P[1].map(li).join('');
+  if(P[2].length) out+=tit(AL('2yèm mitan','2e mi-temps'))+P[2].map(li).join('');
+  if(P[0].length) out+=(P[1].length||P[2].length?tit(AL('San minit','Sans minute')):'')+P[0].map(li).join('');
   return '<div class="buts">'+out+'</div>';
 }
 function lokTkLien(c){ var id=c&&c.id?'?c='+encodeURIComponent(c.id):''; var lg=LANG==='fr'?(id?'&':'?')+'lang=fr':''; return '<a style="display:flex;align-items:center;justify-content:space-between;gap:10px;text-decoration:none;margin:12px 0 4px;font-size:14.5px;font-weight:800;padding:14px 16px;border-radius:14px;color:#fff;background:linear-gradient(135deg,var(--navy),var(--gold));box-shadow:0 8px 20px rgba(6,182,212,.25)" href="/tikan/chanpyona'+id+lg+'"><span>📊 '+AL('Klasman, estatistik, faz final','Classement, statistiques, phase finale')+'</span><span>›</span></a>'; }

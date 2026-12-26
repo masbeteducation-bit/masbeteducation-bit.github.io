@@ -392,7 +392,7 @@ function logoDe(n){ var k=cleNom(n); if(!k) return '';
   return LOGOS[k]||''; }
 function poserImg(im,src){ if(!src){ im.style.display='none'; im.removeAttribute('src'); return; } if(im.getAttribute('src')!==src) im.setAttribute('src',src); im.style.display='block'; }
 /* annonce du but : affichée 8 s à partir du moment où ce cadre voit le nouveau but */
-var BUT={gs:0,debut:0}, DUR_BUT=10000, MT={t:0,debut:0}, DUR_MT=12000, DUR_SCO=7000;   // v189 : cartouche du buteur 7 s   // v145 : annonce de la mi-temps 12 s
+var BUT={gs:0,debut:0}, DUR_BUT=10000, MT={t:0,debut:0}, DUR_MT=12000, DUR_SCO=7000, CAP={t:0,debut:0}, KAR={t:0,recu:0,debut:0};   // v189 : cartouche du buteur 7 s   // v145 : annonce de la mi-temps 12 s
 function pastille(n,c){ var t=initiales(n), col=/^#[0-9a-fA-F]{6}$/.test(c)?c:'#14244f';
   var r=parseInt(col.substr(1,2),16),g=parseInt(col.substr(3,2),16),bl=parseInt(col.substr(5,2),16), clair=(r*299+g*587+bl*114)/1000>160;
   var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="'+col+'" stroke="#ffffff" stroke-width="6"/><text x="50" y="50" dy=".35em" text-anchor="middle" font-family="Anton,Impact,Arial Black,sans-serif" font-size="'+(t.length>1?40:50)+'" fill="'+(clair?'#0b1633':'#ffffff')+'">'+t.replace(/[<&>"]/g,'')+'</text></svg>';
@@ -491,7 +491,10 @@ function peindre(sc){
   var maint=Date.now(), bu=el(sc,'but');
   if(S.gs&&S.gs!==BUT.gs){ BUT.gs=S.gs; BUT.debut= (maint/1000-S.gs)<12? maint : 0; }   // cadre (re)chargé plus tard : pas d'annonce périmée
   // v189 : cartouche du buteur — dès qu'on a choisi le buteur (gbt), il remplace le flash « GÒL »
-  var capAge= (S.gbt&&S.gbt>=S.gs)? (maint/1000 - S.gbt) : 1e9, capStarted= capAge>=-2 && capAge<DUR_BUT/1000 && !!S.gbut;
+  // v232 : les 7 s partent de l'arrivée sur CET appareil (avant : de l'heure du téléphone, donc un réseau lent ou une horloge décalée raccourcissait ou supprimait l'annonce)
+  if((S.gbt||0)!==CAP.t){ CAP.t=S.gbt||0; CAP.debut=CAP.t&&Math.abs(maint/1000-CAP.t)<45? maint : 0; }
+  if((S.kt||0)!==KAR.t){ KAR.t=S.kt||0; KAR.debut=0; KAR.recu=KAR.t&&Math.abs(maint/1000-KAR.t)<45? maint : 0; }
+  var capAge= (CAP.debut&&S.gbt>=S.gs)? (maint-CAP.debut)/1000 : 1e9, capStarted= capAge<DUR_BUT/1000 && !!S.gbut;
   if(capStarted) BUT.debut=0;   // v210 : une fois le nom du buteur affiché, « GÒL » ne repart plus après
   var vuBut= !!BUT.debut && maint-BUT.debut<DUR_BUT && !S.e && (S.gt==='a'||S.gt==='b') && !(S.p==='mt'&&S.t>=S.gs) && !capStarted;   // la mi-temps sifflée après le but passe devant ; le cartouche buteur passe devant
   if(vuBut){ var A=S.gt==='a', nm=A?S.na:S.nb, lg=A?LA:LB, bl=el(sc,'bl');
@@ -532,7 +535,9 @@ function peindre(sc){
       if(lgs){ var _im=document.createElement('img'); _im.src=lgs; _im.alt=''; scl.appendChild(_im); } else { var _bb=document.createElement('b'); _bb.style.background=As?S.ca:S.cb; _bb.textContent=initiales(As?S.na:S.nb); scl.appendChild(_bb); } } }
   sco.classList.toggle('vu',vuScorer);
   // v190 : bandeau carton (nom + minute + écusson), 7 s ; les buts passent devant
-  var kar=el(sc,'kar'), kAge= S.kt? (maint/1000 - S.kt) : 1e9, vuKart= !!S.kart && kAge>=-2 && kAge<DUR_SCO/1000 && !S.e && !vuMt && !vuBut && !vuScorer;
+  var kar=el(sc,'kar'), kLib= !!S.kart && !S.e && !vuMt && !vuBut && !vuScorer;
+  if(kLib&&KAR.recu&&!KAR.debut&&maint-KAR.recu<60000) KAR.debut=maint;   // v232 : si un but passe devant, le carton attend puis a ses 7 s
+  var vuKart= kLib && !!KAR.debut && maint-KAR.debut<DUR_SCO;
   if(vuKart){ var Ak=S.ke==='a', lgk=Ak?LA:LB, kcl=el(sc,'kcl'), jon=S.kty==='jaune';
     var klab=el(sc,'klab'); klab.textContent= jon?'🟨 Katon jòn':'🟥 Katon wouj'; klab.className='karLab '+(jon?'j':'r');
     el(sc,'kcn').textContent=S.kart;
@@ -695,7 +700,7 @@ R.innerHTML='<div class="reg">'+
    '<div class="lig"><button type="button" id="tkseul" style="flex:1">📣 Montrer le message seul</button></div>'+
    '<div class="lig"><button type="button" id="tkrel" style="flex:1">▶ Relancer le bandeau</button></div>'+
    '<div class="lig"><button type="button" class="p" id="tkupd" style="flex:1">↻ Mettre à jour (classement, buteurs…)</button></div>'+
-   '<p class="note" id="tknote">Le <b>classement</b>, les <b>résultats</b> et les <b>buteurs</b> viennent du championnat chargé (sélecteur « ⚽ Charger un match » ou, à défaut, celui dont le nom correspond à la compétition). L’<b>annonce</b> passe en premier. Après avoir saisi des buts, appuyez sur « Mettre à jour » pour rafraîchir les chiffres. Le ticker remplace le bandeau « AVÈK SIPÒ » tant qu’il défile. Après le dernier passage, il disparaît ; « Relancer » le fait revenir.</p></div>'+
+   '<p class="note" id="tknote">Le <b>classement</b>, les <b>résultats</b> et les <b>buteurs</b> viennent du championnat chargé (sélecteur « ⚽ Charger un match » ou, à défaut, celui dont le nom correspond à la compétition). L’<b>annonce</b> passe en premier. En <b>phase finale</b>, les résultats et le classement des groupes ne passent plus. Après avoir saisi des buts, appuyez sur « Mettre à jour » pour rafraîchir les chiffres. Le ticker remplace le bandeau « AVÈK SIPÒ » tant qu’il défile. Après le dernier passage, il disparaît ; « Relancer » le fait revenir.</p></div>'+
  '</div></div>';
 
 var ap=document.getElementById('ap'), sc=scene(), w=document.createElement('div'); w.className='mise'; w.appendChild(sc); ap.appendChild(w);
@@ -736,8 +741,12 @@ function chADirect(ch){ return !!(ch && (ch.matchs||[]).some(function(m){ return
 /* v202 : construit les items d'UN championnat (sans en-tête) ; vide si pas de stats */
 /* v226 : victoire par forfait — note du match « FORFE:d » ou « FORFE:e » (d/e = l'équipe qui est forfait) */
 function forfe(m){ var x=/^FORFE:([de])$/.exec(String((m&&m.note)||'')); return x&&m.st==='FINI'?x[1]:''; }
-function sectionCh(ch, opt){ var items=[], sig=function(n){ return tkClean(((ch.equipes||{})[n]||{}).s||n); };
-  if(opt.indexOf('r')>=0){ var fin=(ch.matchs||[]).filter(function(m){ return m.st==='FINI'&&m.bd!=null&&m.be!=null; }).slice(-6);
+/* v233 : un championnat est en phase finale quand il a des matchs à élimination directe et que les groupes sont finis (ou qu'un de ces matchs a commencé) */
+function chFinale(ch){ var M=(ch&&ch.matchs)||[], ko=M.filter(function(m){ return m.ko; }); return ko.length>0&&(!M.some(function(m){ return !m.ko&&m.st!=='FINI'; })||ko.some(function(m){ return m.st==='FINI'||m.st==='DIREK'; })); }
+function sectionCh(ch, opt){ var pf=chFinale(ch); if(pf) opt=opt.replace('k','');   /* v233 : plus de classement des groupes en phase finale */
+  if(pf&&opt.indexOf('f')>=0) opt=opt.replace('r','');   /* « Phase finale » donne déjà ces résultats */
+   var items=[], sig=function(n){ return tkClean(((ch.equipes||{})[n]||{}).s||n); };
+  if(opt.indexOf('r')>=0){ var fin=(ch.matchs||[]).filter(function(m){ return m.st==='FINI'&&m.bd!=null&&m.be!=null&&(!pf||m.ko); }).slice(-6);
     if(fin.length) items.push('REZILTA::'+fin.map(function(m){ return tkClean(m.d)+' '+m.bd+'-'+m.be+' '+tkClean(m.e)+(forfe(m)?' (fòfè)':''); }).join('   •   ')); }
   if(opt.indexOf('k')>=0){ (ch.klasman||[]).filter(function(g){ return g.lignes&&g.lignes.length; }).forEach(function(g){
     var gn=g.groupe&&!/^fi$/i.test(g.groupe)? ('GWOUP '+String(g.groupe).toUpperCase()) : 'KLASMAN';
