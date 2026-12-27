@@ -33,8 +33,8 @@ function json(obj, status) {
 // "Artiste - Titre.mp3" -> {t:"Titre", a:"Artiste"} ; sinon tout = titre
 function infos(nom) {
   var base = nom.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').trim();
-  // v212 : titres plus propres — « 01 Bo Dlo a », « 03-Bezwen », « Copy of … », « - Track » (un nombre sans zéro devant est gardé)
-  var propre = base.replace(/^copy of\s+/i, '').replace(/^0\d\s*[-.)]?\s*(?=\D)/, '').replace(/^[-\s]+/, '').trim();
+  // v212 : titres plus propres — « 01 Bo Dlo a », « 03-Bezwen », « Copy of … », « - Track » (un nombre sans zéro devant est gardé) ; v237 : « 008. Dvorak », « 100. Bach »
+  var propre = base.replace(/^copy of\s+/i, '').replace(/^(?:\d{1,3}\s*[.)]\s+|0\d{1,2}\s*[-.)]?\s*)(?=\D)/, '').replace(/^[-\s]+/, '').trim();
   if (propre) base = propre;
   var m = base.split(/\s+-\s+/);
   if (m.length >= 2) return { t: m.slice(1).join(' - ').trim(), a: m[0].trim() };

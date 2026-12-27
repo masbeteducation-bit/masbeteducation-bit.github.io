@@ -1016,9 +1016,7 @@ var b=document.getElementById('bKont');if(b&&k){var s=document.createElement('sp
     <p class="rpArt" id="rpArt"></p>
     <div class="rpMsg hidden" id="rpMsg"></div>
     <div class="rpCtrl">
-      <button type="button" class="rpSkip" aria-label="Précédent" onclick="radioSkip(-1)"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14L9.5 12z"/></svg></button>
       <button type="button" class="rpPlay" id="rpPlay" aria-label="Lecture" onclick="radioToggle()"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
-      <button type="button" class="rpSkip" aria-label="Suivant" onclick="radioSkip(1)"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M15.5 5H18v14h-2.5zM5 5v14l9.5-7z"/></svg></button>
     </div>
     <p class="rpNext" id="rpNext"></p>
     <div class="rpVol"><span aria-hidden="true" class="rpHp"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z"/></svg></span><input type="range" id="rpVol" min="0" max="100" value="100" aria-label="Volume" oninput="radioVol(this.value)"><span aria-hidden="true" class="rpHp"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z"/><path d="M15 8.5a5 5 0 0 1 0 7M17.8 5.7a9 9 0 0 1 0 12.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></div>
@@ -4056,17 +4054,12 @@ setTimeout(klochAkey,2500); setInterval(klochAkey,120000); document.addEventList
   function play(){
     if(grilleVide()){ ouvrir(true); return; }
     if(!RD.audio.src){ jouer(); return; }
+    if(RD.audio.paused&&RD.tPause&&Date.now()-RD.tPause>3000){ RD.tPause=0; jouer(); return; }   // v238 : après une pause, on revient au direct (même morceau que les autres auditeurs)
     var p=RD.audio.play(); if(p&&p.catch) p.catch(function(){});
   }
   function pause(){ try{ RD.audio.pause(); }catch(e){} }
   function toggle(){ if(RD.playing) pause(); else play(); }
   function arreter(){ RD.essai=(RD.essai||0)+1; RD.charge=false; pause(); oublierPret(); try{ RD.audio.removeAttribute('src'); RD.audio.load(); }catch(e){} RD.started=false; RD.i=-1; RD.bloc=''; document.body.classList.remove('radioOn'); ouvrir(false); }
-  function skip(dir){
-    var bloc=blocById(RD.bloc)||blocActuel();
-    RD.started=true; document.body.classList.add('radioOn');
-    chargerPistes(bloc,function(ps){ var n=ps.length; if(!n){ return; }
-      RD.essai=(RD.essai||0)+1; RD.erreurs=0; demarrer(bloc,((RD.i<0?0:RD.i)+dir+n)%n,0); });
-  }
   function vol(v){ v=Math.max(0,Math.min(100,v|0)); try{ RD.audio.volume=v/100; }catch(e){} try{ localStorage.setItem('masbet_radio_vol',v); }catch(e){} var s=$('rpVol'); if(s&&+s.value!==v) s.value=v; }
 
   // ---------- Panneau plein écran ----------
@@ -4141,7 +4134,7 @@ setTimeout(klochAkey,2500); setInterval(klochAkey,120000); document.addEventList
       sur('loadedmetadata', onMeta);
       sur('play', function(){ RD.playing=true; majUI(); });
       sur('playing', function(){ RD.playing=true; majUI(); });
-      sur('pause', function(){ if(a.ended) return; RD.playing=false; majUI(); });
+      sur('pause', function(){ if(a.ended) return; RD.playing=false; RD.tPause=Date.now(); majUI(); });
       sur('ended', finMorceau);
       sur('timeupdate', function(){ if(a.currentTime>1) RD.erreurs=0; preparer(); });
       sur('error', function(){ /* fichier illisible : on saute, 5 fois de suite au plus */
@@ -4152,8 +4145,8 @@ setTimeout(klochAkey,2500); setInterval(klochAkey,120000); document.addEventList
       try{
         navigator.mediaSession.setActionHandler('play', play);
         navigator.mediaSession.setActionHandler('pause', pause);
-        navigator.mediaSession.setActionHandler('nexttrack', function(){ skip(1); });
-        navigator.mediaSession.setActionHandler('previoustrack', function(){ skip(-1); });
+        navigator.mediaSession.setActionHandler('nexttrack', null);   // v238 : vraie radio, on ne change pas de morceau
+        navigator.mediaSession.setActionHandler('previoustrack', null);
       }catch(e){}
     }
     // Mettre la radio en pause si l'utilisateur lance la TV / un live (son concurrent)
@@ -4168,7 +4161,7 @@ setTimeout(klochAkey,2500); setInterval(klochAkey,120000); document.addEventList
 
   // Exposer pour les boutons (onclick)
   window.radioToggle=toggle; window.radioPlay=play; window.radioPause=pause;
-  window.radioArreter=arreter; window.radioSkip=skip; window.radioVol=vol;
+  window.radioArreter=arreter; window.radioVol=vol;
   window.radioPanneau=ouvrir;
 
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
