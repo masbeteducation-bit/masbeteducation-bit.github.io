@@ -146,7 +146,7 @@ function charger(){
 
 /* v226 : victoire par forfait — note du match « FORFE:d » ou « FORFE:e » (d/e = l'équipe qui est forfait) */
 function forfe(m){ var x=/^FORFE:([de])$/.exec(String((m&&m.note)||'')); return x&&m.st==='FINI'?x[1]:''; }
-function ligneMatch(m){
+function ligneMatch(m,avecDate){
   var fini=m.st==='FINI', dir=m.st==='DIREK', tab=fini&&m.td!=null&&m.te!=null&&m.bd===m.be;
   var gd=fini&&(m.bd>m.be||(tab&&m.td>m.te)), ge=fini&&(m.be>m.bd||(tab&&m.te>m.td));
   var l=function(n,s,g,t){ return '<div class="l'+(g?' g':'')+'">'+bdgL(n)+'<span class="n">'+esc(n)+'</span>'+(fini||dir?'<span class="s">'+esc(s)+(tab?' <small>('+esc(t)+')</small>':'')+'</span>':'')+'</div>'; };
@@ -154,7 +154,7 @@ function ligneMatch(m){
     var k=(m.k||[]).filter(function(x){ return x.c===c; }).map(function(x){ return (x.k==='R'?'🟥':x.k==='JJ'?'🟨🟨':'🟨')+' '+esc(x.n); });
     var t=o.map(function(n){ var mn=g[n].filter(Boolean), nb=g[n].length; return esc(n)+(mn.length===nb&&mn.length?' '+esc(mn.join(', ')):nb>1?' ('+nb+')':''); });
     return t.length||k.length?'<div>'+bdg(c==='d'?m.d:m.e)+(t.length?'⚽ '+t.join(' · '):'')+(t.length&&k.length?' · ':'')+k.join(' · ')+'</div>':''; };
-  var et=dir?'<b style="color:#d62828">● '+T('direk')+'</b>':fini?T('fini'):m.st==='RANVWAYE'?T('ranv'):heure(m.t);
+  var et=dir?'<b style="color:#d62828">● '+T('direk')+'</b>':fini?T('fini'):m.st==='RANVWAYE'?T('ranv'):(avecDate===true&&jour(m.t)?esc(jourTxt(jour(m.t)))+' · ':'')+heure(m.t);   /* v236 : date en phase finale */
   return '<div class="m"><div class="h"><span>'+esc(m.ko?m.phase:grNom((C.equipes[m.d]||{}).g||'')+(m.phase&&!/^faz gwoup$/i.test(m.phase)?' · '+m.phase:''))+'</span><span>'+et+'</span></div>'+
     l(m.d,m.bd,gd,m.td)+l(m.e,m.be,ge,m.te)+(forfe(m)?'<div class="ffe">🚫 <b>'+(LANG==='fr'?'Victoire par forfait':'Viktwa pa fòfè')+'</b> · '+esc(forfe(m)==='d'?m.d:m.e)+' '+(LANG==='fr'?'forfait':'te fòfè')+'</div>':'')+(fini||dir?'<div class="b">'+bl('d')+bl('e')+'</div>':'')+(m.lieu?'<div class="b">'+esc(m.lieu)+'</div>':'')+'</div>';
 }
@@ -167,13 +167,25 @@ function notes(g){ var n=[], L=g.lignes;
     i=j; } return n; }
 function grpMasc(){ return (C.klasman||[]).filter(function(g){ return g.lignes.length&&!/^fi$/i.test(g.groupe); }); }
 
-function vKlas(){
+/* v236 : qualifiés. 2 premiers par groupe ; avec 3 groupes, + les 2 meilleurs troisièmes (6 groupes : + 4) = 8 ou 16 équipes.
+   Dès que tout le 1er tour de la phase finale est connu, ce sont ces équipes-là qui font foi (le comité peut départager autrement). */
+function lokKal(c){ var G=(c.klasman||[]).filter(function(g){ return g.groupe&&!/^fi$/i.test(g.groupe)&&g.lignes&&g.lignes.length>2; }), n=G.length===3?2:G.length===6?4:0, q={}, E=c.equipes||{}, ko={}, nk=0;
+  (c.matchs||[]).forEach(function(m){ if(m.ko) [m.d,m.e].forEach(function(x){ if(E[x]&&!ko[x]){ ko[x]=1; nk++; } }); });
+  var T=n?G.map(function(g){ var x=g.lignes[2]; return {eq:x.eq,g:g.groupe,j:x.j,pts:x.pts,df:x.df,bp:x.bp}; }).sort(function(a,b){ return b.pts-a.pts||b.df-a.df||b.bp-a.bp||a.eq.localeCompare(b.eq); }):[];
+  var ega=n&&T[n-1].pts===T[n].pts&&T[n-1].df===T[n].df&&T[n-1].bp===T[n].bp, fin=!(c.matchs||[]).some(function(m){ return !m.ko&&m.st!=='FINI'; }), sur=n>0&&nk>=G.length*2+n;
+  if(sur) q=ko; else { (c.klasman||[]).forEach(function(g){ g.lignes.forEach(function(x,i){ if(i<2&&x.j>0) q[x.eq]=1; }); }); T.forEach(function(x,i){ if(i<n&&x.j>0&&!(ega&&x.pts===T[n].pts&&x.df===T[n].df&&x.bp===T[n].bp)) q[x.eq]=1; }); }
+  return {q:q,t:T,n:n,ega:ega&&!sur&&T[n].j>0,fin:fin||sur}; }
+function pwoMaj(){ var b=$('lPwo'); if(b) b.style.display=C&&!C.tk&&/futsal/i.test((C.sport||'')+' '+(C.nom||''))?'none':''; }   /* v236 : le protocole en ligne est celui du Tikan */
+function vKlas(){ var KL=lokKal(C), fr=LANG==='fr';
   var K=(C.klasman||[]).filter(function(g){ return g.lignes.length; }), quatre=grpMasc().length===4;
   if(!K.length) return '<div class="carte vide">'+esc(T('pa'))+'</div>';
   return K.map(function(g){ var nt=notes(g), q=quatre&&!/^fi$/i.test(g.groupe);
     return '<div class="carte"><h2>'+esc(g.groupe?grNom(g.groupe):T('eq'))+'</h2><table><tr><th>#</th><th class="e">'+T('eq')+'</th><th>J</th><th>G</th><th>N</th><th>P</th><th>+/-</th><th>Pts</th></tr>'+
-      g.lignes.map(function(x,i){ return '<tr class="'+(x.tir?'tir':q&&i<2?'q':'')+'"><td>'+(i+1)+'</td><td class="e">'+bdgL(x.eq)+esc(x.eq)+(x.tir?' *':'')+'</td><td>'+x.j+'</td><td>'+x.g+'</td><td>'+x.n+'</td><td>'+x.p+'</td><td>'+(x.df>0?'+':'')+x.df+'</td><td class="p">'+x.pts+'</td></tr>'; }).join('')+'</table>'+
+      g.lignes.map(function(x,i){ return '<tr class="'+(x.tir?'tir':(KL.n?KL.q[x.eq]:q&&i<2)?'q':'')+'"><td>'+(i+1)+'</td><td class="e">'+bdgL(x.eq)+esc(x.eq)+(x.tir?' *':'')+'</td><td>'+x.j+'</td><td>'+x.g+'</td><td>'+x.n+'</td><td>'+x.p+'</td><td>'+(x.df>0?'+':'')+x.df+'</td><td class="p">'+x.pts+'</td></tr>'; }).join('')+'</table>'+
       (nt.length?'<div class="note">'+nt.map(esc).join('<br>')+'</div>':'')+'</div>'; }).join('')+
+    (KL.n?'<div class="carte"><h2>'+(fr?'Meilleurs troisièmes':'Pi bon twazyèm yo')+'</h2><table><tr><th>#</th><th class="e">'+T('eq')+'</th><th>'+(fr?'Gr.':'Gw.')+'</th><th>J</th><th>'+(fr?'Buts':'Gòl')+'</th><th>+/-</th><th>Pts</th></tr>'+
+      KL.t.map(function(x,i){ return '<tr class="'+(KL.q[x.eq]?'q':'')+'"><td>'+(i+1)+'</td><td class="e">'+bdgL(x.eq)+esc(x.eq)+'</td><td>'+esc(x.g)+'</td><td>'+x.j+'</td><td>'+x.bp+'</td><td>'+(x.df>0?'+':'')+x.df+'</td><td class="p">'+x.pts+'</td></tr>'; }).join('')+'</table><div class="note">▌ '+
+      (fr?'Qualifiés'+(KL.fin?'':' pour le moment')+' : les 2 premiers de chaque groupe + les '+KL.n+' meilleurs troisièmes.':'Kalifye'+(KL.fin?'':' pou kounye a')+' : 2 premye nan chak gwoup + '+KL.n+' pi bon twazyèm.')+(KL.ega?'<br>'+(fr?'Égalité entre troisièmes : le comité décide.':'Twazyèm yo egal : komite a ap deside.'):'')+'</div></div>':'')+
     '<div class="note" style="text-align:center">'+esc(T('leg'))+(quatre?'<br>▌ '+esc(T('q')):'')+'</div>';
 }
 function vRes(){ var l=(C.matchs||[]).filter(function(m){ return m.st==='FINI'||m.st==='DIREK'; });
@@ -184,7 +196,7 @@ function vFin(){
   var ko=(C.matchs||[]).filter(function(m){ return m.ko; });
   if(ko.length){ var rang=function(x){ x=String(x).toLowerCase(); return /8e|huiti/.test(x)?1:/quart|ka-de/.test(x)?2:/demi/.test(x)?3:/3e|troisi/.test(x)?4:/final/.test(x)?5:0; };
     var ph=[]; ko.forEach(function(m){ if(ph.indexOf(m.phase)<0) ph.push(m.phase); }); ph.sort(function(a,b){ return rang(a)-rang(b); });
-    return ph.map(function(p){ return '<div class="carte"><h2>'+(rang(p)===5?'🏆 ':'')+esc(p)+'</h2>'+ko.filter(function(m){ return m.phase===p; }).sort(function(a,b){ return String(a.t).localeCompare(String(b.t)); }).map(ligneMatch).join('')+'</div>'; }).join(''); }
+    return ph.map(function(p){ return '<div class="carte"><h2>'+(rang(p)===5?'🏆 ':'')+esc(p)+'</h2>'+ko.filter(function(m){ return m.phase===p; }).sort(function(a,b){ return String(a.t).localeCompare(String(b.t)); }).map(function(m){ return ligneMatch(m,true); }).join('')+'</div>'; }).join(''); }
   var G=grpMasc(); if(G.length!==4||!G.some(function(g){ return g.lignes.some(function(x){ return x.j; }); })) return '<div class="carte vide">'+esc(T('koSans'))+'</div>';
   var by={}, reste=[];   // v225 : « Gwoup A », « Groupe A »… = A ; un seul groupe au nom inconnu prend la lettre qui manque
   G.forEach(function(g){ var k=String(g.groupe||'').toUpperCase().replace(/^(GWOUP|GROUPE?|GR\.?|G)[\s.\-]*(?=[A-D]$)/,'').trim(); if(/^[A-D]$/.test(k)&&!by[k]) by[k]=g.lignes; else reste.push(g); });
@@ -224,7 +236,7 @@ function vSta(){
     '<div class="rec"><span>'+esc(T('pg'))+'</span><b>'+esc(pg.d)+' '+pg.bd+' – '+pg.be+' '+esc(pg.e)+'</b></div></div>';
   return h;
 }
-function afficher(){
+function afficher(){ pwoMaj();
   var tabs=['klas','res','pro','fin','sta'];
   $('tabs').innerHTML=tabs.map(function(t){ return '<button class="'+(t===VUE?'on':'')+'" onclick="onglet(\''+t+'\')">'+T('tabs')[t]+'</button>'; }).join('');
   if(!C){   // v154 : pas encore de championnat Tikan dans ⚽ Matchs (avant le tirage) → message au lieu de « Chargement… » sans fin

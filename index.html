@@ -2466,6 +2466,14 @@ function lokButs(c,m){
   if(P[0].length) out+=(P[1].length||P[2].length?tit(AL('San minit','Sans minute')):'')+P[0].map(li).join('');
   return '<div class="buts">'+out+'</div>';
 }
+/* v236 : qualifiés. 2 premiers par groupe ; avec 3 groupes, + les 2 meilleurs troisièmes (6 groupes : + 4) = 8 ou 16 équipes.
+   Dès que tout le 1er tour de la phase finale est connu, ce sont ces équipes-là qui font foi (le comité peut départager autrement). */
+function lokKal(c){ var G=(c.klasman||[]).filter(function(g){ return g.groupe&&!/^fi$/i.test(g.groupe)&&g.lignes&&g.lignes.length>2; }), n=G.length===3?2:G.length===6?4:0, q={}, E=c.equipes||{}, ko={}, nk=0;
+  (c.matchs||[]).forEach(function(m){ if(m.ko) [m.d,m.e].forEach(function(x){ if(E[x]&&!ko[x]){ ko[x]=1; nk++; } }); });
+  var T=n?G.map(function(g){ var x=g.lignes[2]; return {eq:x.eq,g:g.groupe,j:x.j,pts:x.pts,df:x.df,bp:x.bp}; }).sort(function(a,b){ return b.pts-a.pts||b.df-a.df||b.bp-a.bp||a.eq.localeCompare(b.eq); }):[];
+  var ega=n&&T[n-1].pts===T[n].pts&&T[n-1].df===T[n].df&&T[n-1].bp===T[n].bp, fin=!(c.matchs||[]).some(function(m){ return !m.ko&&m.st!=='FINI'; }), sur=n>0&&nk>=G.length*2+n;
+  if(sur) q=ko; else { (c.klasman||[]).forEach(function(g){ g.lignes.forEach(function(x,i){ if(i<2&&x.j>0) q[x.eq]=1; }); }); T.forEach(function(x,i){ if(i<n&&x.j>0&&!(ega&&x.pts===T[n].pts&&x.df===T[n].df&&x.bp===T[n].bp)) q[x.eq]=1; }); }
+  return {q:q,t:T,n:n,ega:ega&&!sur&&T[n].j>0,fin:fin||sur}; }
 function lokTkLien(c){ var id=c&&c.id?'?c='+encodeURIComponent(c.id):''; var lg=LANG==='fr'?(id?'&':'?')+'lang=fr':''; return '<a style="display:flex;align-items:center;justify-content:space-between;gap:10px;text-decoration:none;margin:12px 0 4px;font-size:14.5px;font-weight:800;padding:14px 16px;border-radius:14px;color:#fff;background:linear-gradient(135deg,var(--navy),var(--gold));box-shadow:0 8px 20px rgba(6,182,212,.25)" href="/tikan/chanpyona'+id+lg+'"><span>📊 '+AL('Klasman, estatistik, faz final','Classement, statistiques, phase finale')+'</span><span>›</span></a>'; }
 function afficherLokal(){
   var card=document.getElementById('cLok'); if(!card) return;
@@ -2531,10 +2539,14 @@ function afficherLokal(){
     if(LOKJ!==jDef) h+='<div class="lkretour"><button onclick="lokJour(\'\')">↺ '+(jDef===auj?AL('Tounen jodi a','Retour à aujourd\'hui'):AL('Pwochen jou match','Prochain jour de match'))+'</button></div>';
     if(tout) h+='<div class="hint" style="margin-top:8px">'+AL('Touche non yon chanpyona pou wè klasman, faz final ak buteurs.','Touchez un championnat pour voir le classement, la phase finale et les buteurs.')+'</div>';
   } else if(LOKT==='klas'){
+    var KL=lokKal(c);
     kl.forEach(function(g){
       h+=(kl.length>1||g.groupe?'<div class="lkph">'+AL('Gwoup','Groupe')+' '+esc(g.groupe||'')+'</div>':'')+'<table class="kl"><tr><th>#</th><th style="text-align:left">'+AL('Ekip','Équipe')+'</th><th>J</th><th>G</th><th>N</th><th>P</th><th>+/-</th><th>Pts</th></tr>'+
-        g.lignes.map(function(x,i){ return '<tr class="'+(i<2&&x.j>0?'q':'')+'"><td>'+(i+1)+'</td><td class="e">'+bdgL(c,x.eq)+'<span>'+esc(x.eq)+'</span></td><td>'+x.j+'</td><td>'+x.g+'</td><td>'+x.n+'</td><td>'+x.p+'</td><td>'+(x.df>0?'+':'')+x.df+'</td><td class="pts">'+x.pts+'</td></tr>'; }).join('')+'</table>';
+        g.lignes.map(function(x,i){ return '<tr class="'+(KL.q[x.eq]?'q':'')+'"><td>'+(i+1)+'</td><td class="e">'+bdgL(c,x.eq)+'<span>'+esc(x.eq)+'</span></td><td>'+x.j+'</td><td>'+x.g+'</td><td>'+x.n+'</td><td>'+x.p+'</td><td>'+(x.df>0?'+':'')+x.df+'</td><td class="pts">'+x.pts+'</td></tr>'; }).join('')+'</table>';
     });
+    if(KL.n) h+='<div class="lkph">'+AL('Pi bon twazyèm yo','Meilleurs troisièmes')+'</div><table class="kl"><tr><th>#</th><th style="text-align:left">'+AL('Ekip','Équipe')+'</th><th>'+AL('Gw.','Gr.')+'</th><th>J</th><th>'+AL('Gòl','Buts')+'</th><th>+/-</th><th>Pts</th></tr>'+
+      KL.t.map(function(x,i){ return '<tr class="'+(KL.q[x.eq]?'q':'')+'"><td>'+(i+1)+'</td><td class="e">'+bdgL(c,x.eq)+'<span>'+esc(x.eq)+'</span></td><td>'+esc(x.g)+'</td><td>'+x.j+'</td><td>'+x.bp+'</td><td>'+(x.df>0?'+':'')+x.df+'</td><td class="pts">'+x.pts+'</td></tr>'; }).join('')+'</table>'+
+      '<div class="hint"><b style="color:var(--ok)">▌</b> '+(KL.fin?AL('Kalifye : 2 premye nan chak gwoup + '+KL.n+' pi bon twazyèm.','Qualifiés : les 2 premiers de chaque groupe + les '+KL.n+' meilleurs troisièmes.'):AL('Kalifye pou kounye a : 2 premye nan chak gwoup + '+KL.n+' pi bon twazyèm.','Qualifiés pour le moment : les 2 premiers de chaque groupe + les '+KL.n+' meilleurs troisièmes.'))+(KL.ega?'<br>'+AL('Twazyèm yo egal : komite a ap deside.','Égalité entre troisièmes : le comité décide.'):'')+'</div>';
     h+='<div class="hint">'+AL('J = match jwe · G = genyen · N = nil · P = pèdi · +/- = diferans gòl','J = joués · G = gagnés · N = nuls · P = perdus · +/- = différence de buts')+'</div>';
   } else if(LOKT==='but'){
     h+='<table class="kl"><tr><th>#</th><th style="text-align:left">'+AL('Jwè','Joueur')+'</th><th>'+AL('Gòl','Buts')+'</th></tr>'+

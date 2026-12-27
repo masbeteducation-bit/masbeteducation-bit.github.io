@@ -661,7 +661,7 @@ R.innerHTML='<div class="reg">'+
    '<div id="evBut"></div>'+
    '<div style="border-top:1px solid var(--ligne);padding-top:10px;margin-top:10px"><div class="lig"><button type="button" class="p" id="evJaune" style="flex:1">🟨 Carton jaune</button><button type="button" class="p" id="evRouge" style="flex:1">🟥 Carton rouge</button></div><div id="evCart"></div><button type="button" class="retl" id="evKartMoins" style="margin-top:8px">↩ Retirer le dernier carton</button></div>'+
    '<p class="note" id="evNote" aria-live="polite"></p></div>'+
-  '<div class="c"><h2>Période et chrono</h2><div class="choix" id="per"></div>'+
+  '<div class="c"><h2>Période et chrono</h2><div class="choix" id="per"></div><button type="button" id="perR" style="display:none;width:100%;margin-top:8px"></button><p class="note" id="perN" style="margin:6px 0 0"></p>'+
    '<p class="note">Appuyez sur « 1re mi-temps » ou « 2e mi-temps » au coup de sifflet : le chrono démarre à ce moment. Au-delà de la durée, il affiche le temps additionnel (+1, +2…). « Mi-temps » affiche le score en bas 12 secondes, puis cache le tableau du haut jusqu’à la 2e mi-temps.</p>'+
    '<div class="lig" id="zpau" style="margin-top:8px"><button type="button" id="pau" style="flex:1"></button></div>'+
    '<div id="zchr"><div class="lig" style="margin-top:8px"><span style="flex:1;font-weight:700">Corriger le temps</span><div class="pas"><button type="button" id="chm" aria-label="Moins une minute">−</button><b id="chrv" style="min-width:86px"></b><button type="button" id="chp" aria-label="Plus une minute">+</button></div></div>'+
@@ -1023,13 +1023,34 @@ if($('evKartMoins')){ $('evKartMoins').onclick=function(){ lokPost({a:'kart_moin
 function boutons(id,obj,cle,fn){ var z=$(id); z.innerHTML=''; Object.keys(obj).forEach(function(v){ var b=document.createElement('button'); b.type='button'; b.textContent=obj[v]; b.className= S[cle]===v? 'on':''; b.onclick=function(){ fn(v); }; z.appendChild(b); }); }
 var PERFR={av:'Avant le match',m1:'1re mi-temps',mt:'Mi-temps',m2:'2e mi-temps',tb:'Tirs au but',fn:'Fin du match'};
 function lien(){ return location.origin+location.pathname+'?v=1'; }
+/* v235 — mauvais clic sur la période : « Fin du match » demande confirmation, et le dernier changement peut être annulé pendant 15 min (période, chrono et direct de l'app). Buts et cartons ne bougent pas. */
+var PREC=null; try{ PREC=JSON.parse(localStorage.getItem('masbet_cadre_prec')||'null'); }catch(e){}
+function precPose(o){ PREC=o; try{ o?localStorage.setItem('masbet_cadre_prec',JSON.stringify(o)):localStorage.removeItem('masbet_cadre_prec'); }catch(e){} }
+function precOk(){ return !!PREC&&/^(m1|mt|m2|tb)$/.test(PREC.p)&&PREC.vers===S.p&&PREC.na===S.na&&PREC.nb===S.nb&&Date.now()-PREC.q<9e5; }
+function precUI(){ var b=$('perR'); if(!b) return; var o=precOk(); b.style.display=o?'':'none'; if(o) b.textContent='↩ Mauvais clic ? Revenir à « '+PERFR[PREC.p]+' »'; }
+function precRevenir(){ if(!precOk()||!confirm('Revenir à « '+PERFR[PREC.p]+' » ?\n\nLe chrono reprend comme s’il ne s’était jamais arrêté. Le score, les buts et les cartons ne changent pas.')) return;
+  var x=PREC, b=$('perR'), n=$('perN'), id=x.id, post=function(o){ o.api='lok_cadre'; o.a='op'; o.jeton=JET; o.id=id; o.mi=S.mi||25; return lokOk(poster(o)); };
+  var fin=function(){ ['p','t','z','tc','fa','fb'].forEach(function(k){ S[k]=x[k]; }); precPose(null); maj(); };
+  if(!id||!JET||!CONTENU){ fin(); n.textContent='✓ Cadre revenu à « '+PERFR[x.p]+' ».'; return; }
+  clearTimeout(tmrChr); b.disabled=true; n.textContent='Retour en cours…';
+  // un match FINI repasse d'abord en direct par « reprise » (sans alerte aux abonnés), puis on remet la bonne période et le bon temps
+  var L=[]; if(x.vers==='fn'||x.p==='m2') L.push('reprise'); if(x.p==='m1') L.push('debut'); if(x.p==='mt') L.push('mitemps');
+  L.reduce(function(p,op){ return p.then(function(){ return post({op:op}); }); },Promise.resolve()).then(function(){ if(x.p==='mt') return; var o={op:'chrono'};
+    if(x.p==='tb'){ o.ec=(S.mi||25)*60; o.pz=1; } else { o.ec=Math.max(0,(x.z||Math.floor(Date.now()/1000))-x.t); o.pz=x.z?1:0; } return post(o); })
+  .then(function(){ b.disabled=false; fin(); n.textContent='✓ Revenu à « '+PERFR[x.p]+' » dans le cadre et dans l’app.'+(MATCHID?'':' Rechoisissez le match dans la liste avant de noter un but.'); lireLokal().then(remplirSelMatch).catch(function(){}); },function(e){ b.disabled=false; n.textContent='⚠ Pas encore revenu dans l’app. Vérifiez le réseau, puis appuyez encore.'; }); }
+if($('perR')) $('perR').onclick=precRevenir;
+setInterval(precUI,20000);
 function maj(envoi){
+  precUI();
   $('la').textContent=S.na; $('lb').textContent=S.nb; $('lta').textContent=S.na; $('ltb').textContent=S.nb;
   $('vsa').textContent=S.sa; $('vsb').textContent=S.sb; $('vta').textContent=S.ta; $('vtb').textContent=S.tb; $('vmi').textContent=S.mi+' min';
   $('ztab').style.display= S.p==='tb'||S.p==='fn'? '':'none';
-  boutons('per',PERFR,'p',function(v){ S.p=v; if(v==='m1'||v==='m2') S.tc=0;   /* v165 : le tableau revient au coup de sifflet */ S.t=(v==='m1'||v==='m2'||v==='mt')? Math.floor(Date.now()/1000):0;   /* v145 : t de la mi-temps = moment de l'annonce */ S.z=0; if(v==='m2'){ S.fa=0; S.fb=0; }
+  boutons('per',PERFR,'p',function(v){
+    if(v==='fn'&&S.p!=='fn'&&!confirm('TERMINER LE MATCH ?\n\n'+S.na+' '+S.sa+' – '+S.sb+' '+S.nb+'\n\nLe match sera aussi terminé dans l’app.')) return;   // v235
+    if(v!==S.p){ var _mf=!MATCHID&&JET&&CONTENU?trouverMatchEnDirect(S.na,S.nb):null; precPose({p:S.p,t:S.t,z:S.z,tc:S.tc,fa:S.fa,fb:S.fb,vers:v,na:S.na,nb:S.nb,id:MATCHID||(v==='fn'&&_mf?_mf.id:''),q:Date.now()}); $('perN').textContent=''; }
+    S.p=v; if(v==='m1'||v==='m2') S.tc=0;   /* v165 : le tableau revient au coup de sifflet */ S.t=(v==='m1'||v==='m2'||v==='mt')? Math.floor(Date.now()/1000):0;   /* v145 : t de la mi-temps = moment de l'annonce */ S.z=0; if(v==='m2'){ S.fa=0; S.fb=0; }
     if(MATCHID&&JET){ var op={m1:'debut',mt:'mitemps',m2:'reprise',fn:'fin'}[v]; if(op) lokPost({a:'op',op:op,mi:S.mi||25}).catch(lokRate(v==='fn'?'Fin du match':'Changement de période')); }   /* v183 : période du cadre → direct du match dans l'app */
-    else if(v==='fn'&&JET&&CONTENU){ var _md=trouverMatchEnDirect(S.na,S.nb); if(_md&&confirm('Mettre fin au direct de « '+(_md.d||'?')+' \u2013 '+(_md.e||'?')+' » dans l\u2019app ?')) lokOk(poster({api:'lok_cadre',jeton:JET,id:_md.id,a:'op',op:'fin'})).catch(lokRate('Fin du match')); }   /* v207 : « Fin du match » termine le match en direct dans l'app même sans l'avoir chargé (retrouvé par les noms) */
+    else if(v==='fn'&&JET&&CONTENU){ var _md=trouverMatchEnDirect(S.na,S.nb); if(_md) lokOk(poster({api:'lok_cadre',jeton:JET,id:_md.id,a:'op',op:'fin'})).catch(lokRate('Fin du match')); }   /* v207 : « Fin du match » termine le match en direct dans l'app même sans l'avoir chargé (retrouvé par les noms) */
     maj(); });
   boutons('spo',{tk:'Tikan',fs:'Futsal'},'sp',function(v){ if(S.sp!==v){ S.sp=v; S.mi= v==='fs'?20:25; majSport(); } maj(); });   /* v183 : au changement de sport, charge la liste de partenaires de ce sport */
   $('zfot').style.display= S.sp==='fs'? '':'none'; $('lfa').textContent=S.na; $('lfb').textContent=S.nb; $('vfa').textContent=S.fa; $('vfb').textContent=S.fb;
