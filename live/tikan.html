@@ -249,6 +249,8 @@ body.aff,html.aff{background:transparent!important;overflow:hidden}
 .ek .inf{display:none;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px 46px;font:700 40px/1.1 var(--fc);letter-spacing:.03em;color:#fff;max-width:1760px}
 .ek .inf.vu{display:flex}.ek .inf span{display:flex;align-items:center;gap:14px;white-space:nowrap}.ek .inf svg{width:38px;height:38px;flex:none;color:var(--or)}
 .ek .org{display:none;font:700 38px/1.1 var(--fc);letter-spacing:.06em;color:#dbe3f7;max-width:1700px;text-align:center;margin-top:-6px}.ek .org.vu{display:block}
+.ek .efz{display:none;font:800 46px/1 var(--fc);letter-spacing:.12em;text-transform:uppercase;color:var(--marine);background:linear-gradient(90deg,var(--or),#ffd978);padding:12px 32px;border-radius:12px;text-shadow:none;white-space:nowrap}.ek .efz.vu{display:block}   /* v243 : phase du match */
+.sbTete .faz{display:none;border-left:2px solid rgba(11,22,51,.45);padding-left:10px}.sbTete .faz.vu{display:inline}
 .ek .pi{position:absolute;bottom:56px;display:flex;align-items:center;gap:22px;font:700 30px/1 var(--fc);letter-spacing:.12em;color:#c9d2ea}
 .ek .pi img{height:52px;background:#fff;border-radius:10px;padding:6px 12px}
 
@@ -288,7 +290,7 @@ body.aff,html.aff{background:transparent!important;overflow:hidden}
 <template id="tpl">
 <div class="scene">
   <div class="sb" data-r="sb">
-    <div class="sbTete"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3V3zm0 4H6v1a2 2 0 0 0 1.2 1.8C7.1 9.2 7 8.6 7 8V7zm10 0v1c0 .6-.1 1.2-.2 1.8A2 2 0 0 0 18 8V7h-1z"/></svg><span data-r="ti"></span></div>
+    <div class="sbTete"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3V3zm0 4H6v1a2 2 0 0 0 1.2 1.8C7.1 9.2 7 8.6 7 8V7zm10 0v1c0 .6-.1 1.2-.2 1.8A2 2 0 0 0 18 8V7h-1z"/></svg><span data-r="ti"></span><span class="faz" data-r="faz"></span></div>
     <div class="sbLigne">
       <div class="eq a"><i class="coul" data-r="ca"></i><img class="lg" data-r="la" alt=""><span class="nom" data-r="na"></span></div>
       <div class="score"><span data-r="sa"></span><span class="tiret">–</span><span data-r="sbs"></span></div>
@@ -345,6 +347,7 @@ body.aff,html.aff{background:transparent!important;overflow:hidden}
     <svg class="tro" viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3V3zm0 4H6v1a2 2 0 0 0 1.2 1.8C7.1 9.2 7 8.6 7 8V7zm10 0v1c0 .6-.1 1.2-.2 1.8A2 2 0 0 0 18 8V7h-1z"/></svg>
     <div class="ed" data-r="st"></div>
     <div class="ti" data-r="eti"></div>
+    <div class="efz" data-r="efz"></div>
     <div class="org" data-r="org"></div>
     <div class="vs"><span class="n"><i data-r="eca"></i><img data-r="ela" alt=""><span data-r="ena"></span></span><span class="m" data-r="em"></span><span class="n"><span data-r="enb"></span><img data-r="elb" alt=""><i data-r="ecb"></i></span></div>
     <div class="st" data-r="est"></div>
@@ -440,7 +443,9 @@ var KL={t:0,debut:0};
 /* v228 — morceau « *m~heure~durée~m|c~lignes » de S.kltxt : m = buteurs du match (a|b,nom,minutes), c = meilleurs buteurs (couleur,nom,équipe,buts).
    Il voyage dans le champ du classement : rien à changer sur le serveur, et le classement garde sa propre heure. */
 /* v241 — morceau « *i~sport~édition~date~heure~endroit~zone~comité » : infos des écrans plein cadre */
-function infLire(){ var x=String(S.kltxt||'').split('|').filter(function(y){ return y.indexOf('*i~')===0; })[0], a=x?x.slice(3).split('~'):[]; for(var i=0;i<8;i++) a[i]=a[i]||''; return a; }   // v242 : 8e morceau = '0' si l'heure du téléphone est éteinte
+function infLire(){ var x=String(S.kltxt||'').split('|').filter(function(y){ return y.indexOf('*i~')===0; })[0], a=x?x.slice(3).split('~'):[]; for(var i=0;i<9;i++) a[i]=a[i]||''; return a; }
+/* v243 : 9e morceau = phase du match (« Gwoup A », « Ka de final »…) ; « - » = effacée à la main */
+function fazLire(){ var x=infLire()[8]; return x==='-'?'':x; }   // v242 : 8e morceau = '0' si l'heure du téléphone est éteinte
 function bmSeg(k){ k='*'+(k||'m')+'~'; var x=String(S.kltxt||'').split('|').filter(function(y){ return y.indexOf(k)===0; })[0]; return x?x.slice(3):''; }
 /* v230 — morceau « *g~heure~durée~groupe~lignes » : couleur,équipe,joués,diff,points,1 = joue ce match */
 function bgLire(){ var p=bmSeg('g').split('~'); if(p.length<4||!p[3]) return null; return {t:+p[0]||0,d:+p[1]||15,n:p[2],l:p[3].split(';').filter(Boolean).map(function(y){ return y.split(','); })}; }
@@ -598,6 +603,7 @@ function peindre(sc){
   var bg=bgLire(), vuBg=!!bg&&bs>=bg.t&&bs<bg.t+bg.d&&!S.e&&!vuBut&&!vuScorer&&!vuKart&&!vuMt&&!vuKl&&!vuBm;   // v230
   if(vuBg) bgDessine(sc,bg); el(sc,'bg').classList.toggle('vu',vuBg);
   kl.classList.toggle('vu',vuKl); el(sc,'ek').classList.toggle('der',vuKl);
+  var fzs=el(sc,'faz'), fzv=fazLire(); if(fzs.textContent!==fzv) fzs.textContent=fzv; fzs.classList.toggle('vu',!!fzv);   // v243 : phase sur le tableau
   // écran plein cadre
   var ek=el(sc,'ek'); ek.style.display= S.e? 'flex':'none';
   el(sc,'sb').style.display= S.e||S.tc||(S.p==='mt'&&!(MT.debut&&Date.now()-MT.debut<DUR_MT))? 'none':''; el(sc,'hd').style.display= S.e? 'none':'';
@@ -606,12 +612,13 @@ function peindre(sc){
     var m=el(sc,'em'); if(S.e==='av'){ m.textContent='VS'; m.className='m v'; } else { m.textContent=S.sa+' – '+S.sb+((S.ta||S.tb)&&S.e==='fn'?'  ('+S.ta+'–'+S.tb+' TAB)':''); m.className='m'; }
     el(sc,'est').textContent=EKTXT[S.e]||'';
     // v241 : sport, édition, date, heure, endroit
+    var fz=el(sc,'efz'), fzt=fazLire(); if(fz.textContent!==fzt) fz.textContent=fzt; fz.classList.toggle('vu',!!fzt);   // v243
     var fi=infLire(), og=el(sc,'org'); og.textContent=fi[6]; og.classList.toggle('vu',!!fi[6]); var inf=el(sc,'inf');
     // v242 : heure réelle, relue chaque seconde. Avant le match, l'heure prévue reste, avec « Match la a ».
-    if(fi[7]!=='0'){ var nw=infDate(Date.now()); if(S.e==='av'){ if(!fi[2]) fi[2]=nw[0]; if(fi[3]) fi[8]='Match la a '+fi[3]; } else fi[2]=nw[0]; fi[3]=nw[1]; }
-    var ck=fi.slice(2,6).concat(fi[8]||'').join('~'); if(inf.dataset.k!==ck){ inf.dataset.k=ck; var IC=['<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v5M16 2v5"/>','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>','<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'];
+    if(fi[7]!=='0'){ var nw=infDate(Date.now()); if(S.e==='av'){ if(!fi[2]) fi[2]=nw[0]; if(fi[3]) fi[9]='Match la a '+fi[3]; } else fi[2]=nw[0]; fi[3]=nw[1]; }
+    var ck=fi.slice(2,6).concat(fi[9]||'').join('~'); if(inf.dataset.k!==ck){ inf.dataset.k=ck; var IC=['<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v5M16 2v5"/>','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>','<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'];
       IC.splice(2,0,'<path d="M5 21V4h13l-3 4.5 3 4.5H5"/>');
-      inf.innerHTML=[fi[2],fi[3],fi[8],[fi[4],fi[5]].filter(Boolean).join(', ')].map(function(t,i){ return t?'<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+IC[i]+'</svg>'+echM(t)+'</span>':''; }).join(''); inf.classList.toggle('vu',!!inf.innerHTML); }
+      inf.innerHTML=[fi[2],fi[3],fi[9],[fi[4],fi[5]].filter(Boolean).join(', ')].map(function(t,i){ return t?'<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+IC[i]+'</svg>'+echM(t)+'</span>':''; }).join(''); inf.classList.toggle('vu',!!inf.innerHTML); }
     if(fi[0]||fi[1]){ var ed0=ek.querySelector('.ed'), et=[fi[0],fi[1]||(String(S.st||'').toLowerCase().indexOf(String(fi[0]).toLowerCase())===0?'':S.st)].filter(Boolean).join(' · '); ed0.style.textTransform='uppercase'; ed0.style.display=''; ed0.textContent=et; }
   }
 }
@@ -690,10 +697,11 @@ R.innerHTML='<div class="reg">'+
   '<div class="c"><h2>Écran plein cadre</h2><div class="choix" id="ekr"></div><p class="note">Pour l’attente avant le match, la pause et la fin. Le tableau de score se cache pendant ces écrans.</p>'+
    '<div class="lig" style="flex-wrap:wrap"><input type="text" id="ifs" maxlength="20" placeholder="Sport" style="flex:1;min-width:110px"><input type="text" id="ife" maxlength="24" placeholder="Édition — ex. 6yèm edisyon" style="flex:2;min-width:170px"></div>'+
    '<div class="lig" style="flex-wrap:wrap"><input type="text" id="ifd" maxlength="30" placeholder="Date" style="flex:2;min-width:170px"><input type="text" id="ifh" maxlength="12" placeholder="Heure du match" style="flex:1;min-width:90px"></div>'+
+   '<div class="lig"><input type="text" id="iff" maxlength="24" list="iffl" placeholder="Phase — ex. Gwoup A, Ka de final" style="flex:1"><datalist id="iffl"><option>Wityèm de final</option><option>Ka de final</option><option>Demi final</option><option>Pou 3yèm plas</option><option>Final</option></datalist></div>'+
    '<label class="lig" style="cursor:pointer"><input type="checkbox" id="ifa" style="width:20px;height:20px;flex:none"><span style="flex:1">Montrer l’heure du téléphone (à jour)</span></label>'+
    '<div class="lig" style="flex-wrap:wrap"><input type="text" id="ifl" maxlength="34" placeholder="Endroit — ex. Sou Pon" style="flex:1;min-width:130px"><input type="text" id="ifz" maxlength="44" placeholder="Ville, commune, département" style="flex:2;min-width:170px"></div>'+
    '<div class="lig"><input type="text" id="ifo" maxlength="60" placeholder="Comité ou fédération"></div>'+
-   '<p class="note">Rempli tout seul quand vous choisissez un match, sauf le comité : écrivez-le une fois, il est retenu pour ce championnat. Une case vide ne s’affiche pas. Avec l’heure du téléphone, l’écran d’avant-match montre aussi l’heure prévue (« Match la a… »).</p></div>'+
+   '<p class="note">Rempli tout seul quand vous choisissez un match, sauf le comité : écrivez-le une fois, il est retenu pour ce championnat. La <b>phase</b> (« Gwoup A », « Ka de final »…) vient du match choisi ; elle passe aussi sur le tableau de score. Une case vide ne s’affiche pas. Avec l’heure du téléphone, l’écran d’avant-match montre aussi l’heure prévue (« Match la a… »).</p></div>'+
   '<div class="c"><h2>Partenaires (bandeau du bas)</h2><textarea id="pa" placeholder="Un nom par ligne"></textarea><p class="note">Les noms défilent toutes les 8 secondes. Les sponsors qui paient en ligne (masbet.me/tikan/sponsor) s\u2019ajoutent tout seuls après ces noms, seulement quand la compétition est « Tikan ». En futsal, seuls les noms écrits ici s\u2019affichent. Un partenaire officiel ne défile pas ici : il a son grand bandeau.</p></div>'+
   '<div class="c"><h2>⭐ Partenaires officiels (grand bandeau)</h2><p class="note" style="margin-top:0">Liste <b>propre au sport choisi</b> (Tikan ou futsal) : ce que tu ajoutes ici s’affiche seulement pour ce sport. Les sponsors payés en ligne restent propres au Tikan.</p><div id="ofl"></div>'+
    '<div class="lig" style="margin-top:8px"><button type="button" id="ofa" style="flex:1">+ Ajouter un partenaire officiel</button></div>'+
@@ -956,12 +964,18 @@ function trouverMatchEnDirect(na,nb){ var ka=cleNom(na), kb=cleNom(nb); if(!ka||
 var INFK=['ifs','ife','ifd','ifh','ifl','ifz','ifo'];
 function infMem(id,o){ var M={}; try{ M=JSON.parse(localStorage.getItem('masbet_cadre_info')||'{}')||{}; }catch(e){} if(o){ M[id]=o; try{ localStorage.setItem('masbet_cadre_info',JSON.stringify(M)); }catch(e){} } return M[id]||{}; }
 function infPose(a){ a=a.map(function(x){ return String(x==null?'':x).replace(/[|~<>]/g,' ').replace(/\s+/g,' ').trim(); }); bmPose(a.some(Boolean)?a.join('~'):'','i'); }
-function infUI(){ var a=infLire(); INFK.forEach(function(k,i){ var e=$(k); if(e&&document.activeElement!==e) e.value=a[i]; }); if($('ifa')) $('ifa').checked=a[7]!=='0'; }
+function infUI(){ var a=infLire(); INFK.forEach(function(k,i){ var e=$(k); if(e&&document.activeElement!==e) e.value=a[i]; }); if($('ifa')) $('ifa').checked=a[7]!=='0'; var f=$('iff'); if(f&&document.activeElement!==f) f.value=fazLire(); }
+/* v243 — phase du match choisi, en kreyòl comme le reste de l'écran. Match de groupe : le groupe des deux équipes. */
+function fazNom(c,m){ var p=String(m&&m.phase||'').trim(), x=p.toLowerCase(), E=(c&&c.equipes)||{};
+  if(m&&m.ko){ if(/huiti|wity|8e|1\/8/.test(x)) return 'Wityèm de final'; if(/quart|ka.?de|1\/4/.test(x)) return 'Ka de final'; if(/demi|dimi|1\/2/.test(x)) return 'Demi final'; if(/3e|3y|troisi|twazy/.test(x)) return 'Pou 3yèm plas'; if(/^(la )?(grand[e]? )?final/.test(x)) return 'Final'; return p.slice(0,24); }
+  if(p&&!/^(faz|phase)( de)? (gwoup|groupe)s?$/i.test(p)) return p.slice(0,24);
+  var g=String((E[m&&m.d]||{}).g||'').trim(), h=String((E[m&&m.e]||{}).g||'').trim(); if(!g||g!==h) return 'Faz gwoup'; return (/^(gwoup|groupe|poule?)\b/i.test(g)?g:'Gwoup '+g).slice(0,24); }
+function fazAuto(){ if(!MATCHID||infLire()[8]) return; var m=trouverMatchLDATA(MATCHID), c=((LDATA&&LDATA.championnats)||[]).filter(function(x){ return x.id===LCHID; })[0]; if(!m||!c) return; var a=infLire(); a[8]=fazNom(c,m); infPose(a); infUI(); maj(); }   // match déjà choisi avant la v243, ou liste arrivée après
 function infDate(iso){ var d=new Date(iso); if(!iso||isNaN(d)) return ['','']; var J=['Dimanch','Lendi','Madi','Mèkredi','Jedi','Vandredi','Samdi'], M=['janvye','fevriye','mas','avril','me','jen','jiyè','out','septanm','oktòb','novanm','desanm'], p={};
   try{ new Intl.DateTimeFormat('en-US',{timeZone:'America/Port-au-Prince',year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).forEach(function(x){ p[x.type]=x.value; }); }catch(e){ p={year:d.getFullYear(),month:d.getMonth()+1,day:d.getDate(),hour:('0'+d.getHours()).slice(-2),minute:('0'+d.getMinutes()).slice(-2)}; }
   return [J[new Date(Date.UTC(+p.year,+p.month-1,+p.day)).getUTCDay()]+' '+(+p.day)+' '+M[+p.month-1]+' '+p.year, p.hour+':'+p.minute]; }
 function infMatch(c,m){ var q=infMem(c.id), x=/(\d{1,2})\s*(?:e|è|yèm|èm|ème|eme|er|ye)(?![a-zà-ÿ])/i.exec((c.sd||'')+' '+(c.nom||'')), n=x?+x[1]:0, t=infDate(m.t), sp=/futsal/i.test((c.sport||'')+' '+(c.nom||''))?'Futsal':(c.tk||/tikan/i.test((c.sport||'')+' '+(c.sd||'')))?'Tikan':(c.sport||'');
-  infPose([sp, q.e!=null?q.e:n?(n===1?'1ye':n+'yèm')+' edisyon':'', t[0], t[1], m.lieu||'', q.z!=null?q.z:'Ansavo, Nip, Ayiti', q.o||'', infLire()[7]]); infUI(); }
+  infPose([sp, q.e!=null?q.e:n?(n===1?'1ye':n+'yèm')+' edisyon':'', t[0], t[1], m.lieu||'', q.z!=null?q.z:'Ansavo, Nip, Ayiti', q.o||'', infLire()[7], fazNom(c,m)]); infUI(); }
 function chargerMatchCadre(c,m){
   var nouvId=m.id||'';
   /* v206 : si le match précédent (chargé dans le cadre) est encore EN DIRECT, proposer de le terminer dans l'app */
@@ -1088,9 +1102,10 @@ function maj(envoi){
   $('zfot').style.display= S.sp==='fs'? '':'none'; $('lfa').textContent=S.na; $('lfb').textContent=S.nb; $('vfa').textContent=S.fa; $('vfb').textContent=S.fb;
   $('zpau').style.display= (S.p==='m1'||S.p==='m2')&&S.t? '':'none'; $('zchr').style.display=$('zpau').style.display; $('pau').textContent= S.z? '▶ Reprendre le chrono':'⏸ Arrêter le chrono';
   boutons('ekr',EKR,'e',function(v){ if(v&&!bmSeg('i')&&MATCHID){ var _i=trouverMatchLDATA(MATCHID), _c=((LDATA&&LDATA.championnats)||[]).filter(function(x){ return x.id===LCHID; })[0]; if(_i&&_c) infMatch(_c,_i); } S.e=v; maj(); });
-  INFK.forEach(function(k){ $(k).addEventListener('change',function(){ infPose(INFK.map(function(x){ return $(x).value; }).concat(infLire()[7])); var mk={ife:'e',ifz:'z',ifo:'o'}[k]; if(LCHID&&mk){ var q=infMem(LCHID); q[mk]=this.value.trim(); infMem(LCHID,q); } maj(); }); });
-  $('ifa').onchange=function(){ var a=infLire().slice(0,7); a[7]=this.checked?'':'0'; infPose(a); maj(); };
-  infUI(); setInterval(infUI,3000);
+  INFK.forEach(function(k){ $(k).addEventListener('change',function(){ infPose(INFK.map(function(x){ return $(x).value; }).concat(infLire().slice(7))); var mk={ife:'e',ifz:'z',ifo:'o'}[k]; if(LCHID&&mk){ var q=infMem(LCHID); q[mk]=this.value.trim(); infMem(LCHID,q); } maj(); }); });
+  $('ifa').onchange=function(){ var a=infLire(); a[7]=this.checked?'':'0'; infPose(a); maj(); };
+  $('iff').addEventListener('change',function(){ var a=infLire(); a[8]=this.value.trim()||'-'; infPose(a); maj(); });
+  infUI(); setInterval(function(){ fazAuto(); infUI(); },3000);
   var tz=$('tcz'); tz.innerHTML=''; [[0,'👁 Affiché'],[1,'🙈 Caché']].forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.textContent=o[1]; b.className= (S.tc?1:0)===o[0]? 'on':''; b.onclick=function(){ S.tc=o[0]; maj(); }; tz.appendChild(b); });   // v165
   klUI(); tkUI();   // v185 : état du bandeau défilant (ticker)
   $('lien').value=lien(); ajusteAp(); peindre(sc); evRender();
