@@ -146,7 +146,7 @@ function desine(e){
   $('mk').textContent=t.mk; $('mk').classList.remove('kache');
   // Écran plein cadre : automatique selon la période, ou choisi à la main
   var x=e.ekr||(e.p==='av'?'av':e.p==='mt'?'mt':e.p==='fn'?'fn':''); if(x==='off') x='';
-  if(x) mete($('ekr'),x==='kl'?klas(e):x==='pw'?pwog(e):ekran(e,x)); $('ekr').classList.toggle('vu',!!x); $('jwe').classList.toggle('kache',e.p==='av'||e.p==='fn'&&!x);
+  if(x) mete($('ekr'),x==='kl'?klas(e):x==='pw'?pwog(e):ekran(e,x)); $('ekr').classList.toggle('vu',!!x); $('jwe').classList.toggle('kache',e.ekr!=='off'&&(e.p==='av'||e.p==='fn'&&!x));
   if(e.p==='fn'&&e.ekr==='off') $('jwe').classList.remove('kache');
   evenman(e,!av); mesaj(e,!av); sponso();
 }
