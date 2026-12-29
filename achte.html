@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script src="migrer.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-src https://www.youtube-nocookie.com https://www.facebook.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-src 'self' https://www.youtube-nocookie.com https://www.facebook.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="author" content="Duckhens Lespérance — Masbet Education">
 <meta name="description" content="Achte kòd Wi-Fi MasbetAirNet ak MonCash oswa NatCash.">
@@ -278,6 +278,7 @@ Object.assign(TXT.ht, { recapTitre:'🧾 W ap peye pou :', soustitre:'Yon sèl k
   prodSpons:'🤝 Sponsò Tikan', aideSpons:'Sipòte chanpyona Tikan Ansavo : non w ap parèt nan live match yo (san montan an).', tikeSpons:'Kòd sponsò', tipSpons:'🤝 Sponsò', sponsUsage:'Antre kòd sa a sou masbet.me/tikan/sponsor epi ekri non pou n afiche.', ouvrirSpons:'Afiche non m kounye a',
   prodFinal:'🎫 Plas match Tikan', aideFinal:'Rezève plas ou : swa match 100 HTG (koupon Wi-Fi 25 goud), gran final 500 HTG (koupon 50 goud). Tikè ak QR.', tikeFinal:'Kòd rezèvasyon', tipFinal:'🎫 Plas', finalUsage:'Antre kòd sa a sou masbet.me/tikan/plas pou resevwa tikè w ak koupon Wi-Fi a.', ouvrirFinal:'Resevwa tikè m kounye a',
   prodEkip:'🏆 Enskripsyon ekip', aideEkip:'Frè enskripsyon yon ekip nan chanpyona Tikan Ansavo : 10 000 HTG yon sèl kou, oswa 5 000 + 5 000.', tikeEkip:'Kòd enskripsyon ekip', tipEkip:'🏆 Enskripsyon ekip', ekipUsage:'Antre kòd sa a sou paj enskripsyon an pou konfime ekip ou (masbet.me/tikan/enskripsyon).', ouvrirEkip:'Enskri ekip la kounye a',
+  prodKad:'🎬 Kad live', aideKad:'Pwòp kad pa ou pou live match ou yo : logo ou, koulè ou, sponsò ou, jwè yo, gwoup ak klasman, nenpòt espò. 1 mwa apati premye itilizasyon.', tikeKad:'1 mwa', tipKad:'🎬 Kad live', kadUsage:'Sere kòd sa a. Mwa a kòmanse lè w antre l la premye fwa sou masbet.me/kad.', ouvrirKad:'Louvri kad mwen kounye a', kadWa:'Sere sou WhatsApp', kadEg:'Men sa kad la sanble :', kadSel:'Ou achte kad la sèlman : w ap itilize pwòp kamera, entènèt ak kont YouTube oswa Facebook ou. Li mache sou 2 aparèy : youn pou regle, youn pou montre.',
   prodDefi:'🏁 Defi', aideDefi:'Tikè Defi Masbet : 1 tikè = 1 chans pou 10 kesyon difisil. Ganyan semèn nan : Pass Pro gratis 24 è.', tipDefi:'🏁 Tikè Defi', defiUsage:'Antre kòd sa a nan Quiz → Defi Masbet. 1 tikè = 1 chans.', ouvrirDefi:'Jwe Defi a' });
 Object.assign(TXT.fr, { recapTitre:'🧾 Vous payez pour :', soustitre:'Un seul endroit pour payer : Wi-Fi, tickets live, Pass Pro, Défi Masbet, Masbet Suite — par MonCash ou NatCash',
   prodWifi:'📶 Wi-Fi', prodLive:'🎟️ Live', prodEv:'⭐ Événement spécial', aideEv:'Ticket pour un événement spécial en direct : seul son propre ticket l\'ouvre. Entrez-le 15 minutes avant.', tikeEv:'Ticket de l\'événement', prodPro:'💼 Pass Pro', prodSuite:'🧰 Masbet Suite',
@@ -287,6 +288,7 @@ Object.assign(TXT.fr, { recapTitre:'🧾 Vous payez pour :', soustitre:'Un seul 
   prodSpons:'🤝 Sponsor Tikan', aideSpons:'Soutenir le championnat Tikan Ansavo : votre nom s\'affiche dans les lives des matchs (sans le montant).', tikeSpons:'Code sponsor', tipSpons:'🤝 Sponsor', sponsUsage:'Entrez ce code sur masbet.me/tikan/sponsor et écrivez le nom à afficher.', ouvrirSpons:'Afficher mon nom maintenant',
   prodFinal:'🎫 Place match Tikan', aideFinal:'Réservez votre place : soirée de matchs 100 HTG (coupon Wi-Fi 25 gourdes), grande finale 500 HTG (coupon 50 gourdes). Billet avec QR.', tikeFinal:'Code de réservation', tipFinal:'🎫 Place', finalUsage:'Entrez ce code sur masbet.me/tikan/plas pour recevoir votre billet et le coupon Wi-Fi.', ouvrirFinal:'Recevoir mon billet maintenant',
   prodEkip:'🏆 Inscription d\'équipe', aideEkip:'Frais d\'inscription d\'une équipe au championnat Tikan Ansavo : 10 000 HTG en une fois, ou 5 000 + 5 000.', tikeEkip:'Code d\'inscription', tipEkip:'🏆 Inscription d\'équipe', ekipUsage:'Entrez ce code sur la page d\'inscription pour confirmer votre équipe (masbet.me/tikan/enskripsyon).', ouvrirEkip:'Inscrire l\'équipe maintenant',
+  prodKad:'🎬 Cadre live', aideKad:'Votre propre cadre pour vos matchs en direct : votre logo, vos couleurs, vos sponsors, vos joueurs, groupes et classement, tous les sports. 1 mois à partir de la première utilisation.', tikeKad:'1 mois', tipKad:'🎬 Cadre live', kadUsage:'Gardez ce code. Le mois commence quand vous l\'entrez pour la première fois sur masbet.me/kad.', ouvrirKad:'Ouvrir mon cadre maintenant', kadWa:'Garder sur WhatsApp', kadEg:'Voici le cadre :', kadSel:'Vous achetez le cadre seulement : vous utilisez votre caméra, votre internet et votre compte YouTube ou Facebook. Il marche sur 2 appareils : un pour régler, un pour afficher.',
   prodDefi:'🏁 Défi', aideDefi:'Ticket Défi Masbet : 1 ticket = 1 chance pour 10 questions difficiles. Le gagnant de la semaine : Pass Pro gratuit 24 heures.', tipDefi:'🏁 Ticket Défi', defiUsage:'Entrez ce code dans Quiz → Défi Masbet. 1 ticket = 1 chance.', ouvrirDefi:'Jouer au Défi' });
 // Messages d'erreur du serveur (en français) traduits en créole
 var ERREURS_HT = [
@@ -326,12 +328,12 @@ var demoApi = {
               {nom:'100 goud',prix:100,volume:'7 Go',duree:7,disponible:true},{nom:'150 goud',prix:150,volume:'10 Go',duree:10,disponible:true},
               {nom:'250 goud',prix:250,volume:'18 Go',duree:15,disponible:false},{nom:'500 goud',prix:500,volume:'30 Go',duree:30,disponible:true},
               {nom:'Tikè live',prix:100,type:'LIVE',disponible:true},{nom:'Evènman — Konsè Ansavo',prix:500,type:'LIVE',disponible:true},{nom:'Pass Pro 7 jou',prix:100,type:'LIVE',disponible:true},{nom:'Tikè Defi Masbet',prix:50,type:'LIVE',disponible:true},
-              {nom:'Masbet Suite 1 mwa',prix:1000,type:'LIVE',disponible:true},{nom:'Masbet Suite 1 an',prix:5000,type:'LIVE',disponible:true}],
+              {nom:'Masbet Suite 1 mwa',prix:1000,type:'LIVE',disponible:true},{nom:'Kad live — 1 mwa',prix:1500,type:'LIVE',disponible:true},{nom:'Masbet Suite 1 an',prix:5000,type:'LIVE',disponible:true}],
     moncash:{numero:'3XXX XXXX',nom:'Duckhens Lespérance'}, natcash:{numero:'4XXX XXXX',nom:'Duckhens Lespérance'}, whatsapp:'+509 3699 5259', ssid:'Masbet.AirNet'}; },
   passerCommande: function(d){ if(!/^(\d{8}|\+\d{8,15})$/.test((d.telephone||'').replace(/[^\d+]/g,''))) throw new Error('Numéro de téléphone invalide (8 chiffres).');
     if(!d.transaction || d.transaction.length<4) throw new Error('ID de transaction invalide. Copiez-le tel quel depuis le SMS de confirmation.');
     var id='MA'+Math.random().toString(36).slice(2,7).toUpperCase();
-    var ty=/^(tik|pass|masbet suite|d[eé]fi|ev[eè]nman)/i.test(d.forfait)?'LIVE':'';
+    var ty=/^(tik|pass|kad live|masbet suite|d[eé]fi|ev[eè]nman)/i.test(d.forfait)?'LIVE':'';
     if(/^0035/.test(d.transaction)){ demoCmds.unshift({id:id,date:'',forfait:d.forfait,volume:'',duree:'',statut:'Validée',code:ty?'TKDEMO2345':'K4M8P2QX',note:'',tx:d.transaction,type:ty}); return {id:id,statut:'Validée',code:ty?'TKDEMO2345':'K4M8P2QX',montant:parseInt(d.forfait,10)||100,forfait:d.forfait,type:ty}; }
     demoCmds.unshift({id:id,date:'',forfait:d.forfait,volume:'',duree:'',statut:'En attente',code:'',note:'',t:Date.now(),tx:d.transaction}); return {id:id,statut:'En attente'}; },
   mesCommandes: function(tel, pr){ pr=pr||{}; var ids=pr.ids||[], txt=null;
@@ -465,19 +467,19 @@ function charger(essai){
 // Produit d'un forfait : Wi-Fi, ou (Type LIVE) Pass Pro, Masbet Suite, ticket live — d'après le nom du forfait
 /** Version Google Play : seulement le Wi-Fi (service physique) ; tickets, Pass Pro, Défi et Suite restent sur le site web. */
 function infosPlay(i){ if(PLAY&&i&&i.forfaits) i.forfaits=i.forfaits.filter(function(f){ return f.type!=='LIVE'; }); return i; }
-function produitDe(f){ if(!f || f.type!=='LIVE') return 'wifi'; return estEkip(f.nom)?'ekip':estSpons(f.nom)?'spons':estFinal(f.nom)?'final':estEv(f.nom)?'ev':estPass(f.nom)?'pro':estSuite(f.nom)?'suite':estDefi(f.nom)?'defi':'live'; }
-var PRODUIT=PLAY?'wifi':(function(){ var h=location.hash||''; return /[#&]ev\b/.test(h)?'ev':/[#&]tikes\b/.test(h)?'live':/[#&]pro\b/.test(h)?'pro':/[#&]suite\b/.test(h)?'suite':/[#&]defi\b/.test(h)?'defi':/[#&]ekip\b/.test(h)?'ekip':/[#&]spons\b/.test(h)?'spons':/[#&](final|plas)\b/.test(h)?'final':/[#&]wifi\b/.test(h)||PORTAIL?'wifi':''; })();   // '' = on choisit d'abord le produit
+function produitDe(f){ if(!f || f.type!=='LIVE') return 'wifi'; return estKad(f.nom)?'kad':estEkip(f.nom)?'ekip':estSpons(f.nom)?'spons':estFinal(f.nom)?'final':estEv(f.nom)?'ev':estPass(f.nom)?'pro':estSuite(f.nom)?'suite':estDefi(f.nom)?'defi':'live'; }
+var PRODUIT=PLAY?'wifi':(function(){ var h=location.hash||''; return /[#&]ev\b/.test(h)?'ev':/[#&]tikes\b/.test(h)?'live':/[#&]pro\b/.test(h)?'pro':/[#&]suite\b/.test(h)?'suite':/[#&]kad\b/.test(h)?'kad':/[#&]defi\b/.test(h)?'defi':/[#&]ekip\b/.test(h)?'ekip':/[#&]spons\b/.test(h)?'spons':/[#&](final|plas)\b/.test(h)?'final':/[#&]wifi\b/.test(h)||PORTAIL?'wifi':''; })();   // '' = on choisit d'abord le produit
 function choisirProduit(p){ PRODUIT=p; if(FORFAIT && produitDe(FORFAIT)!==p) FORFAIT=null; afficherForfaits(); majPaiement();
   if(p) setTimeout(function(){ document.getElementById('cPlan').scrollIntoView({behavior:'smooth',block:'start'}); },60); }
-var ICONES={wifi:'📶',ev:'⭐',live:'🎟️',pro:'🎓',defi:'🏁',suite:'🧰',ekip:'🏆',spons:'🤝',final:'🎫'};
+var ICONES={wifi:'📶',ev:'⭐',live:'🎟️',pro:'🎓',defi:'🏁',suite:'🧰',kad:'🎬',ekip:'🏆',spons:'🤝',final:'🎫'};
 function etapesSuivantes(){ ['cPay','cTx'].forEach(function(id){ var e=document.getElementById(id); if(e) e.classList.toggle('hidden',!FORFAIT); }); }
 function afficherForfaits(){
   var presents={wifi:true}, h='';
   INFOS.forfaits.forEach(function(f){ if(f.type==='LIVE' && f.disponible && ekipVisible(f)) presents[produitDe(f)]=true; });
-  var liste=['wifi','ev','final','ekip','spons','live','pro','defi','suite'].filter(function(p){ return presents[p]; });
+  var liste=['wifi','ev','final','ekip','spons','live','kad','pro','defi','suite'].filter(function(p){ return presents[p]; });
   if(liste.length<2) PRODUIT='wifi';                 // un seul produit : directement ses prix
   else if(PRODUIT && !presents[PRODUIT]) PRODUIT='';
-  var noms={wifi:'prodWifi',ev:'prodEv',live:'prodLive',pro:'prodPro',suite:'prodSuite',defi:'prodDefi',ekip:'prodEkip',spons:'prodSpons',final:'prodFinal'}, aides={wifi:'aideWifi',ev:'aideEv',live:'aideLive',pro:'aidePro',suite:'aideSuite',defi:'aideDefi',ekip:'aideEkip',spons:'aideSpons',final:'aideFinal'};
+  var noms={wifi:'prodWifi',ev:'prodEv',live:'prodLive',pro:'prodPro',suite:'prodSuite',kad:'prodKad',defi:'prodDefi',ekip:'prodEkip',spons:'prodSpons',final:'prodFinal'}, aides={wifi:'aideWifi',ev:'aideEv',live:'aideLive',pro:'aidePro',suite:'aideSuite',kad:'aideKad',defi:'aideDefi',ekip:'aideEkip',spons:'aideSpons',final:'aideFinal'};
   var z=document.getElementById('prods');
   if(!PRODUIT){   // 1) choisir ce qu'on achète : aucun prix affiché avant ce choix
     z.className='prods choix';
@@ -489,13 +491,15 @@ function afficherForfaits(){
   z.innerHTML='<div class="prodOn"><span class="pi">'+ICONES[PRODUIT]+'</span><b>'+esc(T(noms[PRODUIT]).replace(/^\S+\s/,''))+'</b><button class="chg" onclick="choisirProduit(\'\')">'+T('chanje')+'</button></div>';
   document.getElementById('prodAide').textContent=T(aides[PRODUIT]); document.getElementById('cPlan').classList.remove('hidden');
   if(PRODUIT==='ev') document.getElementById('prodAide').innerHTML='<div class="evBan"><img src="photos/evenements.webp" alt="" width="444" height="289"></div>'+esc(T(aides[PRODUIT]));   // v131
+  if(PRODUIT==='kad') document.getElementById('prodAide').innerHTML=esc(T(aides.kad))+'<div style="margin:10px 0 6px;font-weight:700">'+T('kadEg')+'</div><div style="position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:linear-gradient(#4f8f5b,#2a5e36)"><iframe id="kadPre" title="'+esc(T('kadEg'))+'" src="/kad/live?demo=foot&la='+LANG+'" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div>'+
+    '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">'+[['foot','⚽'],['basket','🏀'],['volley','🏐'],['av','VS'],['kl','🏆'],['c','🎨']].map(function(x){ return '<button type="button" style="min-width:46px;min-height:42px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);font:inherit;font-weight:800;cursor:pointer" onclick="kadEgzanp(\''+x[0]+'\')">'+x[1]+'</button>'; }).join('')+'</div>'+esc(T('kadSel'));
   INFOS.forfaits.forEach(function(f,k){
     if(produitDe(f)!==PRODUIT) return;
     var on=(FORFAIT&&FORFAIT.nom===f.nom?' on':''), dis=(f.disponible?'':'disabled');
     if(f.type==='LIVE'){
       if(!f.disponible || !ekipVisible(f)) return;   // épuisé ou pas encore en vente : on ne l'affiche pas
       h+='<button class="plan'+on+'" id="p'+k+'" onclick="choisirForfait('+k+')">'+
-        '<div class="p">'+esc(prixTxt(f.prix))+' <small>HTG</small></div><div class="d"><b>'+esc(PRODUIT==='ev'?nomEv(f.nom):nomCourt(f.nom))+'</b></div><div class="d">'+T(PRODUIT==='ev'?'tikeEv':PRODUIT==='ekip'?'tikeEkip':PRODUIT==='spons'?'tikeSpons':PRODUIT==='final'?'tikeFinal':PRODUIT==='pro'?'prodPro':PRODUIT==='suite'?'prodSuite':PRODUIT==='defi'?'prodDefi':'tike')+'</div></button>';
+        '<div class="p">'+esc(prixTxt(f.prix))+' <small>HTG</small></div><div class="d"><b>'+esc(PRODUIT==='ev'?nomEv(f.nom):nomCourt(f.nom))+'</b></div><div class="d">'+T(PRODUIT==='ev'?'tikeEv':PRODUIT==='ekip'?'tikeEkip':PRODUIT==='spons'?'tikeSpons':PRODUIT==='final'?'tikeFinal':PRODUIT==='pro'?'prodPro':PRODUIT==='suite'?'prodSuite':PRODUIT==='kad'?'tikeKad':PRODUIT==='defi'?'prodDefi':'tike')+'</div></button>';
       return;
     }
     h+='<button class="plan'+on+'" '+dis+' id="p'+k+'" onclick="choisirForfait('+k+')">'+
@@ -526,7 +530,7 @@ function choisirMethode(m){
 }
 function libelleAchat(f){ if(!f) return ''; var p=produitDe(f);
   if(p==='wifi') return T('prodWifi')+' — '+esc(f.volume)+' · '+esc(f.duree)+' '+T('jours');
-  return T(p==='ev'?'prodEv':p==='ekip'?'prodEkip':p==='spons'?'prodSpons':p==='final'?'prodFinal':p==='pro'?'prodPro':p==='suite'?'prodSuite':p==='defi'?'prodDefi':'prodLive')+' — '+esc(p==='ev'?nomEv(f.nom):f.nom); }
+  return T(p==='ev'?'prodEv':p==='ekip'?'prodEkip':p==='spons'?'prodSpons':p==='final'?'prodFinal':p==='pro'?'prodPro':p==='suite'?'prodSuite':p==='kad'?'prodKad':p==='defi'?'prodDefi':'prodLive')+' — '+esc(p==='ev'?nomEv(f.nom):f.nom); }
 function majRecap(){ var r=document.getElementById('recap'); if(!r) return;
   if(!FORFAIT){ r.classList.add('hidden'); return; }
   r.innerHTML=T('recapTitre')+'<br><b>'+libelleAchat(FORFAIT)+'</b> · <b>'+esc(FORFAIT.prix)+' HTG</b>'+(METHODE?' · '+esc(METHODE):'');
@@ -581,7 +585,7 @@ function retrouverCommande(e,tel,tx){
 }
 function afficherResultat(r){
   if(r.statut==='Validée' && r.type==='LIVE'){
-    msg('msg',TXT[LANG].payeOk(esc(r.montant))+T('votreTike')+'<div class="code">'+esc(r.code)+'</div>'+boutonLive(r.code,r.forfait)+'<div class="hint">'+T(usageCode(r.forfait))+'</div>','ok');
+    msg('msg',TXT[LANG].payeOk(esc(r.montant))+T('votreTike')+'<div class="code">'+esc(r.code)+'</div>'+boutonLive(r.code,r.forfait,r)+'<div class="hint">'+T(usageCode(r.forfait))+'</div>','ok');
   } else if(r.statut==='Validée'){
     msg('msg',TXT[LANG].payeOk(esc(r.montant))+(r.ajuste?TXT[LANG].ajuste(esc(r.forfait),esc(r.volume),esc(r.duree)):T('votreCode'))+
       '<div class="code">'+esc(r.code)+'</div>'+boutonKonekte(r.code)+(PORTAIL?'':TXT[LANG].entrerSur(esc(INFOS.ssid))),'ok');
@@ -628,7 +632,7 @@ function afficherListe(l){
        (c.code && c.masque && c.type!=='RECOMPENSE' ? '<div class="code" style="opacity:.55">'+esc(c.code)+'</div>'+
          '<div class="hint">'+T('masqueAide')+'</div>'+
          '<div class="unlock"><input id="u-'+esc(c.id)+'" type="text" inputmode="numeric" placeholder="'+esc(T('txPlaceholder'))+'"><button onclick="debloquer(\''+jsid(c.id)+'\')">'+T('voirCode')+'</button></div>' : '')+
-       (c.code && !c.masque && c.type==='LIVE' ?'<div class="code">'+esc(c.code)+'</div>'+boutonLive(c.code,c.forfait)+'<button class="copy" onclick="copier(\''+jsid(c.code)+'\',this)">'+T('copier')+'</button><div class="hint">'+T(usageCode(c.forfait))+'</div>':'')+
+       (c.code && !c.masque && c.type==='LIVE' ?'<div class="code">'+esc(c.code)+'</div>'+boutonLive(c.code,c.forfait,c)+'<button class="copy" onclick="copier(\''+jsid(c.code)+'\',this)">'+T('copier')+'</button><div class="hint">'+T(usageCode(c.forfait))+'</div>':'')+
        (c.code && !c.masque && c.type!=='LIVE' ?'<div class="code">'+esc(c.code)+'</div>'+boutonKonekte(c.code)+'<button class="copy" onclick="copier(\''+jsid(c.code)+'\',this)">'+T('copier')+'</button>'+
          '<div class="hint">'+T(c.type==='RECOMPENSE'?'remRek':'remWifi')+'</div><div class="hint">'+TXT[LANG].connecter(ssid)+'</div>':'')+
        (c.statut==='En attente'?'<div class="hint">'+T('verif')+'</div>':'')+
@@ -662,9 +666,12 @@ function retourner(code){
 }
 function konekte(code){ retourner(String(code)); }
 // Ticket live : dans l'application, bouton qui ouvre l'onglet Live avec le code déjà rempli
-function typeCode(c){ return c.type==='LIVE' ? (estEkip(c.forfait)?'Ekip':estSpons(c.forfait)?'Spons':estFinal(c.forfait)?'Final':estPass(c.forfait)?'Pass':estSuite(c.forfait)?'Suite':estDefi(c.forfait)?'Defi':'Live') : (c.type==='RECOMPENSE'?'Rek':'Wifi'); }
+function typeCode(c){ return c.type==='LIVE' ? (estKad(c.forfait)?'Kad':estEkip(c.forfait)?'Ekip':estSpons(c.forfait)?'Spons':estFinal(c.forfait)?'Final':estPass(c.forfait)?'Pass':estSuite(c.forfait)?'Suite':estDefi(c.forfait)?'Defi':'Live') : (c.type==='RECOMPENSE'?'Rek':'Wifi'); }
 function estSuite(nom){ return /^masbet\s*suite/i.test(String(nom||'')); }
-function usageCode(nom){ return estEkip(nom)?'ekipUsage':estSpons(nom)?'sponsUsage':estFinal(nom)?'finalUsage':estPass(nom)?'passUsage':estSuite(nom)?'suiteUsage':estDefi(nom)?'defiUsage':'tikeUsage'; }
+function usageCode(nom){ return estKad(nom)?'kadUsage':estEkip(nom)?'ekipUsage':estSpons(nom)?'sponsUsage':estFinal(nom)?'finalUsage':estPass(nom)?'passUsage':estSuite(nom)?'suiteUsage':estDefi(nom)?'defiUsage':'tikeUsage'; }
+function estKad(nom){ return /^kad\s*live/i.test(String(nom||'')); }   // cadre live à louer (masbet.me/kad)
+var KADK=0; function kadEgzanp(x){ var f=document.getElementById('kadPre'); if(!f) return; var P=[['#1d4ed8','#fde047','kare','m'],['#6d28d9','#a3e635','panche','g'],['#b91c1c','#ffffff','won','b'],['#0e7c66','#ffc53d','won','g']];
+  var w=f.contentWindow, K=w&&w.KAD; if(!K) return; var e=K.demo(x==='basket'||x==='volley'?x:'foot',LANG); if(x==='av') e.p='av'; if(x==='kl') e.ekr='kl'; if(x==='c') KADK++; var p=P[(KADK+3)%4]; e.c1=p[0]; e.c2=p[1]; e.fo=p[2]; e.po=p[3]; w.postMessage({kad:e},location.origin); }
 function estDefi(nom){ return /^t[iì]k[eè]?\s*d[eé]fi|^d[eé]fi/i.test(String(nom||'')); }
 function estPass(nom){ return /^pass\s*pro/i.test(String(nom||'')); }
 function prixTxt(p){ var n=Number(p); return n>=1000? String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ') : String(p); }   // v148 : 10 000 au lieu de 10000
@@ -697,7 +704,8 @@ function ekipVisible(f){
 })();
 function estEv(nom){ return /^ev[eè]nman/i.test(String(nom||'')); }   // v131 : ticket d'un événement spécial
 function nomEv(nom){ return String(nom||'').replace(/^ev[eè]nman\s*[—–-]\s*/i,''); }
-function boutonLive(code, nom){
+function boutonLive(code, nom, c){
+  if(estKad(nom)) return '<a class="btn" style="margin-top:10px;text-decoration:none;text-align:center" href="/kad/#kod='+encodeURIComponent(code)+'">'+T('ouvrirKad')+'</a><a class="btn" style="margin-top:8px;text-decoration:none;text-align:center;background:#1d8a4e" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('Masbet — '+T('prodKad').replace(/^\S+\s/,'')+' ('+prixTxt(((INFOS&&INFOS.forfaits||[]).filter(function(f){ return f.nom===nom; })[0]||{prix:1500}).prix)+' HTG)\n'+(c&&c.id?'N° '+c.id+(c.date?' · '+c.date:'')+'\n':'')+'Kòd : '+code+'\nhttps://masbet.me/kad')+'">'+T('kadWa')+'</a>';
   if(estSpons(nom)) return '<a class="btn" style="margin-top:10px;text-decoration:none;text-align:center" href="/tikan/sponsor?kod='+encodeURIComponent(code)+'">'+T('ouvrirSpons')+'</a>';
   if(estFinal(nom)) return '<a class="btn" style="margin-top:10px;text-decoration:none;text-align:center" href="/tikan/plas?kod='+encodeURIComponent(code)+'">'+T('ouvrirFinal')+'</a>';
   if(estEkip(nom)) return '<a class="btn" style="margin-top:10px;text-decoration:none;text-align:center" href="/tikan/enskripsyon?kod='+encodeURIComponent(code)+'">'+T('ouvrirEkip')+'</a>';   // v147

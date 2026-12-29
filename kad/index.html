@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Kad live — reglaj</title>
+<link rel="icon" href="/icon-192.png">
+<style>
+:root{--bg:#f3f6f5;--ca:#fff;--fg:#12201c;--do:#5a6b65;--li:#d9e1de;--ac:#0e7c66;--act:#fff;--ro:#c0281c;--ok:#1d7d46;--mo:#a35c00;--f:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1513;--ca:#17211e;--fg:#e8efec;--do:#9db0a9;--li:#2b3935;--ac:#2fae92;--act:#06120f;--ro:#ff7b6e;--ok:#5bd08d;--mo:#f0b155}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 var(--f);-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.kache{display:none!important}
+.w{max-width:760px;margin:0 auto;padding:14px 14px 90px}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}.hd h1{font-size:19px;margin:0;flex:1;line-height:1.2}
+.hd .la{border:1px solid var(--li);background:var(--ca);border-radius:8px;padding:7px 11px;font-weight:700}
+.et{font-size:14px;font-weight:600;color:var(--do);white-space:nowrap}.et.ok{color:var(--ok)}.et.pa{color:var(--mo)}.et.ko{color:var(--ro)}
+.pre{position:sticky;top:0;z-index:5;background:var(--bg);padding:4px 0 8px}
+.ec{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:linear-gradient(#4f8f5b,#2a5e36)}
+.ec iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.on{display:flex;gap:1px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
+.on button{flex:1 0 auto;border:0;background:none;color:var(--do);padding:11px 4px;font-weight:700;font-size:14.5px;white-space:nowrap;border-bottom:3px solid transparent}
+.on button.a{color:var(--fg);border-color:var(--ac)}
+.c{background:var(--ca);border:1px solid var(--li);border-radius:14px;padding:15px;margin:12px 0}
+.c h2{font-size:17px;margin:0 0 10px}.c p{margin:0 0 10px}.ti{color:var(--do);font-size:14.5px}
+.b{border:1px solid var(--li);background:var(--bg);border-radius:10px;padding:11px 14px;font-weight:700;min-height:46px}
+.b.p{background:var(--ac);color:var(--act);border-color:var(--ac)}.b.r{color:var(--ro)}.b.a{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}.b:disabled{opacity:.45}.b.l{width:100%}
+.ra{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ra+.ra{margin-top:8px}
+label{display:block;font-weight:600;font-size:14.5px;margin:0 0 4px}
+input[type=text],input[type=date],input[type=time],input[type=number],select,textarea{width:100%;border:1px solid var(--li);background:var(--bg);border-radius:10px;padding:11px;min-height:46px;font-size:16px}
+.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.eq2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.eqk{border:1px solid var(--li);border-top:6px solid var(--k);border-radius:12px;padding:10px;text-align:center;min-width:0}
+.eqk .no{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eqk .sc{font-size:54px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.eqk .bt{display:flex;gap:6px;justify-content:center}.eqk .bt .b{flex:1;padding:10px 4px;font-size:19px;min-height:54px}.eqk .bt .mw{flex:.6;font-size:17px;color:var(--do)}
+.eqk .fo{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;font-size:14.5px}.eqk .fo .b{min-height:40px;padding:4px 13px}
+.kro{font-size:46px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;flex:1;min-width:140px}.kro small{font-size:21px;color:var(--mo);margin-left:8px}
+.pal{display:flex;flex-wrap:wrap;gap:8px}.pal button{width:56px;height:40px;border-radius:10px;border:2px solid var(--li);padding:0;overflow:hidden;display:flex}.pal i{flex:1;height:100%}
+input[type=color]{width:64px;height:46px;border:1px solid var(--li);border-radius:10px;background:none;padding:3px;flex:none}
+.lg{width:74px;height:56px;border:2px dashed var(--li);border-radius:10px;background:#fff center/contain no-repeat;background-origin:content-box;padding:4px;flex:none;color:#4b5a55;font-size:12.5px;font-weight:700}
+.lg.y{border-style:solid;color:transparent}
+.sp1{display:grid;grid-template-columns:74px 1fr 46px;gap:8px;align-items:start;padding:10px 0;border-top:1px solid var(--li)}.sp1:first-child{border:0}.sp1 input+input{margin-top:6px}
+.ck{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15.5px;margin:0;min-height:44px}.ck input{width:22px;height:22px;accent-color:var(--ac)}
+.me{border-top:1px solid var(--li);padding:2px 0}.me .mt{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;min-height:48px;padding:6px 0}.mt i{width:16px;height:16px;border-radius:50%;flex:none;border:1px solid var(--li)}.mt b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mt span{color:var(--do);font-size:14px;white-space:nowrap}.me .gr{margin-top:6px}.me>.b.r{margin-bottom:12px}
+.jw{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 12px}.jw .b{font-weight:600;padding:8px 12px;min-height:44px}.jw .b b{color:var(--ac)}
+.gwl{display:flex;align-items:center;gap:10px;border-top:1px solid var(--li);padding:6px 0}.gwl label{flex:1;min-width:0;margin:0;font-size:16px;overflow-wrap:anywhere}.gwl select{width:84px}
+.kl{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}.kl th{color:var(--do);font-weight:600}.kl th,.kl td{text-align:center;padding:7px 3px;border-top:1px solid var(--li)}.kl td:first-child{text-align:left;font-weight:600;overflow-wrap:anywhere}.kl td:last-child{font-weight:800}
+.pg{border-top:1px solid var(--li);padding:10px 0}.pg small{color:var(--do);font-size:14px}.dj{font-size:15px;margin:16px 0 6px;color:var(--ac)}
+.rzf{display:grid;grid-template-columns:1fr 76px;gap:8px}.rz{display:flex;align-items:center;gap:8px;border-top:1px solid var(--li);padding:6px 0;margin-top:6px}.rz span{flex:1;min-width:0;overflow-wrap:anywhere}.p3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kod{font:700 19px/1.3 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--li);border-radius:10px;padding:12px;overflow-wrap:anywhere;font-size:15px}
+.al{border-radius:12px;padding:12px 14px;margin:10px 0;font-weight:600;background:color-mix(in srgb,var(--mo) 14%,var(--ca));border:1px solid var(--mo)}.al.ko{background:color-mix(in srgb,var(--ro) 12%,var(--ca));border-color:var(--ro)}
+#kodA{font:700 21px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;text-align:center;text-transform:uppercase}
+ol{margin:0;padding-left:22px}li{margin:6px 0}details{border-top:1px solid var(--li);padding:10px 0}summary{font-weight:700;cursor:pointer;min-height:30px}
+.dt{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}.dt dt{color:var(--do)}.dt dd{margin:0;font-weight:600}
+</style>
+</head>
+<body><div class="w" id="w"></div>
+<script src="/kad/kad.js"></script>
+<script>
+var L={ht:{ti:'Kad live',an:'Antre kòd ou',anT:'Mwa a kòmanse lè w antre kòd la premye fwa.',lo:'Louvri kad mwen',pa:'Ou poko gen kòd ?',ach:'Achte yon kad (1 500 HTG pa mwa)',eg:'Men sa kad la sanble',
+ v:'Anrejistre',pv:'Pa voye ankò…',ho:'Pa gen entènèt : n ap eseye ankò',on:['Match','Ekip','Pwogram','Gwoup','Koulè','Sponsò','Lyen'],
+	 pgT:'Pwograme yon match',pgB:'Ajoute match la',pgL:'Match ki pwograme',pgV:'Poko gen match ki pwograme.',pgC:'Mete l nan kad la',pgC2:'Touche ankò : match ki sou ekran an ap retire',pgN:'Antre nòt la',pgE:'Efase nòt la',pgK:'Chwazi de ekip diferan.',pgM:'Montre pwochen match yo sou ekran an',pgR:'Retire pwogram nan',pgF:'Match fini',pgS:'Nan kad la',rzS:'✓ Rezilta a anrejistre',gw:'Gwoup',chw:'Chwazi yon ekip mwen sere',lib:'— Ekri yon lòt non —',ajE:'+ Ajoute yon ekip',ajP:'Ajoute plizyè ekip',ajPT:'Yon ekip pa liy. Ou ka ekri « Gwoup A » anvan ekip gwoup la.',ajPB:'Ajoute yo',jwY:'Jwè yo (yon jwè pa liy : nimewo epi non)',nJ:' jwè',efE:'Efase ekip sa a',efE2:'Touche ankò : rezilta ekip la ap efase tou',tou:'Touche jwè a, oswa ekri non li oswa nimewo li',
+	 gwT:'Mete chak ekip nan gwoup li',gwV:'Ou poko sere okenn ekip.',ale:'Ale nan Ekip',kla:'Klasman',klMo:'Montre sou ekran an',klTo:'Montre tout gwoup yo',klRe:'Retire klasman an',rez:'Rezilta yo',rezT:'Rezilta match ou montre an live yo antre poukont yo lè ou fini match la. Ajoute lòt yo isit la.',rezA:'Ajoute rezilta a',rezK:'Chwazi de ekip ki nan menm gwoup.',rezE:'Efase tout rezilta yo',rezE2:'Touche ankò : tout rezilta yo ap efase',ptT:'Pwen pou chak match',ptG:'Genyen',ptN:'Nil',ptP:'Pèdi',kg:'Konte match sa a nan klasman gwoup la',rzO:'✓ Rezilta a antre nan klasman ',plen:'Ou ka sere 40 ekip pou pi plis.',lod:'Lòd : pwen, diferans, pwen oswa gòl make.',
+ kom:'Kòmanse',pz:'Poz',rk:'Reprann',per:'Etap match la',ann:'↶ Anile dènye aksyon',ekr:'Sou ekran an',aut:'Otomatik',ka:'Kad match',ann2:'Anons',msj:'Mesaj k ap pase anba ekran an',mo:'Montre',ret:'Retire',pas:'Kantite pasaj',san:'San rete',
+ ki:'Kiyès ki make ? (si w vle)',ev:'Kat ak chanjman',jon:'Kat jòn',wouj:'Kat wouj',ran:'Chanjman',jw:'Non jwè a',an3:'K ap antre',so:'K ap soti',fo:'Fòt',set:'Fini sèt la',sv:'Sèvis',tb:'Penalite make',
+ nou:'Nouvo match',nou2:'Touche ankò : nòt yo ap tounen 0',fn2:'Touche ankò pou fini match la',
+ na:'Non ekip la',si:'Sig',ko:'Koulè',lgo:'Logo',sove:'Sere ekip sa a',mwen:'Ekip mwen sere',mt:'Mete nan',enf:'Enfòmasyon match la',sp:'Espò',spn:'Non espò a',kn:'Chanpyona oswa koup',ed:'Edisyon',da:'Dat',le:'Lè',kt:'Kote (vil, komin, depatman)',og:'Komite oswa federasyon',du:'Dire yon peryòd (minit)',di:'Kwonomèt la',up:'Monte',dn:'Desann',
+ med:'Medya ou',mn:'Non medya a',ml:'Logo medya a',mlT:'Pi bon : yon imaj PNG san fon.',kl:'Koulè kad ou',k1:'Koulè prensipal',k2:'Dezyèm koulè',ori:'Koulè orijinal yo',fom:'Fòm',f1:'Won',f2:'Kare',f3:'Panche',po:'Plas tablo a',p1:'Anlè agoch',p2:'Anlè nan mitan',p3:'Anba',dk:'Montre « AN DIRÈK »',ft:'Montre fòt yo',ani:'Montre anons « GÒL ! »',lng:'Lang kad la',
+ sps:'Sponsò ou yo',aj:'+ Ajoute yon sponsò',sn:'Non sponsò a',ss:'Eslogan oswa telefòn',mos:'Montre sponsò yo pandan match la',chk:'Chak kilè',tj:'Tout tan',mi:'minit',
+ lyT:'Mete lyen sa a nan Prism oswa OBS',ly1:'Se kad ki san fon an. Pa pataje l : yon sèl live alafwa.',kp:'Kopye lyen an',kpd:'Kopye ✓',eny:'Voye l sou WhatsApp',nly:'Chanje lyen sa a',nly2:'Touche ankò : ansyen lyen an p ap mache ankò',
+ g1:'Ak Prism Live Studio (telefòn)',g1l:['Louvri Prism epi chwazi kamera a, telefòn nan kouche.','Louvri lis widjè yo, epi chwazi « Web ».','Kole lyen an, epi mete l sou tout ekran an.','Kòmanse live la sou YouTube oswa Facebook.'],g2:'Ak OBS (òdinatè)',g2l:['Nan « Sous », touche +, epi chwazi « Navigatè » (Browser).','Kole lyen an. Lajè 1920, wotè 1080.','Mete sous sa a anlè kamera a.'],
+ g3:'Sa w dwe konnen',g3l:['Masbet bay kad la sèlman : w ap itilize pwòp kamera, entènèt ak kont ou.','Kenbe paj sa a louvri sou telefòn w ap itilize pou nòt yo.','Si entènèt la koupe, kwonomèt la kontinye sou ekran an.'],
+ kont:'Abònman ou',kd:'Kòd',db:'Kòmanse',fi:'Fini',rn:'Renouvle pou 1 mwa',rnT:'Achte yon nouvo kòd, epi antre l isit la. Ou kenbe menm kòd ou, menm lyen ou ak tout reglaj ou.',rnB:'Ajoute 1 mwa',rnO:'Se fè. Kad ou louvri jiska ',so2:'Soti sou aparèy sa a',
+ j3:function(n){ return n<=1?'Abònman ou fini nan mwens pase 24 è.':'Abònman ou fini nan '+n+' jou.'; },fin:'Mwa ou fini. Reglaj ou yo sere pandan 3 mwa. Renouvle pou w kontinye.',fink:'Mwa ou fini, men kad la ap rete jiska fen match sa a.',
+ e:{kod:'Kòd sa a pa bon. Gade l byen epi eseye ankò.',sevi:'Kòd sa a sèvi deja pou renouvle yon kad.',bloke:'Kòd sa a bloke. Kontakte Masbet.',aparey:'Kòd sa a chanje aparèy twòp fwa. Kontakte Masbet.',twop:'Twòp eseyaj. Tann 10 minit.',rezo:'Pa gen entènèt. Eseye ankò.',konfig:'Sèvis la poko pare. Eseye pita.',sevis:'Gen yon pwoblèm. Eseye ankò.',imaj:'Imaj sa a pa pase. Eseye yon PNG oswa yon JPG.',imajplen:'Ou gen twòp imaj. Retire kèk logo.',memkod:'Se kòd ou genyen deja a. Ou bezwen yon nouvo kòd.',ses:'Kad ou louvri sou yon lòt aparèy. Antre kòd la pou reprann li isit la.',fini:'Mwa ou fini.',gwo:'Gen twòp enfòmasyon.'}},
+fr:{ti:'Cadre live',an:'Entrez votre code',anT:'Le mois commence quand vous entrez le code pour la première fois.',lo:'Ouvrir mon cadre',pa:'Vous n\'avez pas de code ?',ach:'Acheter un cadre (1 500 HTG par mois)',eg:'Voici le cadre',
+ v:'Enregistré',pv:'Pas encore envoyé…',ho:'Pas d\'internet : nouvel essai en cours',on:['Match','Équipes','Programme','Groupes','Couleurs','Sponsors','Lien'],
+	 pgT:'Programmer un match',pgB:'Ajouter le match',pgL:'Matchs programmés',pgV:'Aucun match programmé.',pgC:'Mettre dans le cadre',pgC2:'Touchez encore : le match à l\'écran sera retiré',pgN:'Entrer le score',pgE:'Effacer le score',pgK:'Choisissez deux équipes différentes.',pgM:'Afficher les prochains matchs à l\'écran',pgR:'Retirer le programme',pgF:'Match terminé',pgS:'Dans le cadre',rzS:'✓ Résultat enregistré',gw:'Groupe',chw:'Choisir une de mes équipes',lib:'— Écrire un autre nom —',ajE:'+ Ajouter une équipe',ajP:'Ajouter plusieurs équipes',ajPT:'Une équipe par ligne. Vous pouvez écrire « Groupe A » avant les équipes du groupe.',ajPB:'Les ajouter',jwY:'Joueurs (un par ligne : numéro puis nom)',nJ:' joueurs',efE:'Effacer cette équipe',efE2:'Touchez encore : ses résultats seront effacés aussi',tou:'Touchez le joueur, ou écrivez son nom ou son numéro',
+	 gwT:'Mettez chaque équipe dans son groupe',gwV:'Vous n\'avez encore gardé aucune équipe.',ale:'Aller à Équipes',kla:'Classement',klMo:'Afficher à l\'écran',klTo:'Afficher tous les groupes',klRe:'Retirer le classement',rez:'Résultats',rezT:'Les résultats des matchs montrés en direct s\'ajoutent seuls quand vous finissez le match. Ajoutez les autres ici.',rezA:'Ajouter le résultat',rezK:'Choisissez deux équipes du même groupe.',rezE:'Effacer tous les résultats',rezE2:'Touchez encore : tous les résultats seront effacés',ptT:'Points par match',ptG:'Victoire',ptN:'Nul',ptP:'Défaite',kg:'Compter ce match dans le classement du groupe',rzO:'✓ Résultat ajouté au classement ',plen:'Vous pouvez garder 40 équipes au maximum.',lod:'Ordre : points, différence, points ou buts marqués.',
+ kom:'Démarrer',pz:'Pause',rk:'Reprendre',per:'Étape du match',ann:'↶ Annuler la dernière action',ekr:'À l\'écran',aut:'Automatique',ka:'Cadre du match',ann2:'Annonces',msj:'Message qui défile en bas de l\'écran',mo:'Afficher',ret:'Retirer',pas:'Nombre de passages',san:'Sans arrêt',
+ ki:'Qui a marqué ? (facultatif)',ev:'Cartons et remplacements',jon:'Carton jaune',wouj:'Carton rouge',ran:'Remplacement',jw:'Nom du joueur',an3:'Entre',so:'Sort',fo:'Fautes',set:'Terminer le set',sv:'Service',tb:'Tirs réussis',
+ nou:'Nouveau match',nou2:'Touchez encore : les scores reviennent à 0',fn2:'Touchez encore pour finir le match',
+ na:'Nom de l\'équipe',si:'Sigle',ko:'Couleur',lgo:'Logo',sove:'Garder cette équipe',mwen:'Mes équipes',mt:'Mettre en',enf:'Informations du match',sp:'Sport',spn:'Nom du sport',kn:'Championnat ou coupe',ed:'Édition',da:'Date',le:'Heure',kt:'Lieu (ville, commune, département)',og:'Comité ou fédération',du:'Durée d\'une période (minutes)',di:'Chrono',up:'Monte',dn:'Descend',
+ med:'Votre média',mn:'Nom du média',ml:'Logo du média',mlT:'Le mieux : une image PNG à fond transparent.',kl:'Couleurs de votre cadre',k1:'Couleur principale',k2:'Couleur secondaire',ori:'Couleurs d\'origine',fom:'Forme',f1:'Arrondie',f2:'Carrée',f3:'Penchée',po:'Place du tableau',p1:'En haut à gauche',p2:'En haut au milieu',p3:'En bas',dk:'Afficher « EN DIRECT »',ft:'Afficher les fautes',ani:'Afficher l\'annonce « BUT ! »',lng:'Langue du cadre',
+ sps:'Vos sponsors',aj:'+ Ajouter un sponsor',sn:'Nom du sponsor',ss:'Slogan ou téléphone',mos:'Afficher les sponsors pendant le match',chk:'Fréquence',tj:'En continu',mi:'minutes',
+ lyT:'Collez ce lien dans Prism ou OBS',ly1:'C\'est le cadre à fond transparent. Ne le partagez pas : un seul live à la fois.',kp:'Copier le lien',kpd:'Copié ✓',eny:'Envoyer sur WhatsApp',nly:'Changer ce lien',nly2:'Touchez encore : l\'ancien lien ne marchera plus',
+ g1:'Avec Prism Live Studio (téléphone)',g1l:['Ouvrez Prism et choisissez la caméra, téléphone à l\'horizontale.','Ouvrez la liste des widgets et choisissez « Web ».','Collez le lien, puis agrandissez-le à tout l\'écran.','Lancez le live sur YouTube ou Facebook.'],g2:'Avec OBS (ordinateur)',g2l:['Dans « Sources », touchez +, puis « Navigateur ».','Collez le lien. Largeur 1920, hauteur 1080.','Placez cette source au-dessus de la caméra.'],
+ g3:'À savoir',g3l:['Masbet fournit le cadre seulement : vous utilisez votre caméra, votre internet et votre compte.','Gardez cette page ouverte sur le téléphone qui gère le score.','Si internet coupe, le chrono continue à l\'écran.'],
+ kont:'Votre abonnement',kd:'Code',db:'Début',fi:'Fin',rn:'Renouveler pour 1 mois',rnT:'Achetez un nouveau code et entrez-le ici. Vous gardez votre code, votre lien et tous vos réglages.',rnB:'Ajouter 1 mois',rnO:'C\'est fait. Votre cadre est ouvert jusqu\'au ',so2:'Sortir sur cet appareil',
+ j3:function(n){ return n<=1?'Votre abonnement finit dans moins de 24 heures.':'Votre abonnement finit dans '+n+' jours.'; },fin:'Votre mois est terminé. Vos réglages sont gardés 3 mois. Renouvelez pour continuer.',fink:'Votre mois est terminé, mais le cadre reste affiché jusqu\'à la fin de ce match.',
+ e:{kod:'Ce code n\'est pas bon. Vérifiez-le et réessayez.',sevi:'Ce code a déjà servi à renouveler un cadre.',bloke:'Ce code est bloqué. Contactez Masbet.',aparey:'Ce code a changé d\'appareil trop de fois. Contactez Masbet.',twop:'Trop d\'essais. Attendez 10 minutes.',rezo:'Pas d\'internet. Réessayez.',konfig:'Le service n\'est pas encore prêt. Réessayez plus tard.',sevis:'Un problème est survenu. Réessayez.',imaj:'Cette image ne passe pas. Essayez un PNG ou un JPG.',imajplen:'Vous avez trop d\'images. Retirez quelques logos.',memkod:'C\'est votre code actuel. Il faut un nouveau code.',ses:'Votre cadre est ouvert sur un autre appareil. Entrez le code pour le reprendre ici.',fini:'Votre mois est terminé.',gwo:'Il y a trop d\'informations.'}}};
+var esc=KAD.esc,$=function(i){ return document.getElementById(i); };
+function g(k){ try{ return localStorage.getItem('kad_'+k); }catch(e){ return null; } } function gm(k,v){ try{ v===null?localStorage.removeItem('kad_'+k):localStorage.setItem('kad_'+k,v); }catch(e){} }
+var LA=g('la')||(function(){ try{ return localStorage.getItem('masbet_lang')==='fr'?'fr':'ht'; }catch(e){ return 'ht'; } })(),t=L[LA],SES=g('ses')||'',K=null,E=null,ONG=0,AN=[],LIG=KAD.defoLig(),OUV='',KIM=null,ARM={},PRET=false;
+var APP=g('app'); if(!APP){ APP=KAD.id(20); gm('app',APP); }
+function er(e){ return t.e[e&&e.message]||t.e.sevis; }
+function kounye(){ return Date.now()+KAD.H.off; }
+function dj(x){ var d=new Date(x); return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear(); }
+function lyen(){ return location.origin+'/kad/live?k='+K.vue; }
+
+// ---------- Entrée par code ----------
+function antre(m){ E=K=null; document.documentElement.lang=LA; var kod=(/[#&]kod=([^&]+)/.exec(location.hash)||[])[1]||'';
+  $('w').innerHTML='<div class="hd"><h1>'+t.ti+'</h1>'+btLa()+'</div><div class="ec"><iframe title="'+t.eg+'" src="/kad/live?demo=foot&la='+LA+'"></iframe></div>'+
+   '<form class="c" id="fk"><h2><label for="kodA" style="font-size:17px">'+t.an+'</label></h2><input type="text" id="kodA" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KAD-XXXX-XXXX-XXXX" value="'+esc(decodeURIComponent(kod).slice(0,24))+'"><p class="ti" style="margin:8px 0 12px">'+t.anT+'</p><button class="b p l">'+t.lo+'</button><div id="mk" role="alert">'+(m?'<div class="al">'+esc(m)+'</div>':'')+'</div></form>'+
+   '<div class="c"><p class="ti">'+t.pa+'</p><a class="b" style="display:inline-block;text-decoration:none;color:inherit" href="/achte#kad">'+t.ach+'</a></div>';
+  $('fk').onsubmit=function(ev){ ev.preventDefault(); var b=this.querySelector('button'); b.disabled=true; KAD.appel({a:'louvri',kod:$('kodA').value,app:APP},15000).then(function(d){ SES=d.ses; gm('ses',SES); gm('sal',null); gm('lig',null); history.replaceState(null,'','/kad/'); kite(d); },function(e){ b.disabled=false; $('mk').innerHTML='<div class="al ko">'+esc(er(e))+'</div>'; }); }; }
+function btLa(){ return '<button class="la" data-a="la">'+(LA==='ht'?'FR':'KR')+'</button>'; }
+function kite(d){ var x=SF.reprann(),y=LF.reprann(); K=d; E=norm(x||d.etat); LIG=y||d.lig||KAD.defoLig(); if(!LIG.pr) LIG.pr=[]; if(x) sal(); if(y) LF.sal();   // réglages non envoyés avant une coupure
+  AN=[]; KIM=null; paj(); }
+function norm(x){ var d=KAD.defo(LA); d.mid=KAD.id(10); if(!x) return d; if(!x.mid) x.mid=d.mid; for(var k in d) if(x[k]===undefined) x[k]=d[k]; return x; }
+
+// ---------- Enregistrement : tout de suite à l'écran, puis au serveur ; réessaie si le réseau coupe ----------
+// Deux files séparées : le cadre (SF) et les équipes, joueurs, résultats (LF).
+function fil(nom,a,ch,ki){ var F={n:0,v:false,tm:0};
+  F.sal=function(){ F.n++; var o={ses:SES}; o.e=ki(); gm(nom,JSON.stringify(o)); etaE('pa',t.pv); clearTimeout(F.tm); F.tm=setTimeout(F.voye,F.v?400:120); };
+  F.voye=function(){ if(F.v||!E||!F.n) return; var n=F.n,o={a:a,ses:SES}; o[ch]=ki(); F.v=true;
+    KAD.appel(o,9000).then(function(){ F.v=false; if(F.n===n){ F.n=0; gm(nom,null); if(!SF.n&&!LF.n) etaE('ok','✓ '+t.v); } else F.voye(); },
+     function(e){ F.v=false; if(!E) return; if(e.message==='ses'){ SES=''; gm('ses',null); return antre(t.e.ses); } if(e.message==='rezo'||e.message==='sevis'){ etaE('ko',t.ho); clearTimeout(F.tm); F.tm=setTimeout(F.voye,3000); } else { F.n=0; gm(nom,null); etaE('ko',er(e)); if(e.message==='fini'&&K.louvri){ K.louvri=false; paj(); } } }); };
+  F.reprann=function(){ try{ var x=JSON.parse(g(nom)||'null'); return x&&x.ses===SES?x.e:null; }catch(e){ return null; } };
+  return F; }
+var SF=fil('sal','mete','etat',function(){ return E; }),LF=fil('lig','metlig','lig',function(){ return LIG; });
+function sal(){ SF.sal(); } function voye(){ SF.voye(); LF.voye(); }
+function etaE(c,x){ var e=$('et'); if(e){ e.className='et '+c; e.textContent=x; } }
+function ape(){ var f=$('pre'); if(f&&PRET&&E) f.contentWindow.postMessage({kad:E,vue:K.vue,off:KAD.H.off},location.origin); }
+addEventListener('message',function(m){ if(m.origin===location.origin&&m.data&&m.data.kadPre){ PRET=true; ape(); } });
+function fe(f,san){ if(!san){ AN.push(JSON.stringify(E)); if(AN.length>25) AN.shift(); } f(E); if(sink()) LF.sal(); sal(); ape(); }
+function fl(f){ var x=JSON.stringify(E); f(LIG); sink(); LF.sal(); if(JSON.stringify(E)!==x){ sal(); ape(); } }
+
+// ---------- Équipes gardées, résultats ----------
+function ekL(i){ return i?LIG.ek.filter(function(q){ return q.i===i; })[0]:null; }
+function ekN(n){ n=n.trim().toLowerCase(); return LIG.ek.filter(function(q){ return q.n.toLowerCase()===n; })[0]; }
+function mat(q){ return {i:q.i,n:q.n,s:q.s,c:q.c,lo:q.lo}; }
+/** Garde le résultat du match en accord avec le cadre : ajouté à la fin du match, retiré si on rouvre le match ou si on annule. Vrai si les résultats changent. */
+function sink(){ var M=LIG.mt,i=-1,ch=false; M.forEach(function(m,k){ if(m.i===E.mid) i=k; }); var x=M[i],a=ekL(E.a.i),b=ekL(E.b.i);
+  if(x&&(x.a!==E.a.i||x.b!==E.b.i)&&ekL(x.a)&&ekL(x.b)){ E.mid=KAD.id(10); E.kl=0; x=null; }   // d'autres équipes : c'est un autre match, l'ancien résultat reste
+  if(E.p==='fn'&&E.kl&&a&&b&&a!==b){ var r=KAD.SP[E.sp].set?KAD.setGenyen(E):[E.sa,E.sb]; if(!x){ M.push({i:E.mid,a:a.i,b:b.i,x:r[0],y:r[1],h:E.kg?0:1}); ch=true; } else if(x.x!==r[0]||x.y!==r[1]||!x.h!==!!E.kg){ x.x=r[0]; x.y=r[1]; x.h=E.kg?0:1; ch=true; } }
+  else if(x){ M.splice(i,1); ch=true; }
+  if(E.ekr==='kl'){ E.tabl=KAD.klasman(LIG,E.klg); if(!E.tabl.length) E.ekr=''; } else E.tabl=[];
+  if(E.ekr==='pw'){ E.prog=KAD.prochen(LIG,jodi()); if(!E.prog.length) E.ekr=''; } else E.prog=[];
+  return ch; }
+function jodi(){ var d=new Date(kounye()); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+function zewo(e){ e.sa=e.sb=e.fa=e.fb=e.ta=e.tb=0; e.sets=[]; e.sv=''; e.p='av'; e.ekr=''; e.ch={on:0,t:0,acc:0}; e.ev={ty:'',e:'a',n:'',n2:'',m:'',id:0}; e.mid=KAD.id(10); e.kl=0; e.kg=1; }
+/** Un numéro écrit à la place du nom devient le nom du joueur. */
+function nonJ(c,x){ x=x.trim(); var q=ekL(E[c].i),j=q&&/^#?\d{1,3}$/.test(x)?q.jw.filter(function(z){ return z[0]&&+z[0]===+x.replace('#',''); })[0]:null; return j?j[1]:x; }
+function jwB(c,a){ var q=ekL(E[c].i); return q&&q.jw.length?'<div class="jw">'+q.jw.slice().sort(function(x,y){ return (+x[0]||999)-(+y[0]||999); }).map(function(j){ return '<button type="button" class="b" data-a="'+a+'" data-v="'+esc(j[1])+'">'+(j[0]?'<b>'+j[0]+'</b> ':'')+esc(j[1])+'</button>'; }).join('')+'</div>':''; }
+addEventListener('online',voye); addEventListener('beforeunload',function(e){ if(SF.n||LF.n){ e.preventDefault(); } });
+
+// ---------- Page ----------
+function paj(){ document.documentElement.lang=LA; PRET=false; var j=(K.fen-kounye())/864e5;
+  $('w').innerHTML='<div class="hd"><h1>'+t.ti+'</h1><span class="et ok" id="et" role="status">✓ '+t.v+'</span>'+btLa()+'</div>'+
+   (j<=0?'<div class="al ko">'+(K.louvri?t.fink:t.fin)+'</div>':j<=3?'<div class="al">'+t.j3(Math.ceil(j))+'</div>':'')+
+   '<div class="pre"><div class="ec"><iframe id="pre" title="'+t.eg+'" src="/kad/live?ape=1"></iframe></div><div class="on" role="tablist">'+t.on.map(function(x,i){ return '<button role="tab" data-a="ong" data-v="'+i+'" aria-selected="'+(i===ONG)+'" class="'+(i===ONG?'a':'')+'">'+x+'</button>'; }).join('')+'</div></div><div id="z"></div>'; zon(); }
+function zon(){ $('z').innerHTML=[zMatch,zEkip,zPwog,zGwoup,zKoule,zSpon,zLyen][ONG](); document.querySelectorAll('.on button').forEach(function(b,i){ b.className=i===ONG?'a':''; b.setAttribute('aria-selected',i===ONG); if(i===ONG){ var z=b.parentNode; z.scrollLeft=b.offsetLeft-(z.clientWidth-b.offsetWidth)/2; } }); bat(); }
+function ch(k,v,l,x){ var i='i'+k.replace(/\W/g,'_'); return '<div><label for="'+i+'">'+l+'</label><input id="'+i+'" type="'+(x&&x.t||'text')+'" data-k="'+k+'" value="'+esc(v)+'" maxlength="'+(x&&x.m||60)+'"'+(x&&x.p?' '+x.p:'')+'></div>'; }
+function sel(k,v,l,o){ return '<div><label for="s'+k+'">'+l+'</label><select id="s'+k+'" data-k="'+k+'">'+o.map(function(x){ return '<option value="'+x[0]+'"'+(String(v)===String(x[0])?' selected':'')+'>'+esc(x[1])+'</option>'; }).join('')+'</select></div>'; }
+function chw(k,v,o){ return '<div class="ra">'+o.map(function(x){ return '<button class="b'+(String(v)===String(x[0])?' a':'')+'" data-a="mete" data-k="'+k+'" data-v="'+x[0]+'" aria-pressed="'+(String(v)===String(x[0]))+'">'+esc(x[1])+'</button>'; }).join('')+'</div>'; }
+function logoB(c,k){ return '<button class="lg'+(k?' y':'')+'" data-a="logo" data-c="'+c+'" aria-label="'+t.lgo+'"'+(k?' style="background-image:url(/api/kad?k='+K.vue+'&amp;i='+k+')"':'')+'>+ '+t.lgo+'</button>'+(k?'<button class="b r" data-a="slogo" data-c="'+c+'" aria-label="'+t.ret+'">✕</button>':''); }
+
+function peryodYo(){ var s=KAD.SP[E.sp],r=['av'],i; for(i=1;i<=s.per;i++){ r.push('p'+i); if(i===Math.floor(s.per/2)&&!s.set) r.push('mt'); } if(s.set) r.push('mt'); for(i=1;i<=s.pro;i++) r.push('p'+(s.per+i)); if(s.tb) r.push('tb'); r.push('fn'); return r; }
+function zMatch(){ var s=KAD.SP[E.sp],jw=/^p|^tb/.test(E.p),tb=E.p==='tb';
+  var ek=function(c){ var q=E[c],pr=tb?'t':'s'; return '<div class="eqk" style="--k:'+q.c+'"><div class="no">'+esc(q.n||KAD.sig(q)||c.toUpperCase())+'</div><div class="sc">'+E[pr+c]+'</div>'+(tb?'<div class="ti">'+t.tb+'</div>':'')+
+    '<div class="bt"><button class="b mw" data-a="pwen" data-c="'+c+'" data-v="-1" aria-label="-1">−1</button>'+(tb?[1]:s.pts).map(function(n){ return '<button class="b p" data-a="pwen" data-c="'+c+'" data-v="'+n+'">+'+n+'</button>'; }).join('')+'</div>'+
+    (s.foul?'<div class="fo"><button class="b" data-a="fot" data-c="'+c+'" data-v="-1" aria-label="'+t.fo+' -1">−</button>'+t.fo+' <b>'+E['f'+c]+'</b><button class="b" data-a="fot" data-c="'+c+'" data-v="1" aria-label="'+t.fo+' +1">+</button></div>':'')+
+    (s.set?'<div class="fo"><button class="b'+(E.sv===c?' a':'')+'" data-a="mete" data-k="sv" data-v="'+c+'">'+t.sv+'</button></div>':'')+'</div>'; };
+  return '<div class="c"><h2>'+t.per+'</h2><div class="ra">'+peryodYo().map(function(p){ var a=E.p===p,x=p==='fn'&&ARM.fn; return '<button class="b'+(a?' a':'')+(x?' r':'')+'" data-a="per" data-v="'+p+'" aria-pressed="'+a+'">'+esc(x?t.fn2:KAD.peryod(Object.assign({},E,{la:LA}),p))+'</button>'; }).join('')+'</div>'+
+    (!s.set&&/^p/.test(E.p)?'<div class="ra" style="margin-top:14px"><div class="kro" id="kro"></div><button class="b p" data-a="ch" style="min-width:128px">'+(E.ch.on?'❚❚ '+t.pz:'▶ '+(E.ch.acc?t.rk:t.kom))+'</button></div><div class="ra"><button class="b" data-a="aj" data-v="-60">−1 min</button><button class="b" data-a="aj" data-v="-5">−5 s</button><button class="b" data-a="aj" data-v="5">+5 s</button><button class="b" data-a="aj" data-v="60">+1 min</button></div>':'')+'</div>'+
+   '<div class="c"><div class="eq2">'+ek('a')+ek('b')+'</div>'+(KIM?'<form id="fki" style="margin-top:12px"><label for="ki">'+t.ki+' '+esc(E[KIM.c].n)+'</label>'+(ekL(E[KIM.c].i)&&ekL(E[KIM.c].i).jw.length?'<p class="ti">'+t.tou+'</p>':'')+jwB(KIM.c,'kijw')+'<div class="ra"><div style="flex:1;min-width:180px"><input type="text" id="ki" maxlength="40" autocomplete="off"></div><button class="b p" style="align-self:flex-end">'+t.mo+'</button></div></form>':'')+(E.p==='fn'&&LIG.mt.some(function(m){ return m.i===E.mid; })?'<div class="al" style="border-color:var(--ok);background:none">'+(E.kg&&ekL(E.a.i).g&&ekL(E.a.i).g===ekL(E.b.i).g?t.rzO+esc(KAD.gwoup(ekL(E.a.i).g,LA)):t.rzS)+'</div>':'')+
+    (s.set?'<button class="b l" style="margin-top:12px" data-a="set"'+(E.sa===E.sb?' disabled':'')+'>'+t.set+' ('+E.sa+' - '+E.sb+')</button>':'')+'<div class="ra" style="margin-top:12px"><button class="b" data-a="ann"'+(AN.length?'':' disabled')+'>'+t.ann+'</button></div></div>'+
+   '<div class="c"><h2>'+t.ekr+'</h2>'+chw('ekr',E.ekr,[['',t.aut],['off',t.ka],['av',KAD.T({la:LA}).av],['mt',KAD.T({la:LA}).mt],['fn',KAD.T({la:LA}).fn]].concat(LIG.ek.some(function(q){ return q.g; })?[['kl',KAD.T({la:LA}).kl]]:[],KAD.prochen(LIG,jodi()).length?[['pw',KAD.T({la:LA}).pw]]:[]))+'</div>'+
+   (s.kat?'<div class="c"><h2>'+t.ev+'</h2><div class="ra" id="evT">'+[['jon','🟨 '+t.jon],['wouj','🟥 '+t.wouj],['ran','⇄ '+t.ran]].map(function(x){ return '<button class="b'+(EV.ty===x[0]?' a':'')+'" data-a="evty" data-v="'+x[0]+'">'+x[1]+'</button>'; }).join('')+'</div>'+
+     (EV.ty?'<div class="ra">'+['a','b'].map(function(c){ return '<button class="b'+(EV.e===c?' a':'')+'" data-a="eve" data-v="'+c+'">'+esc(E[c].n||KAD.sig(E[c]))+'</button>'; }).join('')+'</div>'+jwB(EV.e,'evjw')+'<div class="gr" style="margin-top:10px"><div><label for="evn">'+(EV.ty==='ran'?t.an3:t.jw)+'</label><input type="text" id="evn" maxlength="40" autocomplete="off"></div>'+(EV.ty==='ran'?'<div><label for="evn2">'+t.so+'</label><input type="text" id="evn2" maxlength="40" autocomplete="off"></div>':'')+'</div><button class="b p l" style="margin-top:10px" data-a="evmo">'+t.mo+'</button>':'')+'</div>':'')+
+   '<div class="c"><h2>'+t.msj+'</h2><textarea id="mgx" rows="2" maxlength="240" aria-label="'+t.msj+'">'+esc(E.mg.x||g('mg')||'')+'</textarea><div class="ra" style="margin-top:8px"><select id="mgn" style="width:auto" aria-label="'+t.pas+'">'+[1,2,3,5,0].map(function(n){ return '<option value="'+n+'"'+(E.mg.n===n?' selected':'')+'>'+(n?n+' ×':t.san)+'</option>'; }).join('')+'</select><button class="b p" data-a="mgmo">'+t.mo+'</button><button class="b" data-a="mgre">'+t.ret+'</button></div></div>'+
+   '<div class="c"><button class="b l'+(ARM.nou?' r':'')+'" data-a="nou">'+(ARM.nou?t.nou2:t.nou)+'</button></div>'; }
+var EV={ty:'',e:'a'};
+function zEkip(){ var s=KAD.SP[E.sp],ek=function(c,l){ var q=E[c]; return '<div class="c"><h2>'+l+'</h2>'+(LIG.ek.length?'<select data-e="'+c+'" aria-label="'+t.chw+'" style="margin-bottom:10px"><option value="">'+(ekL(q.i)?t.lib:t.chw)+'</option>'+LIG.ek.map(function(z){ return '<option value="'+z.i+'"'+(z.i===q.i?' selected':'')+'>'+esc(z.n+(z.g?' ('+z.g+')':''))+'</option>'; }).join('')+'</select>':'')+'<div class="gr">'+ch(c+'.n',q.n,t.na,{m:40})+ch(c+'.s',q.s,t.si,{m:5,p:'placeholder="'+esc(KAD.sig(q))+'" autocapitalize="characters"'})+'</div><div class="ra" style="margin-top:10px"><input type="color" data-k="'+c+'.c" value="'+q.c+'" aria-label="'+t.ko+'">'+logoB(c,q.lo)+(ekL(q.i)?'':'<button class="b" data-a="sove" data-c="'+c+'"'+(q.n?'':' disabled')+'>'+t.sove+'</button>')+'</div></div>'; };
+  return ek('a','1')+ek('b','2')+'<div class="c"><h2>'+t.mwen+(LIG.ek.length?' ('+LIG.ek.length+')':'')+'</h2>'+LIG.ek.map(function(q){ var o=OUV===q.i; return '<div class="me"><button class="mt" data-a="ouv" data-v="'+q.i+'" aria-expanded="'+o+'"><i style="background:'+q.c+'"></i><b>'+esc(q.n)+'</b><span>'+(q.g?t.gw+' '+q.g+' · ':'')+q.jw.length+t.nJ+'</span></button>'+(o?'<div class="gr">'+chL('n',q.n,t.na,40)+chL('s',q.s,t.si,5)+'</div><div class="ra" style="margin:10px 0"><input type="color" data-l="c" value="'+q.c+'" aria-label="'+t.ko+'">'+logoB('L'+q.i,q.lo)+'</div><label for="lj">'+t.jwY+'</label><textarea id="lj" data-l="jw" rows="8" placeholder="10 Jean Baptiste">'+esc(q.jw.map(function(z){ return (z[0]+' '+z[1]).trim(); }).join('\n'))+'</textarea><button class="b r" style="margin-top:10px" data-a="efa" data-v="'+q.i+'">'+(ARM.efa?t.efE2:t.efE)+'</button>':'')+'</div>'; }).join('')+
+    '<div class="ra" style="margin-top:10px"><button class="b" data-a="ajE">'+t.ajE+'</button><button class="b" data-a="ouv" data-v="+">'+t.ajP+'</button></div>'+(OUV==='+'?'<form id="fpl" style="margin-top:12px"><label for="pl">'+t.ajPT+'</label><textarea id="pl" rows="8" placeholder="'+KAD.gwoup('A',LA)+'"></textarea><button class="b p l" style="margin-top:8px">'+t.ajPB+'</button></form>':'')+'</div>'+
+   '<div class="c"><h2>'+t.enf+'</h2><div class="gr">'+sel('sp',E.sp,t.sp,Object.keys(KAD.SP).map(function(k){ return [k,KAD.SP[k].ic+' '+KAD.SP[k][LA]]; }))+(E.sp==='lot'?ch('spn',E.spn,t.spn,{m:24}):'')+ch('kon',E.kon,t.kn)+ch('ed',E.ed,t.ed,{m:24})+ch('dat',E.dat,t.da,{t:'date'})+ch('le',E.le,t.le,{t:'time'})+ch('kote',E.kote,t.kt,{m:80})+ch('org',E.org,t.og,{m:80})+
+    (s.set?'':ch('D',E.D,t.du,{t:'number',p:'min="1" max="90" inputmode="numeric"'})+sel('dir',E.dir,t.di,[['up',t.up],['dn',t.dn]]))+'</div>'+(LIG.ek.some(function(q){ return q.g; })?'<label class="ck" style="margin-top:10px"><input type="checkbox" data-k="kg"'+(E.kg?' checked':'')+'>'+t.kg+'</label>':'')+'</div>'; }
+function chL(k,v,l,m){ return '<div><label for="l'+k+'">'+l+'</label><input type="text" id="l'+k+'" data-l="'+k+'" value="'+esc(v)+'" maxlength="'+m+'"></div>'; }
+var NOT='',PGF={};
+function zPwog(){ if(LIG.ek.length<2) return '<div class="c"><p>'+t.gwV+'</p><button class="b p" data-a="ong" data-v="1">'+t.ale+'</button></div>';
+  var o=function(v){ return '<option value="">'+t.chw+'</option>'+LIG.ek.slice().sort(function(a,b){ return a.n.localeCompare(b.n); }).map(function(q){ return '<option value="'+q.i+'"'+(q.i===v?' selected':'')+'>'+esc(q.n+(q.g?' ('+q.g+')':''))+'</option>'; }).join(''); },dm='';
+  return '<form class="c" id="fpg"><h2>'+t.pgT+'</h2><div class="gr"><div><label for="pga">'+t.na+' 1</label><select id="pga">'+o()+'</select></div><div><label for="pgb">'+t.na+' 2</label><select id="pgb">'+o()+'</select></div><div><label for="pgd">'+t.da+'</label><input type="date" id="pgd" value="'+esc(PGF.d||'')+'"></div><div><label for="pgl">'+t.le+'</label><input type="time" id="pgl" value="'+esc(PGF.l||'')+'"></div><div><label for="pgk">'+t.kt+'</label><input type="text" id="pgk" maxlength="80" value="'+esc(PGF.k===undefined?E.kote:PGF.k)+'"></div></div><label class="ck" style="margin-top:8px"><input type="checkbox" id="pgh" checked>'+t.kg+'</label><button class="b p l" style="margin-top:8px">'+t.pgB+'</button><div id="mpg" role="alert"></div></form>'+
+   '<div class="c"><h2>'+t.pgL+'</h2>'+(LIG.pr.length?'':'<p class="ti">'+t.pgV+'</p>')+(E.ekr==='pw'?'<button class="b r l" data-a="klre">'+t.pgR+'</button>':KAD.prochen(LIG,jodi()).length?'<button class="b l" data-a="pwmo">'+t.pgM+'</button>':'')+
+    KAD.lod(LIG).map(function(m){ var r=LIG.mt.filter(function(x){ return x.i===m.i; })[0],h=''; if(m.dat!==dm){ dm=m.dat; h='<h3 class="dj">'+esc(KAD.dat({dat:m.dat,la:LA}))+'</h3>'; } var la=E.mid===m.i;
+     return h+'<div class="pg"><div class="ra" style="flex-wrap:nowrap"><span style="flex:1;min-width:0;overflow-wrap:anywhere"><b>'+esc(ekL(m.a).n)+(r?' '+r.x+' - '+r.y+' ':' – ')+esc(ekL(m.b).n)+'</b><br><small>'+esc([m.le.replace(':','h'),m.kote,r?t.pgF:la?t.pgS:''].filter(Boolean).join(' · '))+'</small></span><button class="b r" data-a="pgre" data-v="'+m.i+'" aria-label="'+t.ret+'">✕</button></div>'+
+      (r?'<button class="b" style="margin-top:6px" data-a="rzre" data-v="'+m.i+'">'+t.pgE+'</button>':'<div class="ra" style="margin-top:6px">'+(la?'':'<button class="b'+(ARM['c'+m.i]?' r':' p')+'" data-a="pgch" data-v="'+m.i+'">'+(ARM['c'+m.i]?t.pgC2:t.pgC)+'</button>')+(la?'':'<button class="b" data-a="pgno" data-v="'+m.i+'">'+t.pgN+'</button>')+'</div>'+(NOT===m.i?'<form class="ra" id="fno" style="margin-top:8px"><input type="number" id="nox" min="0" max="999" inputmode="numeric" required style="width:84px" aria-label="'+esc(ekL(m.a).n)+'"> – <input type="number" id="noy" min="0" max="999" inputmode="numeric" required style="width:84px" aria-label="'+esc(ekL(m.b).n)+'"><button class="b p">OK</button></form>':''))+'</div>'; }).join('')+'</div>'; }
+function zGwoup(){ if(!LIG.ek.length) return '<div class="c"><p>'+t.gwV+'</p><button class="b p" data-a="ong" data-v="1">'+t.ale+'</button></div>';
+  var KL=KAD.klasman(LIG),o='<option value="">—</option>'+KL.map(function(g){ return '<optgroup label="'+esc(KAD.gwoup(g.g,LA))+'">'+g.l.slice().sort(function(a,b){ return a.n.localeCompare(b.n); }).map(function(q){ return '<option value="'+q.i+'">'+esc(q.n)+'</option>'; }).join('')+'</optgroup>'; }).join(''),H=KAD.T({la:LA}).kt,vu=E.ekr==='kl';
+  return '<div class="c"><h2>'+t.gwT+'</h2>'+LIG.ek.map(function(q){ return '<div class="gwl"><label for="g'+q.i+'">'+esc(q.n)+'</label><select id="g'+q.i+'" data-g="'+q.i+'"><option value="">—</option>'+'ABCDEFGHIJKL'.split('').map(function(x){ return '<option'+(q.g===x?' selected':'')+'>'+x+'</option>'; }).join('')+'</select></div>'; }).join('')+'</div>'+
+   (KL.length?'<div class="c"><h2>'+t.kla+'</h2><div class="ra">'+(vu?'<button class="b r" data-a="klre">'+t.klRe+'</button>':KL.length>1?'<button class="b p" data-a="klmo" data-v="">'+t.klTo+'</button>':'')+'</div>'+KL.map(function(g){ return '<div class="klz"><div class="ra" style="justify-content:space-between;margin:14px 0 4px"><b>'+esc(KAD.gwoup(g.g,LA))+'</b><button class="b'+(vu&&E.klg===g.g?' a':'')+'" data-a="klmo" data-v="'+g.g+'">'+t.klMo+'</button></div><table class="kl"><tr><th></th>'+H.map(function(x){ return '<th>'+x+'</th>'; }).join('')+'</tr>'+g.l.map(function(q,i){ return '<tr><td>'+(i+1)+'. '+esc(q.n)+'</td>'+q.v.map(function(v,k){ return '<td>'+(k===4&&v>0?'+':'')+v+'</td>'; }).join('')+'</tr>'; }).join('')+'</table></div>'; }).join('')+'<p class="ti" style="margin:10px 0 0">'+t.lod+'</p></div>'+
+   '<div class="c"><h2>'+t.rez+'</h2><p class="ti">'+t.rezT+'</p><form id="frz"><div class="rzf"><select id="rza" aria-label="'+t.na+' 1">'+o+'</select><input id="rzx" type="number" min="0" max="999" inputmode="numeric" required aria-label="1"><select id="rzb" aria-label="'+t.na+' 2">'+o+'</select><input id="rzy" type="number" min="0" max="999" inputmode="numeric" required aria-label="2"></div><button class="b p l" style="margin-top:8px">'+t.rezA+'</button><div id="mrz" role="alert"></div></form>'+
+    LIG.mt.slice().reverse().map(function(m){ return '<div class="rz"><span>'+esc(ekL(m.a).n)+' <b>'+m.x+' - '+m.y+'</b> '+esc(ekL(m.b).n)+'</span><button class="b r" data-a="rzre" data-v="'+m.i+'" aria-label="'+t.ret+'">✕</button></div>'; }).join('')+(LIG.mt.length>1?'<button class="b r" style="margin-top:10px" data-a="rzef">'+(ARM.rzef?t.rezE2:t.rezE)+'</button>':'')+'</div>'+
+   '<div class="c"><h2>'+t.ptT+'</h2><div class="p3">'+[['g',t.ptG],['n',t.ptN],['p',t.ptP]].map(function(x){ return '<div><label for="pt'+x[0]+'">'+x[1]+'</label><input id="pt'+x[0]+'" type="number" min="0" max="9" inputmode="numeric" data-pt="'+x[0]+'" value="'+LIG.pt[x[0]]+'"></div>'; }).join('')+'</div></div>':''); }
+var PAL=[['#0e7c66','#ffc53d'],['#1d4ed8','#fde047'],['#b91c1c','#ffffff'],['#111827','#f59e0b'],['#6d28d9','#a3e635'],['#0f766e','#fb7185'],['#c2410c','#fef3c7'],['#be185d','#67e8f9'],['#f8fafc','#1e3a8a'],['#166534','#facc15']];
+function zKoule(){ return '<div class="c"><h2>'+t.med+'</h2><div class="gr">'+ch('med',E.med,t.mn,{m:40})+'<div><label>'+t.ml+'</label><div class="ra">'+logoB('med',E.lm)+'</div></div></div><p class="ti" style="margin:10px 0 0">'+t.mlT+'</p></div>'+
+   '<div class="c"><h2>'+t.kl+'</h2><div class="pal">'+PAL.map(function(p){ return '<button data-a="pal" data-v="'+p.join()+'" aria-label="'+p.join(' + ')+'"><i style="background:'+p[0]+'"></i><i style="background:'+p[1]+'"></i></button>'; }).join('')+'</div><div class="ra" style="margin-top:12px"><label class="ck"><input type="color" data-k="c1" value="'+E.c1+'" style="width:64px;height:46px">'+t.k1+'</label><label class="ck"><input type="color" data-k="c2" value="'+E.c2+'" style="width:64px;height:46px">'+t.k2+'</label></div><div class="ra" style="margin-top:8px"><button class="b" data-a="pal" data-v="'+PAL[0].join()+'">'+t.ori+'</button></div></div>'+
+   '<div class="c"><h2>'+t.fom+'</h2>'+chw('fo',E.fo,[['won',t.f1],['kare',t.f2],['panche',t.f3]])+'<h2 style="margin-top:16px">'+t.po+'</h2>'+chw('po',E.po,[['g',t.p1],['m',t.p2],['b',t.p3]])+'</div>'+
+   '<div class="c">'+[['dk',t.dk],['ani',t.ani],['fot',t.ft]].map(function(x){ return '<label class="ck"><input type="checkbox" data-k="'+x[0]+'"'+(E[x[0]]?' checked':'')+'>'+x[1]+'</label>'; }).join('')+'<h2 style="margin-top:12px">'+t.lng+'</h2>'+chw('la',E.la,[['ht','Kreyòl'],['fr','Français']])+'</div>'; }
+function zSpon(){ return '<div class="c"><h2>'+t.sps+'</h2>'+E.sps.map(function(z,i){ return '<div class="sp1"><div>'+logoB('s'+i,z.lo).replace(/<button class="b r"[\s\S]*$/,'')+'</div><div><input type="text" data-k="sps.'+i+'.n" value="'+esc(z.n)+'" maxlength="40" placeholder="'+t.sn+'" aria-label="'+t.sn+'"><input type="text" data-k="sps.'+i+'.s" value="'+esc(z.s)+'" maxlength="60" placeholder="'+t.ss+'" aria-label="'+t.ss+'"></div><button class="b r" data-a="spre" data-v="'+i+'" aria-label="'+t.ret+'">✕</button></div>'; }).join('')+
+   (E.sps.length<8?'<button class="b l" style="margin-top:10px" data-a="spaj">'+t.aj+'</button>':'')+'</div><div class="c"><label class="ck"><input type="checkbox" data-k="spo"'+(E.spo?' checked':'')+'>'+t.mos+'</label>'+sel('spm',E.spm,t.chk,[[0,t.tj],[1,'1 '+t.mi],[3,'3 '+t.mi],[5,'5 '+t.mi],[10,'10 '+t.mi],[15,'15 '+t.mi]])+'</div>'; }
+function zLyen(){ var li=function(a){ return '<ol>'+a.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ol>'; };
+  return '<div class="c"><h2>'+t.lyT+'</h2><p class="ti">'+t.ly1+'</p><div class="kod" id="ly">'+esc(lyen())+'</div><div class="ra" style="margin-top:10px"><button class="b p" data-a="kopye">'+t.kp+'</button><a class="b" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(lyen())+'">'+t.eny+'</a><button class="b'+(ARM.nly?' r':'')+'" data-a="nly">'+(ARM.nly?t.nly2:t.nly)+'</button></div></div>'+
+   '<div class="c"><details open><summary>'+t.g1+'</summary>'+li(t.g1l)+'</details><details><summary>'+t.g2+'</summary>'+li(t.g2l)+'</details><details><summary>'+t.g3+'</summary>'+li(t.g3l)+'</details></div>'+
+   '<div class="c"><h2>'+t.kont+'</h2><dl class="dt"><dt>'+t.kd+'</dt><dd>'+esc(K.kod)+'</dd><dt>'+t.db+'</dt><dd>'+dj(K.premye)+'</dd><dt>'+t.fi+'</dt><dd id="fen">'+dj(K.fen)+'</dd></dl></div>'+
+   '<form class="c" id="frn"><h2>'+t.rn+'</h2><p class="ti">'+t.rnT+' <a href="/achte#kad" style="color:var(--ac);font-weight:700">'+t.ach+'</a></p><div class="ra"><input type="text" id="rnk" style="flex:1;min-width:200px" placeholder="KAD-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" aria-label="'+t.kd+'"><button class="b p">'+t.rnB+'</button></div><div id="mrn" role="alert"></div></form>'+
+   '<div class="c"><button class="b" data-a="soti">'+t.so2+'</button></div>'; }
+function bat(){ var k=$('kro'); if(!k||!E) return; var x=KAD.kwono(E,kounye()),h=x.t+(x.p?'<small>'+x.p+'</small>':''); if(k._h!==h){ k._h=h; k.innerHTML=h; } }
+setInterval(bat,250);
+
+// ---------- Actions ----------
+function armer(k){ if(ARM[k]){ ARM[k]=0; return true; } ARM[k]=1; zon(); setTimeout(function(){ if(ARM[k]){ ARM[k]=0; if(E&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName)) zon(); } },5000); return false; }
+function arete(e){ e.ch={on:0,t:0,acc:KAD.pase(e,kounye())}; }
+var A={
+  la:function(){ LA=LA==='ht'?'fr':'ht'; gm('la',LA); t=L[LA]; E?paj():antre(); },
+  ong:function(d){ ONG=+d.v; KIM=null; zon(); },
+  mete:function(d){ fe(function(e){ e[d.k]=d.k==='sv'&&e.sv===d.v?'':d.v; }); zon(); },
+  pwen:function(d){ var n=+d.v,s=KAD.SP[E.sp],tb=E.p==='tb',k=(tb?'t':'s')+d.c; if(n<0&&!E[k]) return; fe(function(e){ e[k]=Math.max(0,e[k]+n); if(s.set&&n>0) e.sv=d.c;
+      if(n>0&&s.but&&!tb&&/^p/.test(e.p)) e.ev={ty:'but',e:d.c,n:'',n2:'',m:KAD.minit(e,kounye()),id:Math.floor(kounye())}; });
+    KIM=n>0&&s.but&&!tb&&/^p/.test(E.p)?{c:d.c,m:E.ev.m}:null; zon(); },
+  fot:function(d){ fe(function(e){ e['f'+d.c]=Math.max(0,e['f'+d.c]+(+d.v)); }); zon(); },
+  ch:function(){ fe(function(e){ if(e.ch.on) arete(e); else e.ch={on:1,t:Math.floor(kounye()),acc:Math.floor(e.ch.acc)}; }); zon(); },
+  aj:function(d){ var n=(+d.v)*1000*(E.dir==='dn'?-1:1); fe(function(e){ var x=Math.max(0,KAD.pase(e,kounye())+n); e.ch={on:e.ch.on,t:Math.floor(kounye()),acc:Math.floor(x)}; }); bat(); },
+  per:function(d){ if(d.v===E.p) return; if(d.v==='fn'&&!armer('fn')) return; KIM=null; fe(function(e){ arete(e); if(/^p/.test(d.v)&&d.v!==e.p&&!(!/^p/.test(e.p)&&d.v===e._av)){ e.ch={on:0,t:0,acc:0}; if(KAD.SP[e.sp].foul) e.fa=e.fb=0; } if(/^p/.test(e.p)) e._av=e.p; e.p=d.v; e.kl=d.v==='fn'?1:0; e.ekr=''; }); ARM.fn=0; zon(); },
+  set:function(){ if(E.sa===E.sb) return; fe(function(e){ e.sets=e.sets.concat([[e.sa,e.sb]]).slice(0,7); e.sa=e.sb=0; }); zon(); },
+  ann:function(){ var x=AN.pop(); if(!x) return; var v=norm(JSON.parse(x)); v.ev=Object.assign({},v.ev,{ty:''}); E=v; KIM=null; if(sink()) LF.sal(); sal(); ape(); zon(); },
+  evty:function(d){ EV.ty=EV.ty===d.v?'':d.v; zon(); }, eve:function(d){ var a=$('evn').value,b=$('evn2')?$('evn2').value:''; EV.e=d.v; zon(); $('evn').value=a; if($('evn2')) $('evn2').value=b; },
+  kijw:function(d){ make(d.v); }, evjw:function(d){ if(EV.ty!=='ran'){ $('evn').value=d.v; return A.evmo(); } var x=!$('evn').value.trim()?$('evn'):$('evn2'); x.value=d.v; },
+  evmo:function(){ var n=nonJ(EV.e,$('evn').value),n2=$('evn2')?nonJ(EV.e,$('evn2').value):''; fe(function(e){ e.ev={ty:EV.ty,e:EV.e,n:n,n2:n2,m:KAD.minit(e,kounye()),id:Math.floor(kounye())}; }); EV.ty=''; zon(); },
+  mgmo:function(){ var x=$('mgx').value.trim(); if(!x) return; gm('mg',x); fe(function(e){ e.mg={x:x,n:+$('mgn').value,id:Math.floor(kounye())}; }); },
+  mgre:function(){ fe(function(e){ e.mg={x:'',n:+$('mgn').value,id:Math.floor(kounye())}; }); $('mgx').value=''; gm('mg',null); },
+  nou:function(){ if(!armer('nou')) return; KIM=null; fe(function(e){ zewo(e); e.mg={x:'',n:2,id:Math.floor(kounye())}; e.a={i:'',n:'',s:'',c:'#1f6feb',lo:''}; e.b={i:'',n:'',s:'',c:'#e5484d',lo:''}; }); ONG=1; zon(); },
+  sove:function(d){ var c=d.c,z=E[c],n=z.n.trim(),q=n&&ekN(n); if(!n) return; if(!q&&LIG.ek.length>=40) return etaE('ko',t.plen); if(!q) q={i:KAD.id(8),n:n,g:'',jw:[]}; q.s=z.s; q.c=z.c; q.lo=z.lo||q.lo||''; if(LIG.ek.indexOf(q)<0) LIG.ek.push(q); fe(function(e){ e[c]=mat(q); }); LF.sal(); zon(); },
+  efa:function(d){ if(!armer('efa')) return; OUV=''; fl(function(L){ L.ek=L.ek.filter(function(q){ return q.i!==d.v; }); ['mt','pr'].forEach(function(k){ L[k]=L[k].filter(function(m){ return m.a!==d.v&&m.b!==d.v; }); }); ['a','b'].forEach(function(c){ if(E[c].i===d.v) E[c].i=''; }); }); zon(); },
+  pal:function(d){ var p=d.v.split(','); fe(function(e){ e.c1=p[0]; e.c2=p[1]; }); zon(); },
+  spaj:function(){ fe(function(e){ e.sps.push({n:'',s:'',lo:''}); }); zon(); var l=document.querySelectorAll('.sp1 input'); if(l.length) l[l.length-2].focus(); }, spre:function(d){ fe(function(e){ e.sps.splice(+d.v,1); }); zon(); },
+  ouv:function(d){ OUV=OUV===d.v?'':d.v; ARM.efa=0; zon(); var x=$('pl'); if(x) x.focus(); },
+  ajE:function(){ if(LIG.ek.length>=40) return etaE('ko',t.plen); var n=1,x; do{ x=(LA==='fr'?'Équipe ':'Ekip ')+n++; }while(ekN(x)); var q={i:KAD.id(8),n:x,s:'',c:'#1f6feb',lo:'',g:'',jw:[]}; fl(function(L){ L.ek.push(q); }); OUV=q.i; zon(); var f=document.querySelector('[data-l="n"]'); if(f){ f.focus(); f.select(); } },
+  pwmo:function(){ fe(function(e){ e.ekr='pw'; }); zon(); }, pgno:function(d){ NOT=NOT===d.v?'':d.v; zon(); var x=$('nox'); if(x) x.focus(); },
+  pgre:function(d){ fl(function(L){ L.pr=L.pr.filter(function(m){ return m.i!==d.v; }); }); zon(); },
+  pgch:function(d){ var m=LIG.pr.filter(function(x){ return x.i===d.v; })[0]; if(!m||/^(mt|tb|p\d)$/.test(E.p)&&!armer('c'+d.v)) return; KIM=null; fe(function(e){ zewo(e); e.mid=m.i; e.a=mat(ekL(m.a)); e.b=mat(ekL(m.b)); e.dat=m.dat; e.le=m.le; if(m.kote) e.kote=m.kote; e.kg=m.h?0:1; }); ONG=0; zon(); },
+  klmo:function(d){ fe(function(e){ e.klg=d.v; e.ekr='kl'; }); zon(); }, klre:function(){ fe(function(e){ e.ekr=''; }); zon(); },
+  rzre:function(d){ if(d.v===E.mid) E.kl=0; fl(function(L){ L.mt=L.mt.filter(function(m){ return m.i!==d.v; }); }); sal(); zon(); }, rzef:function(){ if(!armer('rzef')) return; E.kl=0; fl(function(L){ L.mt=[]; }); sal(); zon(); },
+  logo:function(d){ var f=document.createElement('input'); f.type='file'; f.accept='image/*'; f.onchange=function(){ if(f.files[0]) redwi(f.files[0]).then(function(x){ etaE('pa',t.pv); return KAD.appel({a:'img',ses:SES,data:x},30000); }).then(function(r){ metLogo(d.c,r.k); zon(); },function(e){ etaE('ko',t.e[e.message]||t.e.imaj); }); }; f.click(); },
+  slogo:function(d){ metLogo(d.c,''); zon(); },
+  kopye:function(d,b){ var x=lyen(),ok=function(){ b.textContent=t.kpd; setTimeout(function(){ b.textContent=t.kp; },1600); }; try{ navigator.clipboard.writeText(x).then(ok,pr); }catch(e){ pr(); } function pr(){ var r=document.createRange(); r.selectNodeContents($('ly')); var s=getSelection(); s.removeAllRanges(); s.addRange(r); try{ if(document.execCommand('copy')) ok(); }catch(e){} } },
+  nly:function(){ if(!armer('nly')) return; KAD.appel({a:'nouvolyen',ses:SES}).then(function(d){ K.vue=d.vue; ARM.nly=0; zon(); ape(); },function(e){ etaE('ko',er(e)); }); },
+  soti:function(){ if(SF.n||LF.n) return voye(); SES=''; gm('ses',null); antre(); }
+};
+function metLogo(c,k){ var q=c[0]==='L'?ekL(c.slice(1)):c==='a'||c==='b'?ekL(E[c].i):null; if(q){ fl(function(){ q.lo=k; }); fe(function(e){ ['a','b'].forEach(function(z){ if(e[z].i===q.i) e[z].lo=k; }); }); }
+  else fe(function(e){ if(c==='med') e.lm=k; else if(c==='a'||c==='b') e[c].lo=k; else if(c[0]==='s'&&e.sps[+c.slice(1)]) e.sps[+c.slice(1)].lo=k; }); }
+/** Réduit l'image dans le téléphone (480 px au plus) en gardant la transparence. */
+function redwi(f){ return new Promise(function(ok,ko){ var u=URL.createObjectURL(f),i=new Image(); i.onerror=function(){ ko(new Error('imaj')); }; i.onload=function(){ var m=[480,380,280,200],q=0; if(!i.width) return ko(new Error('imaj'));
+   for(;q<m.length;q++){ var s=Math.min(1,m[q]/Math.max(i.width,i.height)),c=document.createElement('canvas'); c.width=Math.max(1,Math.round(i.width*s)); c.height=Math.max(1,Math.round(i.height*s)); c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+     var x=c.toDataURL('image/webp',.9); if(x.indexOf('data:image/webp')!==0) x=c.toDataURL('image/png'); if(x.length<150000){ URL.revokeObjectURL(u); return ok(x); } } ko(new Error('imaj')); }; i.src=u; }); }
+document.addEventListener('click',function(ev){ var b=ev.target.closest('[data-a]'); if(b&&A[b.dataset.a]) A[b.dataset.a](b.dataset,b); });
+document.addEventListener('input',function(ev){ var x=ev.target,k=x.dataset&&x.dataset.k; if(!k||!E) return; var v=x.type==='checkbox'?(x.checked?1:0):x.value,n=k.split('.');
+  if(k==='D'){ v=Math.max(1,Math.min(90,Math.floor(+v)||0)); if(!+x.value) return; } if(k==='spm') v=+v;
+  fe(function(e){ var o=e; for(var i=0;i<n.length-1;i++) o=o[n[i]]; o[n[n.length-1]]=v; if(/^[ab]\.n$/.test(k)&&o.i){ o.i=''; if(e.p==='fn') e.kl=0; } if(k==='sp'){ var s=KAD.SP[v]; e.D=s.D||20; e.dir=s.dir; e.p='av'; e.ch={on:0,t:0,acc:0}; e.sa=e.sb=e.fa=e.fb=e.ta=e.tb=0; e.sets=[]; } },x.type==='color'||x.type==='text');
+  if(/^[ab]\.[sc]$/.test(k)&&E[k[0]].i){ var q=ekL(E[k[0]].i); if(q) fl(function(){ q[n[1]]=v; }); }
+  if(k==='sp') zon(); });
+function make(n){ var m=KIM; if(!m) return; KIM=null; if(n) fe(function(e){ e.ev={ty:'but',e:m.c,n:n,n2:'',m:m.m,id:Math.floor(kounye())}; }); zon(); }
+/** Champs d'une équipe gardée, groupe, points, choix d'une équipe pour le match. */
+document.addEventListener('input',function(ev){ var x=ev.target,k=x.dataset&&x.dataset.l; if(!k||!E) return; var q=ekL(OUV); if(!q) return;
+  if(k==='n'&&!x.value.trim()) return; fl(function(){ if(k==='jw') q.jw=x.value.split('\n').map(KAD.jwe).filter(Boolean).slice(0,30); else q[k]=x.value; });
+  if(k!=='jw') ['a','b'].forEach(function(c){ if(E[c].i===q.i){ E[c]=mat(q); sal(); ape(); } }); });
+document.addEventListener('change',function(ev){ var x=ev.target,d=x.dataset||{}; if(!E) return;
+  if(d.g){ fl(function(){ ekL(d.g).g=x.value; }); zon(); }
+  else if(d.pt){ var n=Math.floor(+x.value); if(x.value!==''&&n>=0&&n<=9) fl(function(L){ L.pt[d.pt]=n; }); zon(); }
+  else if(d.e){ var q=ekL(x.value); fe(function(e){ if(e.p==='fn') zewo(e); e[d.e]=q?mat(q):{i:'',n:'',s:'',c:d.e==='a'?'#1f6feb':'#e5484d',lo:''}; }); zon(); }
+  else if(d.k==='sp'&&!LIG.mt.length) fl(function(L){ L.pt=x.value==='basket'?{g:2,n:1,p:1}:{g:3,n:1,p:0}; });
+  else if(d.k==='a.n'||d.k==='b.n'){ var b=document.querySelector('[data-a="sove"][data-c="'+d.k[0]+'"]'); if(b) b.disabled=!x.value.trim(); }
+  else if(d.k==='kg') zon(); });
+document.addEventListener('submit',function(ev){ if(ev.target.id==='fki'){ ev.preventDefault(); make(nonJ(KIM.c,$('ki').value)); }
+  if(ev.target.id==='fpl'){ ev.preventDefault(); var g='',plen=false; fl(function(L){ $('pl').value.split('\n').forEach(function(x){ x=x.replace(/[<>]/g,' ').replace(/\s+/g,' ').trim(); var m=/^(?:gwoup|groupe?|poule|poul)\s+([a-l])\s*:?$/i.exec(x); if(m){ g=m[1].toUpperCase(); return; } x=x.slice(0,40).trim(); if(!x) return; var q=ekN(x); if(q){ if(g) q.g=g; return; } if(L.ek.length>=40){ plen=true; return; } L.ek.push({i:KAD.id(8),n:x,s:'',c:PAL[L.ek.length%PAL.length][0],lo:'',g:g,jw:[]}); }); }); OUV=''; zon(); if(plen) etaE('ko',t.plen); }
+  if(ev.target.id==='fpg'){ ev.preventDefault(); var a=$('pga').value,b=$('pgb').value; if(!a||!b||a===b){ $('mpg').innerHTML='<div class="al ko">'+t.pgK+'</div>'; return; } PGF={d:$('pgd').value,l:$('pgl').value,k:$('pgk').value.trim()}; var h=$('pgh').checked?0:1; fl(function(L){ L.pr.push({i:KAD.id(10),a:a,b:b,dat:PGF.d,le:PGF.l,kote:PGF.k,h:h}); }); zon(); }
+  if(ev.target.id==='fno'){ ev.preventDefault(); var m=LIG.pr.filter(function(x){ return x.i===NOT; })[0]; if(m){ var x=Math.max(0,Math.floor(+$('nox').value)),y=Math.max(0,Math.floor(+$('noy').value)); fl(function(L){ L.mt.push({i:m.i,a:m.a,b:m.b,x:x,y:y,h:m.h}); }); } NOT=''; zon(); }
+  if(ev.target.id==='frz'){ ev.preventDefault(); var a=ekL($('rza').value),b=ekL($('rzb').value); if(!a||!b||a===b||a.g!==b.g){ $('mrz').innerHTML='<div class="al ko">'+t.rezK+'</div>'; return; } fl(function(L){ L.mt.push({i:KAD.id(10),a:a.i,b:b.i,x:Math.max(0,Math.floor(+$('rzx').value)),y:Math.max(0,Math.floor(+$('rzy').value)),h:0}); }); zon(); }
+  if(ev.target.id==='frn'){ ev.preventDefault(); KAD.appel({a:'renouvle',ses:SES,kod:$('rnk').value},15000).then(function(d){ K.fen=d.fen; K.louvri=d.louvri; paj(); $('mrn').innerHTML='<div class="al" style="border-color:var(--ok)">'+t.rnO+dj(d.fen)+'</div>'; $('mrn').scrollIntoView({block:'center'}); },function(e){ $('mrn').innerHTML='<div class="al ko">'+esc(er(e))+'</div>'; }); } });
+
+// ---------- Démarrage ----------
+if(/[#&]kod=/.test(location.hash)||!SES) antre();
+else KAD.appel({a:'li',ses:SES},12000).then(kite,function(e){ if(e.message==='rezo'||e.message==='sevis'){ var s=g('sal'); antre(er(e)); setTimeout(function(){ if(!E) location.reload(); },6000); } else { SES=''; gm('ses',null); antre(er(e)); } });
+</script>
+</body>
+</html>
