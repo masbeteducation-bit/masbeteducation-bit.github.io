@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'">
+<meta name="theme-color" content="#0c1d3c">
+<title>Masbet Live, version d'essai</title>
+<link rel="icon" href="/live-app/icone.png">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0c1d3c;color:#fff;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:520px;margin:0 auto;padding:36px 20px 48px}
+  img{width:96px;height:96px;border-radius:22px;display:block}
+  h1{font-size:32px;line-height:1.15;margin:18px 0 6px}
+  .intro{color:#c9d3e6;margin:0 0 24px}
+  #b{display:block;width:100%;padding:17px 20px;border-radius:14px;background:#d0ab35;color:#0c1d3c;font-weight:700;font-size:19px;text-align:center;text-decoration:none}
+  #b:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  #v{color:#c9d3e6;font-size:15px;margin:10px 0 0;text-align:center}
+  h2{font-size:20px;margin:36px 0 8px}
+  ol,ul{margin:0;padding-left:22px}
+  li{margin:8px 0}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <img src="/live-app/icone.png" alt="">
+  <h1>Masbet Live</h1>
+  <p class="intro">L'application de l'équipe Masbet pour filmer en direct. Version d'essai, pour téléphones Android 8 et plus.</p>
+  <a id="b" href="/live-app/masbet-live.apk" download="masbet-live.apk" hidden>Télécharger</a>
+  <p id="v" role="status">Recherche de la dernière version…</p>
+
+  <h2>Installer</h2>
+  <ol>
+    <li>Touchez « Télécharger », puis ouvrez le fichier <b>masbet-live.apk</b>.</li>
+    <li>La première fois, Android demande une autorisation : touchez « Paramètres », puis autorisez votre navigateur à installer des applications.</li>
+    <li>Si Play Protect affiche un avertissement, vérifiez que le fichier vient bien de masbet.me avant de continuer.</li>
+    <li>Ouvrez Masbet Live et acceptez la caméra et le micro.</li>
+  </ol>
+
+  <h2>Mettre à jour</h2>
+  <p style="margin:0">Le numéro de votre version est en bas des réglages ⚙ de l'application. S'il est plus petit que celui de cette page, téléchargez de nouveau et installez par-dessus. Vos réglages restent.</p>
+
+  <h2>À savoir</h2>
+  <ul>
+    <li>Faites un essai avant un vrai direct.</li>
+    <li>L'application n'existe pas sur iPhone.</li>
+    <li>Ce lien est pour l'équipe. Merci de ne pas le publier.</li>
+  </ul>
+</main>
+<script>
+(function () {
+  var b = document.getElementById('b'), v = document.getElementById('v');
+  fetch('/live-app/version.json', { cache: 'no-store' }).then(function (r) {
+    if (!r.ok) throw 0;
+    return r.json();
+  }).then(function (d) {
+    if (!/^[\d.]{1,12}$/.test(d.version)) throw 0;
+    b.textContent = 'Télécharger la version ' + d.version;
+    b.hidden = false;
+    var t = [];
+    if (d.taille > 0) t.push(Math.max(1, Math.round(d.taille / 1048576)) + ' Mo');
+    var j = new Date(d.date);
+    if (!isNaN(j)) t.push('fabriquée le ' + j.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }));
+    v.textContent = t.join(', ');
+  }).catch(function () {
+    v.textContent = navigator.onLine === false ? 'Pas de connexion Internet. Réessayez plus tard.' : "Le fichier n'est pas encore disponible. Réessayez plus tard.";
+  });
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent)) { b.style.display = 'none'; v.style.display = 'none'; }
+})();
+</script>
+</body>
+</html>
