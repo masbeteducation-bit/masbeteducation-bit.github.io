@@ -2150,7 +2150,7 @@ function jouerFb(k){
 }
 function afficherLives(){
   var l=ACC&&ACC.lives||[], home=document.getElementById('liveHome'), el=document.getElementById('lives');
-  var direk=l.filter(function(x){return x.statut==='direk';}), avenir=l.filter(function(x){return x.statut==='pwograme';}), fini=l.filter(function(x){return x.statut==='fini';});
+  var direk=l.filter(function(x){return x.statut==='direk';}), avenir=l.filter(function(x){return x.statut==='pwograme';}), fini=l.filter(function(x){return x.statut==='fini'&&!(x.plateforme==='castr'&&!x.payant);});   // v244 : Castr ne montre que le direct ; live fini = pas de rediffusion (avant : « Stream offline »)
   // Accueil : bandeau rouge si en direct, sinon prochain live
   if(direk.length) home.innerHTML='<a class="livebar" href="#videyo"><div class="dot"></div><div><b>'+T('anDirek')+'</b><span>'+esc(direk[0].titre)+'</span>'+(direk[0].payant?'<div style="font-size:13px">🔒 '+esc(T('tikePri')(direk[0].prix))+'</div>':'<div style="font-size:13px">🆓 '+esc(T('gratis'))+'</div>')+'</div><i>'+T('gade')+' ▶</i></a>';
   else if(avenir.length) home.innerHTML='<a class="prochain" href="#videyo">📅 <div><b>'+T('prochainLive')+'</b> — '+esc(avenir[0].titre)+(avenir[0].quand?'<div class="hint">'+esc(quandLive(avenir[0].quand))+'</div>':'')+'</div></a>';

@@ -1,0 +1,4 @@
+MASBET v244 - 30 décembre 2026
+GitHub, dépôt de masbet.me, à la racine : envoyer index.html et sw.js, Commit.
+Ensuite, fermer et rouvrir l application (deux fois si besoin).
+Rien à changer dans Apps Script.
