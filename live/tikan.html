@@ -137,6 +137,36 @@ body.aff,html.aff{background:transparent!important;overflow:hidden}
 .glt .gtm{font:700 64px/1 var(--fc);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;max-width:1000px;overflow:hidden;text-overflow:ellipsis}
 .glt .gmn{font:400 54px/1 var(--fa);background:var(--or);color:var(--marine);padding:4px 22px;border-radius:9px}
 
+/* v245 : écran du champion, lancé par « Fin du match » d'une finale */
+.chp{position:absolute;inset:0;z-index:40;pointer-events:none;overflow:hidden;visibility:hidden;opacity:0;transition:opacity .5s,visibility 0s .5s;text-align:center;color:#fff;--p:#2563eb;--s:#06b6d4}
+.chp.vu{visibility:visible;opacity:1;transition:opacity .3s}
+.scene.chm .kl,.scene.chm .klF,.scene.chm .bm,.scene.chm .ek,.scene.chm .but,.scene.chm .sco,.scene.chm .mtb,.scene.chm .gfx,.scene.chm .of{visibility:hidden!important}
+.scene.chm .sb,.scene.chm .hd{z-index:41}
+.chp canvas{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.chV{position:absolute;inset:0;background:radial-gradient(ellipse 62% 56% at 50% 51%,rgba(4,8,22,.86) 0%,rgba(4,8,22,.64) 48%,rgba(4,8,22,0) 100%)}
+.chR{position:absolute;bottom:-160px;width:420px;height:1400px;transform-origin:50% 100%;opacity:.3;background:linear-gradient(to top,var(--c),transparent 80%);clip-path:polygon(46% 100%,54% 100%,100% 0,0 0)}
+.chp.vu .chR{animation:chBal 5s ease-in-out infinite alternate}
+.chB{position:absolute;left:0;right:0;top:180px;display:flex;flex-direction:column;align-items:center}
+.chG{display:flex;align-items:center;justify-content:center;gap:70px}.chE{display:none;width:230px;height:230px;border-radius:50%;background:#fff;border:7px solid var(--or);align-items:center;justify-content:center;overflow:hidden;box-shadow:0 10px 34px rgba(0,0,0,.5)}.chE.vu{display:flex}.chE img{max-width:172px;max-height:172px;min-width:120px;object-fit:contain}.chp.vu .chE{animation:chPop .8s .2s cubic-bezier(.16,1,.3,1) both}
+.chC{position:relative;width:236px;height:236px}.chC svg{width:100%;height:100%}
+.chp.vu .chC{animation:chPop .8s .1s cubic-bezier(.16,1,.3,1) both}.chp.vu .chC svg{animation:chFlo 3s ease-in-out infinite}
+.chC i{position:absolute;inset:-20px;border:4px solid #fbbf24;border-radius:50%;opacity:0}.chC i+i{border-color:var(--s)}
+.chp.vu .chC i{animation:chOnd 2.2s ease-out infinite}.chp.vu .chC i+i{animation-delay:1.1s}
+.chT{margin-top:14px;padding:12px 54px 12px 62px;border-radius:60px;border:2px solid rgba(255,255,255,.5);font:400 60px/1.1 var(--fa);letter-spacing:.14em;background:linear-gradient(135deg,var(--p),var(--s));box-shadow:0 10px 34px rgba(0,0,0,.5)}
+.chp.vu .chT{animation:chPop .8s .35s cubic-bezier(.16,1,.3,1) both}
+.chN{margin-top:12px;font:400 168px/1.2 var(--fa);height:202px;display:flex;align-items:center;white-space:nowrap;text-transform:uppercase;letter-spacing:.02em;padding:0 30px;background:linear-gradient(90deg,#fff 0%,#fde68a 30%,#fbbf24 50%,#fde68a 70%,#fff 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.chp.vu .chN{animation:chPop .9s .55s cubic-bezier(.16,1,.3,1) both,chBri 3s linear infinite}
+.chL{margin-top:10px;padding:10px 40px;border-radius:40px;border:2px solid rgba(251,191,36,.6);background:rgba(4,8,22,.8);color:#fcd34d;font:800 52px/1.1 var(--fc);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.chD{margin-top:14px;font:700 38px/1.2 var(--fc);letter-spacing:.05em;text-shadow:0 2px 8px #000;white-space:nowrap}
+.chW{margin-top:8px;font:800 32px/1.2 var(--fc);letter-spacing:.14em;color:#67e8f9;text-shadow:0 2px 8px #000}
+.chp.vu .chL{animation:chMon .7s .95s both}.chp.vu .chD{animation:chMon .7s 1.15s both}.chp.vu .chW{animation:chMon .7s 1.3s both}
+@keyframes chPop{0%{opacity:0;transform:scale(.5) translateY(40px)}70%{opacity:1;transform:scale(1.05)}100%{opacity:1;transform:none}}
+@keyframes chMon{from{opacity:0;transform:translateY(30px)}}
+@keyframes chFlo{50%{transform:translateY(-12px) scale(1.04)}}
+@keyframes chOnd{from{transform:scale(.75);opacity:.8}to{transform:scale(1.7);opacity:0}}
+@keyframes chBri{from{background-position:200% 0}to{background-position:0 0}}
+@keyframes chBal{from{transform:rotate(var(--a))}to{transform:rotate(var(--b))}}
+
 /* partenaires */
 .pa{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);display:flex;align-items:stretch;height:56px;border-radius:12px;overflow:hidden;
   filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
@@ -339,6 +369,14 @@ body.aff,html.aff{background:transparent!important;overflow:hidden}
       <div class="glt"><span class="gtm" data-r="gfxteam"></span><span class="gmn" data-r="gfxmin"></span></div>
     </div>
   </div>
+  <div class="chp" data-r="chp">
+    <div class="chR" style="left:60px;--c:var(--p);--a:-24deg;--b:16deg"></div><div class="chR" style="left:560px;--c:#fbbf24;--a:-12deg;--b:12deg"></div><div class="chR" style="left:940px;--c:#fbbf24;--a:12deg;--b:-12deg"></div><div class="chR" style="left:1440px;--c:var(--s);--a:24deg;--b:-16deg"></div>
+    <div class="chV"></div><canvas data-r="chx" width="960" height="540"></canvas>
+    <div class="chB">
+      <div class="chG"><div class="chE" data-r="che"><img data-r="chi" alt=""></div><div class="chC"><i></i><i></i><svg viewBox="0 0 120 120"><defs><linearGradient id="chg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fef08a"/><stop offset=".35" stop-color="#f59e0b"/><stop offset=".65" stop-color="#fef9c3"/><stop offset="1" stop-color="#b45309"/></linearGradient><linearGradient id="chd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d97706"/><stop offset="1" stop-color="#78350f"/></linearGradient></defs><path d="M28 24C10 24 10 56 30 60M92 24C110 24 110 56 90 60" fill="none" stroke="url(#chg)" stroke-width="7" stroke-linecap="round"/><path d="M28 16H92L84 58C80 74 68 80 60 80C52 80 40 74 36 58Z" fill="url(#chg)" stroke="#fef08a" stroke-width="1.5"/><path d="M38 22L44 58C46 66 51 71 56 73" fill="none" stroke="#fff" stroke-width="3" stroke-opacity=".55" stroke-linecap="round"/><polygon points="60,33 63.5,43 74,43 65.5,49 68.5,59 60,53 51.5,59 54.5,49 46,43 56.5,43" fill="#fffbeb"/><rect x="54" y="79" width="12" height="16" fill="url(#chd)"/><path d="M40 95H80L84 104H36Z" fill="url(#chg)"/><rect x="30" y="104" width="60" height="8" rx="3" fill="url(#chd)" stroke="#fbbf24"/></svg></div></div>
+      <div class="chT">CHAMPION&nbsp;!</div><div class="chN" data-r="chn"></div><div class="chL" data-r="chl"></div><div class="chD" data-r="chd"></div><div class="chW">MASBET.ME/TV</div>
+    </div>
+  </div>
   <div class="bm" data-r="bm"></div>
   <div class="bm" data-r="bg"></div>
   <div class="klF" data-r="klf"></div><div class="kl" data-r="kl"><div class="klT" data-r="klt"></div><div class="klG" data-r="klg"></div></div>
@@ -467,6 +505,32 @@ function klDessine(sc,pg){ var z=el(sc,'klg'), cle=JSON.stringify(pg); if(z.data
   var n=Math.max.apply(null,pg.g.map(function(g){ return g.l.length; })), h=Math.floor(Math.min(92,430/n));
   z.innerHTML=pg.g.map(function(g){ return '<div class="klC'+(pg.g.length===1?' seul':'')+'"><div class="klH">'+echM(g.n)+'</div><div class="klR kh"><span>#</span><span style="text-align:left">EKIP</span><span>J</span><span>G</span><span>N</span><span>P</span><span>+/-</span><b>PTS</b></div>'+
     g.l.map(function(x,i){ var d=parseInt(x[6],10)||0; return '<div class="klR'+(i<pg.top&&+x[2]>0?' top':'')+'" style="height:'+h+'px'+(h<62?';font-size:34px':'')+'"><span class="q">'+(i+1)+'</span><span class="klN"><i style="background:'+(/^#[0-9a-f]{6}$/i.test(x[1])?x[1]:'#8a93ab')+'"></i><span>'+echM(x[0])+'</span></span><span>'+(+x[2]||0)+'</span><span>'+(+x[3]||0)+'</span><span>'+(+x[4]||0)+'</span><span>'+(+x[5]||0)+'</span><span>'+(d>0?'+'+d:d)+'</span><b>'+(+x[7]||0)+'</b></div>'; }).join('')+'</div>'; }).join(''); }
+/* v245 — morceau « *c~heure~a|b~ligne 1~ligne 2 » de S.kltxt : écran du champion, DUR_CH ms à partir du moment où CET appareil le voit */
+var DUR_CH=20000, CHA={t:0,debut:0,vu:false};
+function chLire(){ var p=bmSeg('c').split('~'); return p.length>1&&(p[1]==='a'||p[1]==='b')&&+p[0]?{t:+p[0],c:p[1],l1:p[2]||'',l2:p[3]||''}:null; }
+function chCoul(n,c){ var k=cleNom(n); if(/superstar/.test(k)) return ['#2563eb','#06b6d4','#fff']; if(/tannpoutann/.test(k)) return ['#ea580c','#dc2626','#fff'];
+  c=/^#[0-9a-f]{6}$/i.test(c||'')?c:'#1a3fd1'; var v=[1,3,5].map(function(i){ return parseInt(c.substr(i,2),16); }), g=(v[0]*299+v[1]*587+v[2]*114)/1000>160;
+  return [c,'#'+v.map(function(x){ return ('0'+Math.round(x*.72).toString(16)).slice(-2); }).join(''),g?'#0b1633':'#fff']; }
+function chPeint(sc,maint){
+  if(!AFF||REV){ var x=chLire(), t=x?x.t:0;
+    if(t!==CHA.t){ var ag=Math.abs(maint/1000-t); CHA.debut= t&&ag<(CHA.vu?900:10)? maint : 0; CHA.t=t; }   // page rechargée plus tard : pas de vieille annonce
+    CHA.vu=true; }
+  var z=el(sc,'chp'), vu=!!CHA.debut&&!!x&&maint-CHA.debut<DUR_CH;
+  if(vu&&sc.__ch!==CHA.debut){ sc.__ch=CHA.debut; var A=x.c==='a', n=A?S.na:S.nb, q=chCoul(n,A?S.ca:S.cb), cn=el(sc,'chn');
+    z.style.setProperty('--p',q[0]); z.style.setProperty('--s',q[1]); z.querySelector('.chT').style.color=q[2];
+    cn.textContent=cleNom(n)==='teamsuperstar'?'Team Super Star':n; var lg=logoDe(n); poserImg(el(sc,'chi'),lg); el(sc,'che').classList.toggle('vu',!!lg); el(sc,'chl').textContent=x.l1; el(sc,'chl').style.display=x.l1?'':'none'; el(sc,'chd').textContent=x.l2;
+    cn.style.fontSize='168px'; var lw=cn.offsetWidth; if(lw>1700) cn.style.fontSize=Math.floor(168*1700/lw)+'px';
+    z.classList.remove('vu'); void z.offsetWidth; chFete(sc,[q[0],q[0],q[1],'#fbbf24','#fde047','#ffffff']); }
+  z.classList.toggle('vu',vu); sc.classList.toggle('chm',vu); if(!vu) sc.__ch=0; }
+function chFete(sc,C){ var x=el(sc,'chx').getContext('2d'), W=960, H=540, id=sc.__ch, conf=[], fus=[], eti=[], t0=0, pro=0, i;
+  function r(a,b){ return a+Math.random()*(b-a); } function co(){ return C[Math.random()*C.length|0]; }
+  function neuf(h){ return {x:r(0,W),y:h?r(-H,-10):r(-40,-10),w:r(4,8),h:r(3,6),vx:r(-.8,.8),vy:r(1.3,3),c:co(),a:r(0,6),va:r(-.12,.12),o:r(0,9)}; }
+  for(i=0;i<130;i++) conf.push(neuf(true));
+  (function pas(t){ if(sc.__ch!==id){ if(!sc.__ch) x.clearRect(0,0,W,H); return; } requestAnimationFrame(pas); t=t||0; var d=t-t0; if(d<30) return; t0=t; var k=Math.min(d/16.7,4), p, j, a, v;
+    x.clearRect(0,0,W,H); pro-=d; if(pro<0){ pro=r(450,800); for(j=Math.random()>.5?2:1;j--;) fus.push({x:r(.06,.94)*W,y:H,b:r(.1,.42)*H,c:co()}); }
+    for(i=fus.length-1;i>=0;i--){ p=fus[i]; p.y-=7*k; x.fillStyle=p.c; x.fillRect(p.x-1.5,p.y,3,9); if(p.y<=p.b){ for(j=0;j<40;j++){ a=j/40*6.283+r(0,.1); v=r(1,4); eti.push({x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,v:1,m:r(.013,.026),c:co(),t:r(1.3,2.6)}); } fus.splice(i,1); } }
+    for(i=eti.length-1;i>=0;i--){ p=eti[i]; p.x+=p.vx*k; p.y+=p.vy*k; p.vy+=.04*k; p.v-=p.m*k; if(p.v<=0){ eti.splice(i,1); continue; } x.globalAlpha=p.v; x.fillStyle=p.c; x.beginPath(); x.arc(p.x,p.y,p.t,0,6.283); x.fill(); } x.globalAlpha=1;
+    for(i=0;i<conf.length;i++){ p=conf[i]; p.o+=.08*k; p.x+=(p.vx+Math.sin(p.o)*.5)*k; p.y+=p.vy*k; p.a+=p.va*k; if(p.y>H+10) conf[i]=neuf(false); x.save(); x.translate(p.x,p.y); x.rotate(p.a); x.fillStyle=p.c; x.fillRect(-p.w/2,-p.h/2,p.w,p.h); x.restore(); } })(0); }
 function peindre(sc){
   if(S.lv!==LV){ LV=S.lv; LOGOS={}; }
   if(!sc.__gfxInit){ sc.__gfxInit=1; try{ animLogos(); }catch(e){}   /* v177 : préchauffe les logos de l'animation */
@@ -602,6 +666,7 @@ function peindre(sc){
   if(vuBm) bmDessine(sc,bm); el(sc,'bm').classList.toggle('vu',vuBm);
   var bg=bgLire(), vuBg=!!bg&&bs>=bg.t&&bs<bg.t+bg.d&&!S.e&&!vuBut&&!vuScorer&&!vuKart&&!vuMt&&!vuKl&&!vuBm;   // v230
   if(vuBg) bgDessine(sc,bg); el(sc,'bg').classList.toggle('vu',vuBg);
+  chPeint(sc,maint);   // v245
   kl.classList.toggle('vu',vuKl); el(sc,'ek').classList.toggle('der',vuKl);
   var fzs=el(sc,'faz'), fzv=fazLire(); if(fzs.textContent!==fzv) fzs.textContent=fzv; fzs.classList.toggle('vu',!!fzv);   // v243 : phase sur le tableau
   // écran plein cadre
@@ -694,6 +759,8 @@ R.innerHTML='<div class="reg">'+
    '<div class="lig" style="margin-top:10px"><span style="flex:1">Durée d’une mi-temps</span><div class="pas"><button type="button" data-s="mi" data-d="-1">−</button><b id="vmi"></b><button type="button" data-s="mi" data-d="1">+</button></div></div></div>'+
   '<div class="c"><h2>📺 Masbet TV</h2><div class="lig"><button type="button" id="tvp" style="flex:1"></button></div><p class="note" id="tvpn"></p>'+
    '<p class="note">Indépendant du bouton « Mi-temps ». Mi-temps ou pause sans spectacle : « ⏸ Pause » fait reprendre son programme à Masbet TV, et le live continue dans l’onglet Live. Activité culturelle à la mi-temps : ne touchez à rien, Masbet TV garde le direct. Le direct Prism n’est jamais coupé. Aussi dans la page Admin → Lives.</p></div>'+
+  '<div class="c"><h2>🏆 Champion</h2><p class="note">En <b>finale</b>, « Fin du match » lance tout seul l’écran du champion pendant 20 secondes. À égalité, les tirs au but décident. Ces boutons le relancent, ou le montrent pour l’équipe de votre choix.</p><div class="choix"><button type="button" id="xca"></button><button type="button" id="xcb"></button><button type="button" id="xcz">Enlever</button></div>'+
+   '<div class="lig" style="margin-top:10px"><input type="text" id="xc1" maxlength="40" placeholder="Nom du championnat"></div><div class="lig"><input type="text" id="xc2" maxlength="80" placeholder="Édition, parrain, ville"></div><p class="note" id="xcn" aria-live="polite"></p></div>'+
   '<div class="c"><h2>Écran plein cadre</h2><div class="choix" id="ekr"></div><p class="note">Pour l’attente avant le match, la pause et la fin. Le tableau de score se cache pendant ces écrans.</p>'+
    '<div class="lig" style="flex-wrap:wrap"><input type="text" id="ifs" maxlength="20" placeholder="Sport" style="flex:1;min-width:110px"><input type="text" id="ife" maxlength="24" placeholder="Édition — ex. 6yèm edisyon" style="flex:2;min-width:170px"></div>'+
    '<div class="lig" style="flex-wrap:wrap"><input type="text" id="ifd" maxlength="30" placeholder="Date" style="flex:2;min-width:170px"><input type="text" id="ifh" maxlength="12" placeholder="Heure du match" style="flex:1;min-width:90px"></div>'+
@@ -832,7 +899,7 @@ function klUI(){ if(!$('klb')) return; var L=klChamps(), c=klChamp(), z=$('klb')
 /* v228 — buteurs à droite : préparés à chaque but, l'écran les montre lui-même à l'heure prévue (même si ce téléphone se met en veille) */
 var BMEV=null, BMN=0, BMV=0, BMT=0, BGT=0, BMR={m:'t',d:60,t:15,k:1,g:45};
 try{ var _br=JSON.parse(localStorage.getItem('masbet_cadre_bm')||'null'); if(_br&&/^[tmcn]$/.test(_br.m)) BMR={m:_br.m,d:+_br.d||60,t:+_br.t||15,k:_br.k===0?0:1,g:+_br.g||45}; }catch(e){}
-function bmPose(seg,k){ k='*'+(k||'m')+'~'; var L=String(S.kltxt||'').split('|').filter(function(y){ return y.indexOf(k)!==0; }); if(seg){ if((L.join('|')+'|'+k+seg).length>1790) L=[''].concat(L.filter(function(y){ return /^\*[mgi]~/.test(y); })); L.push(k+seg); } S.kltxt=L.join('|'); }
+function bmPose(seg,k){ k='*'+(k||'m')+'~'; var L=String(S.kltxt||'').split('|').filter(function(y){ return y.indexOf(k)!==0; }); if(seg){ if((L.join('|')+'|'+k+seg).length>1790) L=[''].concat(L.filter(function(y){ return /^\*[mgic]~/.test(y); })); L.push(k+seg); } S.kltxt=L.join('|'); }
 function bmTop(){ var o=[], g={}, c=((LDATA&&LDATA.championnats)||[]).filter(function(x){ return x.id===LCHID; })[0], put=function(n,eq,b,p){ var k=String(n).toLowerCase()+'|'+eq; if(!g[k]){ g[k]={n:n,eq:eq,b:0,p:0,i:o.length}; o.push(g[k]); } g[k].b+=b; g[k].p+=p; };
   if(c) (c.buteurs||[]).forEach(function(x){ put(x.nom,x.eq,+x.buts||0,+x.pen||0); });   // matchs finis
   (BMEV||[]).forEach(function(x){ if(x.t==='but'&&x.n&&x.n!=='?'&&x.x!=='csc') put(x.n,x.c==='e'?S.nb:S.na,1,x.x==='pen'?1:0); });   // + le match en cours
@@ -986,7 +1053,7 @@ function chargerMatchCadre(c,m){
       lokOk(poster({api:'lok_cadre',jeton:JET,id:MATCHID,a:'op',op:'fin'})).catch(lokRate('Fin du match précédent'));
     }
   }
-  S.gt=''; S.gs=0; if(nouvId!==MATCHID){ bmPose(''); bmPose('','g'); BMEV=null; BMT=0; BGT=0; }
+  S.gt=''; S.gs=0; if(nouvId!==MATCHID){ bmPose(''); bmPose('','g'); bmPose('','c'); BMEV=null; BMT=0; BGT=0; }
   S.na=m.d||D.na; S.nb=m.e||D.nb;
   var ed=(c.equipes||{})[m.d]||{}, ee=(c.equipes||{})[m.e]||{};
   if(/^#[0-9a-fA-F]{6}$/.test(ed.c||'')) S.ca=ed.c;
@@ -1076,7 +1143,7 @@ function precOk(){ return !!PREC&&/^(m1|mt|m2|tb)$/.test(PREC.p)&&PREC.vers===S.
 function precUI(){ var b=$('perR'); if(!b) return; var o=precOk(); b.style.display=o?'':'none'; if(o) b.textContent='↩ Mauvais clic ? Revenir à « '+PERFR[PREC.p]+' »'; }
 function precRevenir(){ if(!precOk()||!confirm('Revenir à « '+PERFR[PREC.p]+' » ?\n\nLe chrono reprend comme s’il ne s’était jamais arrêté. Le score, les buts et les cartons ne changent pas.')) return;
   var x=PREC, b=$('perR'), n=$('perN'), id=x.id, post=function(o){ o.api='lok_cadre'; o.a='op'; o.jeton=JET; o.id=id; o.mi=S.mi||25; return lokOk(poster(o)); };
-  var fin=function(){ ['p','t','z','tc','fa','fb'].forEach(function(k){ S[k]=x[k]; }); precPose(null); maj(); };
+  var fin=function(){ ['p','t','z','tc','fa','fb'].forEach(function(k){ S[k]=x[k]; }); bmPose('','c'); precPose(null); maj(); };
   if(!id||!JET||!CONTENU){ fin(); n.textContent='✓ Cadre revenu à « '+PERFR[x.p]+' ».'; return; }
   clearTimeout(tmrChr); b.disabled=true; n.textContent='Retour en cours…';
   // un match FINI repasse d'abord en direct par « reprise » (sans alerte aux abonnés), puis on remet la bonne période et le bon temps
@@ -1086,18 +1153,37 @@ function precRevenir(){ if(!precOk()||!confirm('Revenir à « '+PERFR[PREC.p]+' 
   .then(function(){ b.disabled=false; fin(); n.textContent='✓ Revenu à « '+PERFR[x.p]+' » dans le cadre et dans l’app.'+(MATCHID?'':' Rechoisissez le match dans la liste avant de noter un but.'); lireLokal().then(remplirSelMatch).catch(function(){}); },function(e){ b.disabled=false; n.textContent='⚠ Pas encore revenu dans l’app. Vérifiez le réseau, puis appuyez encore.'; }); }
 if($('perR')) $('perR').onclick=precRevenir;
 setInterval(precUI,20000);
+/* v245 — champion : vainqueur au score, sinon aux tirs au but */
+function chGagne(){ return S.sa!==S.sb?(S.sa>S.sb?'a':'b'):S.ta!==S.tb?(S.ta>S.tb?'a':'b'):''; }
+/* 0 = groupe ou amical, 1 = élimination directe, 2 = phase inconnue */
+function chKo(){ var f=fazLire(), m=MATCHID?trouverMatchLDATA(MATCHID):null; if(/gwoup|group|poul|ami[kc]/i.test(f)) return 0; if((m&&m.ko)||/final|ka\b|quart|demi|dimi|wit|huit|3|twaz|trois/i.test(f)) return 1; return /jou/i.test(f)?0:2; }
+function chMem(v){ var M={}, k=cleNom(S.ti); try{ M=JSON.parse(localStorage.getItem('masbet_cadre_ch')||'{}')||{}; }catch(e){} if(v){ M[k]=v; try{ localStorage.setItem('masbet_cadre_ch',JSON.stringify(M)); }catch(e){} }
+  if(M[k]) return M[k]; if(/kalewes|klewes/.test(k)&&S.sp==='fs') return ['KALEWÈS FUTSAL 2026','Twazyèm Edisyon • Batize Notaire Albert LARIONNE • Anse-à-Veau']; return [S.ti,S.st]; }
+function chLance(c){ var l=chMem(), n=Math.floor(Date.now()/1000), v=chLire(); if(v&&v.t>=n) n=v.t+1; bmPose([n,c,klTxt(l[0],40),klTxt(l[1],80)].join('~'),'c'); $('xcn').textContent='✓ Écran du champion : '+(c==='a'?S.na:S.nb)+' (20 secondes).'; }
+function chFin(){ var f=fazLire(), g=chGagne(), fin=/^(la )?(gran(d|n)?e? )?finale?$/i.test(f.trim());
+  if(!fin){ if(/gwoup|group|poul|ka\b|quart|demi|dimi|wit|huit|[1-9]|twaz|trois|ami[kc]|jou/i.test(f)) return; if(!g||!confirm('EST-CE LA FINALE ?\n\nOK : montrer '+(g==='a'?S.na:S.nb)+' CHAMPION.\nAnnuler : match ordinaire.')) return; }
+  if(!g){ $('xcn').textContent='⚠ Égalité : pas encore de champion. Mettez le résultat des tirs au but, puis touchez l’équipe gagnante ci-dessus.'; return; } chLance(g); }
+function chUI(){ if(!$('xca')) return; $('xca').textContent='🏆 '+S.na; $('xcb').textContent='🏆 '+S.nb; var l=chMem(); ['xc1','xc2'].forEach(function(k,i){ if(document.activeElement!==$(k)) $(k).value=l[i]; }); }
+if($('xca')){ [['xca','a'],['xcb','b']].forEach(function(t){ $(t[0]).onclick=function(){ var c=t[1]; if(S.p!=='fn'&&!confirm('Le match n’est pas terminé.\n\nMontrer quand même '+(c==='a'?S.na:S.nb)+' CHAMPION ?')) return; chLance(c); maj(); }; });
+  $('xcz').onclick=function(){ bmPose('','c'); $('xcn').textContent='Écran du champion enlevé.'; maj(); };
+  ['xc1','xc2'].forEach(function(k){ $(k).addEventListener('change',function(){ chMem([$('xc1').value.trim(),$('xc2').value.trim()]); }); }); }
 function maj(envoi){
-  precUI();
+  precUI(); chUI();
   $('la').textContent=S.na; $('lb').textContent=S.nb; $('lta').textContent=S.na; $('ltb').textContent=S.nb;
   $('vsa').textContent=S.sa; $('vsb').textContent=S.sb; $('vta').textContent=S.ta; $('vtb').textContent=S.tb; $('vmi').textContent=S.mi+' min';
   $('ztab').style.display= S.p==='tb'||S.p==='fn'? '':'none';
   boutons('per',PERFR,'p',function(v){
-    if(v==='fn'&&S.p!=='fn'&&!confirm('TERMINER LE MATCH ?\n\n'+S.na+' '+S.sa+' – '+S.sb+' '+S.nb+'\n\nLe match sera aussi terminé dans l’app.')) return;   // v235
+    var _tab=false; if(v==='fn'&&S.p!=='fn'&&!chGagne()){ var _ko=chKo();   // v246 : égalité dans un match à élimination → tirs au but
+      if(_ko&&S.p==='tb'){ if(!confirm('LES TIRS AU BUT SONT AUSSI À ÉGALITÉ ('+S.ta+' – '+S.tb+')\n\nAnnuler : corriger le résultat des tirs au but.\nOK : terminer le match sans vainqueur.')) return; _tab=true; }
+      else if(_ko===1){ if(!confirm('ÉGALITÉ '+S.sa+' – '+S.sb+'\n\nOK : passer aux tirs au but.\nAnnuler : rester dans le match.')) return; v='tb'; }
+      else if(_ko===2&&confirm('ÉGALITÉ '+S.sa+' – '+S.sb+'\n\nOK : passer aux tirs au but.\nAnnuler : match ordinaire, sans tirs au but.')) v='tb'; }
+    if(!_tab&&v==='fn'&&S.p!=='fn'&&!confirm('TERMINER LE MATCH ?\n\n'+S.na+' '+S.sa+' – '+S.sb+' '+S.nb+'\n\nLe match sera aussi terminé dans l’app.')) return;   // v235
     if(v!==S.p){ var _mf=!MATCHID&&JET&&CONTENU?trouverMatchEnDirect(S.na,S.nb):null; precPose({p:S.p,t:S.t,z:S.z,tc:S.tc,fa:S.fa,fb:S.fb,vers:v,na:S.na,nb:S.nb,id:MATCHID||(v==='fn'&&_mf?_mf.id:''),q:Date.now()}); $('perN').textContent=''; }
     S.p=v; if(v==='m1'||v==='m2') S.tc=0;   /* v165 : le tableau revient au coup de sifflet */ S.t=(v==='m1'||v==='m2'||v==='mt')? Math.floor(Date.now()/1000):0;   /* v145 : t de la mi-temps = moment de l'annonce */ S.z=0; if(v==='m2'){ S.fa=0; S.fb=0; }
     if(MATCHID&&JET){ var op={m1:'debut',mt:'mitemps',m2:'reprise',fn:'fin'}[v]; if(op) lokPost({a:'op',op:op,mi:S.mi||25}).catch(lokRate(v==='fn'?'Fin du match':'Changement de période')); }   /* v183 : période du cadre → direct du match dans l'app */
     else if(v==='fn'&&JET&&CONTENU){ var _md=trouverMatchEnDirect(S.na,S.nb); if(_md) lokOk(poster({api:'lok_cadre',jeton:JET,id:_md.id,a:'op',op:'fin'})).catch(lokRate('Fin du match')); }   /* v207 : « Fin du match » termine le match en direct dans l'app même sans l'avoir chargé (retrouvé par les noms) */
-    maj(); });
+    if(v==='fn') chFin(); else bmPose('','c');   // v245
+    maj(); if(v==='tb'&&!S.ta&&!S.tb){ $('perN').textContent='Tirs au but : mettez le résultat, puis « Fin du match ».'; try{ $('ztab').scrollIntoView({block:'center'}); }catch(e){} } });
   boutons('spo',{tk:'Tikan',fs:'Futsal'},'sp',function(v){ if(S.sp!==v){ S.sp=v; S.mi= v==='fs'?20:25; majSport(); } maj(); });   /* v183 : au changement de sport, charge la liste de partenaires de ce sport */
   $('zfot').style.display= S.sp==='fs'? '':'none'; $('lfa').textContent=S.na; $('lfb').textContent=S.nb; $('vfa').textContent=S.fa; $('vfb').textContent=S.fb;
   $('zpau').style.display= (S.p==='m1'||S.p==='m2')&&S.t? '':'none'; $('zchr').style.display=$('zpau').style.display; $('pau').textContent= S.z? '▶ Reprendre le chrono':'⏸ Arrêter le chrono';
